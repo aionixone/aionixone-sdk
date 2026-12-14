@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/OpenActExecuteResponse.schema.json",
+  "title": "contracts.openact.OpenActExecuteResponse",
+  "description": "The answer to a direct call.",
+  "type": "object",
+  "properties": {
+    "executionId": {
+      "description": "The call's ID. A direct call is not kept, so it cannot be read back.",
+      "type": "string"
+    },
+    "targetTrn": {
+      "description": "The action or MCP tool that was called.",
+      "type": "string"
+    },
+    "output": {
+      "description": "What the call returned: for an action, what its `outputMapping`\nmade."
+    },
+    "durationMs": {
+      "description": "How long the call took, in milliseconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "executionId",
+    "targetTrn",
+    "output",
+    "durationMs"
+  ]
+}

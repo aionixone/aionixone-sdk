@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_identity/ApplyPlatformEntity(platform_identity.PlatformRoleBindingSpec).schema.json",
+  "title": "contracts.platform_identity.ApplyPlatformEntity<contracts.platform_identity.PlatformRoleBindingSpec>",
+  "type": "object",
+  "properties": {
+    "desired": {
+      "$ref": "#/$defs/contracts.platform_identity.PlatformRoleBindingSpec"
+    },
+    "precondition": {
+      "$ref": "#/$defs/contracts.declarative.DeclarativePrecondition"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "desired",
+    "precondition"
+  ],
+  "$defs": {
+    "contracts.platform_identity.PlatformRoleBindingSpec": {
+      "description": "What an instance management role binding declares: one role, and who\nholds it.",
+      "type": "object",
+      "properties": {
+        "roleRef": {
+          "description": "The role, by TRN, such as\n`trn:platform-identity:system:global:role/platform-viewer`.",
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "subjects": {
+          "$ref": "#/$defs/contracts.platform_identity.PlatformRoleSubjects"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "roleRef",
+        "subjects"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.platform_identity.PlatformRoleSubjects": {
+      "description": "Who holds an instance management role: users and access groups, at least\none and up to 256 in all.",
+      "type": "object",
+      "properties": {
+        "users": {
+          "description": "Users, by username.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.UserId"
+          }
+        },
+        "groups": {
+          "description": "Access groups, by name.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "users",
+        "groups"
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.declarative.DeclarativePrecondition": {
+      "description": "What the resource must be for a write to go ahead: not there yet, or still\nthe one last read. Otherwise the write is refused, so it never overwrites\na change it has not seen.",
+      "oneOf": [
+        {
+          "description": "The resource must not exist yet.",
+          "type": "object",
+          "properties": {
+            "condition": {
+              "type": "string",
+              "const": "mustBeAbsent"
+            }
+          },
+          "required": [
+            "condition"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The resource must still be the one `expected` names, with that UID and\ngeneration.",
+          "type": "object",
+          "properties": {
+            "condition": {
+              "type": "string",
+              "const": "mustMatch"
+            },
+            "expected": {
+              "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+            }
+          },
+          "required": [
+            "condition",
+            "expected"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    }
+  }
+}

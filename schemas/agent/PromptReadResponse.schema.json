@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/PromptReadResponse.schema.json",
+  "title": "contracts.agent.PromptReadResponse",
+  "type": "object",
+  "properties": {
+    "identity": {
+      "$ref": "#/$defs/contracts.agent.PromptResolveIdentity"
+    },
+    "render": {
+      "$ref": "#/$defs/contracts.agent.PromptRenderView"
+    },
+    "trace": {
+      "$ref": "#/$defs/contracts.agent.PromptTraceView"
+    }
+  },
+  "required": [
+    "identity",
+    "render",
+    "trace"
+  ],
+  "$defs": {
+    "contracts.agent.PromptResolveIdentity": {
+      "description": "Which Profile and Prompt version a request uses.",
+      "type": "object",
+      "properties": {
+        "profileTrn": {
+          "description": "The Profile, when the Prompt was found through a Turn.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "description": "The Prompt version; absent when there is no Prompt.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.PromptArtifactIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "contracts.agent.PromptArtifactIdentity": {
+      "description": "One Prompt version: the Prompt, the version, how it was chosen, and the\ndigest of its content.",
+      "type": "object",
+      "properties": {
+        "promptTrn": {
+          "type": "string"
+        },
+        "promptVersionTrn": {
+          "type": "string"
+        },
+        "promptName": {
+          "type": "string"
+        },
+        "selectedBy": {
+          "$ref": "#/$defs/contracts.agent.PromptArtifactResolvedVia"
+        },
+        "artifactDigest": {
+          "description": "The digest of the version's content.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "promptTrn",
+        "promptVersionTrn",
+        "promptName",
+        "selectedBy",
+        "artifactDigest"
+      ]
+    },
+    "contracts.agent.PromptArtifactResolvedVia": {
+      "description": "How a Prompt version was chosen: `prompt_current` as the Prompt's\ncurrent version, or `version` because its TRN named that version.",
+      "type": "string",
+      "enum": [
+        "prompt_current",
+        "version"
+      ]
+    },
+    "contracts.agent.PromptRenderView": {
+      "type": "object",
+      "properties": {
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestMessages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.PromptRequestMessageView"
+          }
+        },
+        "debugTextPreview": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "requestMessages"
+      ]
+    },
+    "contracts.agent.PromptRequestMessageView": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/contracts.agent.PromptRequestRole"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.PromptRequestSectionView"
+          }
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "sections",
+        "content"
+      ]
+    },
+    "contracts.agent.PromptRequestRole": {
+      "type": "string",
+      "enum": [
+        "developer",
+        "user"
+      ]
+    },
+    "contracts.agent.PromptRequestSectionView": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.PromptRequestSectionFamily"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.agent.PromptContextFragmentKind"
+        },
+        "text": {
+          "type": "string"
+        },
+        "historyVisible": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/contracts.agent.PromptInjectionSource"
+        },
+        "sourceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decisionReason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "historyVisible",
+        "source",
+        "decisionReason"
+      ]
+    },
+    "contracts.agent.PromptRequestSectionFamily": {
+      "description": "Where a request section lands: the environment context the model reads\nas user-side context, or the developer instructions layer.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "const": "context"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "const": "developer"
+            }
+          },
+          "required": [
+            "scope"
+          ]
+        }
+      ]
+    },
+    "contracts.agent.PromptContextFragmentKind": {
+      "type": "string",
+      "enum": [
+        "instructions",
+        "template_render",
+        "runtime_context"
+      ]
+    },
+    "contracts.agent.PromptInjectionSource": {
+      "type": "string",
+      "enum": [
+        "prompt_definition",
+        "template_selection",
+        "runtime_context"
+      ]
+    },
+    "contracts.agent.PromptTraceView": {
+      "type": "object",
+      "properties": {
+        "selectedFamilies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.PromptRequestSectionFamily"
+          }
+        },
+        "selectedSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.PromptInjectionSource"
+          }
+        },
+        "usedResourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "usedResourceDigests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "usedSkillResources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.PromptUsedSkillResourceView"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "contracts.agent.PromptUsedSkillResourceView": {
+      "type": "object",
+      "properties": {
+        "skillTrn": {
+          "type": "string"
+        },
+        "artifactDigest": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "skillTrn",
+        "artifactDigest",
+        "path"
+      ]
+    }
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExpressLiveEvent.schema.json",
+  "title": "contracts.stepflow.ExpressLiveEvent",
+  "description": "One event of an Express execution as it runs. The events are sent only\non the request that runs the execution, and are not kept.",
+  "type": "object",
+  "properties": {
+    "sequence": {
+      "description": "The event's number in the stream, counted from 1 among the events\nsent.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "executionId": {
+      "description": "The execution's ID.",
+      "$ref": "#/$defs/contracts.stepflow.ExpressExecutionId"
+    },
+    "workflowVersionTrn": {
+      "description": "The TRN of the workflow version the execution runs.",
+      "type": "string"
+    },
+    "definitionDigest": {
+      "description": "A digest of that version's definition.",
+      "type": "string"
+    },
+    "occurredAt": {
+      "description": "When it happened.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "truncated": {
+      "description": "`true` once some events were left out because the stream fell behind;\nthe execution itself is not affected.",
+      "type": "boolean"
+    },
+    "progress": {
+      "description": "Running totals for the execution so far.",
+      "$ref": "#/$defs/contracts.stepflow.ExpressAggregateProgress"
+    },
+    "kind": {
+      "description": "What happened.",
+      "$ref": "#/$defs/contracts.stepflow.ExpressLiveEventKind"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sequence",
+    "executionId",
+    "workflowVersionTrn",
+    "definitionDigest",
+    "occurredAt",
+    "truncated",
+    "progress",
+    "kind"
+  ],
+  "$defs": {
+    "contracts.stepflow.ExpressExecutionId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.stepflow.ExpressAggregateProgress": {
+      "description": "Running totals for a whole Express execution so far: how many step\nattempts, and how many Map items and Parallel branches, started, ended\n(`completed`) and failed. Those that failed also count as ended.",
+      "type": "object",
+      "properties": {
+        "stepAttemptsStarted": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "stepAttemptsCompleted": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "stepAttemptsFailed": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "membersStarted": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "membersCompleted": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "membersFailed": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "stepAttemptsStarted",
+        "stepAttemptsCompleted",
+        "stepAttemptsFailed",
+        "membersStarted",
+        "membersCompleted",
+        "membersFailed"
+      ]
+    },
+    "contracts.stepflow.ExpressLiveEventKind": {
+      "description": "What happened in an Express execution. Step events tell only that a step\nattempt started or ended, not its input or result.",
+      "oneOf": [
+        {
+          "description": "The execution started.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "express.execution.started"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A step attempt started.",
+          "type": "object",
+          "properties": {
+            "node": {
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "scopePath": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.StepflowScopeSegment"
+              }
+            },
+            "attempt": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "express.step.started"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "node",
+            "scopePath",
+            "attempt"
+          ]
+        },
+        {
+          "description": "A step attempt succeeded.",
+          "type": "object",
+          "properties": {
+            "sourceVersionTrn": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.declarative.VersionTrn"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "node": {
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "scopePath": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.StepflowScopeSegment"
+              }
+            },
+            "attempt": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "durationMs": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "express.step.completed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "node",
+            "scopePath",
+            "attempt",
+            "durationMs"
+          ]
+        },
+        {
+          "description": "A step attempt failed.",
+          "type": "object",
+          "properties": {
+            "node": {
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "scopePath": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.StepflowScopeSegment"
+              }
+            },
+            "attempt": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "durationMs": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "express.step.failed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "node",
+            "scopePath",
+            "attempt",
+            "durationMs"
+          ]
+        },
+        {
+          "description": "The running totals changed; with `container`, those of one Map or\nParallel step.",
+          "type": "object",
+          "properties": {
+            "container": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.stepflow.ExpressContainerProgress"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "express.progress"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The execution succeeded, with its output; the last event.",
+          "type": "object",
+          "properties": {
+            "output": true,
+            "durationMs": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "express.execution.completed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "output",
+            "durationMs"
+          ]
+        },
+        {
+          "description": "The execution failed, with its error; the last event.",
+          "type": "object",
+          "properties": {
+            "error": {
+              "$ref": "#/$defs/contracts.core.ServiceError"
+            },
+            "durationMs": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "express.execution.failed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "error",
+            "durationMs"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.DefinitionNodeRef": {
+      "description": "One step of one workflow version.",
+      "type": "object",
+      "properties": {
+        "workflowVersionId": {
+          "description": "The workflow version, such as `v3`.",
+          "$ref": "#/$defs/contracts.stepflow.WorkflowVersionId"
+        },
+        "definitionNodeKey": {
+          "description": "The key that names the step in that version.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        }
+      },
+      "required": [
+        "workflowVersionId",
+        "definitionNodeKey"
+      ]
+    },
+    "contracts.stepflow.WorkflowVersionId": {
+      "description": "The ID of one workflow version, such as `v3`: the qualifier its version\nTRN ends with.",
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$"
+    },
+    "contracts.stepflow.DefinitionNodeKey": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepflowScopeSegment": {
+      "description": "One Map item or Parallel branch on the way to a failed step.",
+      "oneOf": [
+        {
+          "description": "One item of a Map step.",
+          "type": "object",
+          "properties": {
+            "container": {
+              "description": "The Map step.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "containerAttempt": {
+              "description": "The attempt of the Map step, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "index": {
+              "description": "The item's position in the array, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "mapItem"
+            }
+          },
+          "required": [
+            "type",
+            "container",
+            "containerAttempt",
+            "index"
+          ]
+        },
+        {
+          "description": "One branch of a Parallel step.",
+          "type": "object",
+          "properties": {
+            "container": {
+              "description": "The Parallel step.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "containerAttempt": {
+              "description": "The attempt of the Parallel step, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "index": {
+              "description": "The branch's position among the step's branches, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "parallelBranch"
+            }
+          },
+          "required": [
+            "type",
+            "container",
+            "containerAttempt",
+            "index"
+          ]
+        }
+      ]
+    },
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.stepflow.ExpressContainerProgress": {
+      "description": "Where the items of one attempt of a Map step, or the branches of one\nattempt of a Parallel step, stand now.",
+      "type": "object",
+      "properties": {
+        "container": {
+          "description": "The Map or Parallel step.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+        },
+        "scopePath": {
+          "description": "The Map items and Parallel branches the step is inside.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.stepflow.StepflowScopeSegment"
+          }
+        },
+        "containerAttempt": {
+          "description": "The step's attempt number.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "total": {
+          "description": "How many items or branches the attempt has.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "succeeded": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "cancelled": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "container",
+        "scopePath",
+        "containerAttempt",
+        "total",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "contracts.core.ServiceError": {
+      "description": "The error every API returns: its kind and code to act on, a message to\nread and, when they apply, details, the resource it is about, and how long\nto wait before trying again.",
+      "type": "object",
+      "properties": {
+        "errorType": {
+          "description": "The kind of error, such as `NotFound`; workflow retry and catch rules\nmatch on it.",
+          "$ref": "#/$defs/contracts.core.ErrorType"
+        },
+        "errorCode": {
+          "description": "The error's code, such as `Internal_ValidationFailed`. A code always\ncomes with the same `errorType`.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What went wrong, in words for people to read.",
+          "type": "string"
+        },
+        "retryAfterSecs": {
+          "description": "How many seconds to wait before trying again; given with some errors,\nsuch as `RateLimited`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "details": {
+          "description": "More about the error, as JSON; what it holds depends on `errorCode`."
+        },
+        "resource": {
+          "description": "The resource the error is about, such as its TRN.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "errorType",
+        "errorCode",
+        "message"
+      ]
+    },
+    "contracts.core.ErrorType": {
+      "description": "The kind of an error, such as `NotFound` or `RateLimited`. Each kind has\none HTTP status. A workflow step's retry and catch rules choose errors by\nkind; `All` matches every error.",
+      "oneOf": [
+        {
+          "description": "A passing failure, such as a dropped connection; trying again may\nwork. HTTP 500.",
+          "type": "string",
+          "const": "Transient"
+        },
+        {
+          "description": "Too many requests, or a quota is used up. Wait `retryAfterSecs` when\nit is given, then try again. HTTP 429.",
+          "type": "string",
+          "const": "RateLimited"
+        },
+        {
+          "description": "The work took too long. HTTP 504.",
+          "type": "string",
+          "const": "Timeout"
+        },
+        {
+          "description": "The service cannot take the request now; try again later. HTTP 503.",
+          "type": "string",
+          "const": "Unavailable"
+        },
+        {
+          "description": "The resource does not exist. HTTP 404.",
+          "type": "string",
+          "const": "NotFound"
+        },
+        {
+          "description": "The resource existed, but it is no longer kept. HTTP 410.",
+          "type": "string",
+          "const": "Gone"
+        },
+        {
+          "description": "The request is not valid. HTTP 400.",
+          "type": "string",
+          "const": "Validation"
+        },
+        {
+          "description": "The request was valid, but the function or action it ran failed.\nHTTP 422.",
+          "type": "string",
+          "const": "ExecutionFailed"
+        },
+        {
+          "description": "The caller is not signed in, or its credentials are not accepted.\nHTTP 401.",
+          "type": "string",
+          "const": "Unauthorized"
+        },
+        {
+          "description": "The caller is not allowed to do this. HTTP 403.",
+          "type": "string",
+          "const": "Forbidden"
+        },
+        {
+          "description": "The request conflicts with the resource as it is now: it already\nexists, or it changed in between. HTTP 409.",
+          "type": "string",
+          "const": "Conflict"
+        },
+        {
+          "description": "The resource does not accept the request method. HTTP 405.",
+          "type": "string",
+          "const": "MethodNotAllowed"
+        },
+        {
+          "description": "The request body is larger than accepted. HTTP 413.",
+          "type": "string",
+          "const": "PayloadTooLarge"
+        },
+        {
+          "description": "The request's media type or content encoding is not accepted. HTTP 415.",
+          "type": "string",
+          "const": "UnsupportedMediaType"
+        },
+        {
+          "description": "The request reached a host name that does not serve it. HTTP 421.",
+          "type": "string",
+          "const": "MisdirectedRequest"
+        },
+        {
+          "description": "Something is set up wrongly and must be fixed before trying again.\nHTTP 500.",
+          "type": "string",
+          "const": "Configuration"
+        },
+        {
+          "description": "An error inside the platform. HTTP 500.",
+          "type": "string",
+          "const": "Internal"
+        },
+        {
+          "description": "The work was cancelled. HTTP 499.",
+          "type": "string",
+          "const": "Cancelled"
+        },
+        {
+          "description": "In a retry or catch rule, matches every error. No error is of this\nkind.",
+          "type": "string",
+          "const": "All"
+        }
+      ]
+    }
+  }
+}

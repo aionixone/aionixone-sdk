@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/CreateBatchDownloadSignedUrlsRequest.schema.json",
+  "title": "contracts.objectstore.CreateBatchDownloadSignedUrlsRequest",
+  "description": "Make download links for several objects of one bucket at once.",
+  "type": "object",
+  "properties": {
+    "keys": {
+      "description": "The objects' keys, such as `daily/2026-12-05.csv`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expiresInSeconds": {
+      "description": "How long each link works, from 1 second to a day; never past its\nobject's own deadline.",
+      "type": "integer",
+      "format": "int64"
+    }
+  },
+  "required": [
+    "keys",
+    "expiresInSeconds"
+  ]
+}

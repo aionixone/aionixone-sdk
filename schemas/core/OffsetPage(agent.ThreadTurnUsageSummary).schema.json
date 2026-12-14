@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(agent.ThreadTurnUsageSummary).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.agent.ThreadTurnUsageSummary>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.agent.ThreadTurnUsageSummary"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.agent.ThreadTurnUsageSummary": {
+      "description": "One Turn's tokens and duration.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.agent.ThreadTurnStatus"
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "tokenUsage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.LanguageModelUsage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "status"
+      ]
+    },
+    "contracts.agent.ThreadTurnStatus": {
+      "description": "Where a Turn stands: `pending` while it waits to start or to continue,\n`running`, waiting for a person to approve a tool call or to answer a\nquestion, or how it ended: `completed`, `failed`, `interrupted` (which\nincludes cancelled) or `shutdown` when the thread was shut down.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "waiting_for_approval",
+        "waiting_for_user_input",
+        "completed",
+        "failed",
+        "interrupted",
+        "shutdown"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.LanguageModelUsage": {
+      "description": "Tokens the model calls used, as the provider reported them.",
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "description": "Input tokens, cached ones included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "cached_input_tokens": {
+          "description": "The part of `input_tokens` the provider served from its cache.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "output_tokens": {
+          "description": "Output tokens, reasoning included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "reasoning_output_tokens": {
+          "description": "The part of `output_tokens` the model spent reasoning.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "total_tokens": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "cached_input_tokens",
+        "output_tokens",
+        "reasoning_output_tokens",
+        "total_tokens"
+      ]
+    }
+  }
+}

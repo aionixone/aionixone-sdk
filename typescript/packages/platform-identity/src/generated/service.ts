@@ -42,7 +42,7 @@ export class PlatformIdentityAuthResource {
   /**
    * Exchange platform OIDC code
    *
-   * Consume a platform OIDC authorization code and issue the platform user's credential
+   * Finish signing a platform user in with the identity provider's authorization code
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_Conflict`, `Internal_ServiceUnavailable`, `Product_CapabilityUnavailable`, `Internal_RateLimited`.
@@ -73,7 +73,7 @@ export class PlatformIdentityAuthResource {
   /**
    * Start platform OIDC login
    *
-   * Create one purpose-bound OIDC login attempt for a platform user
+   * Start signing a platform user in through an identity provider
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_Conflict`, `Internal_ServiceUnavailable`, `Product_CapabilityUnavailable`.
@@ -105,7 +105,7 @@ export class PlatformIdentityAuthResource {
   /**
    * Sign in to the platform with password
    *
-   * Authenticate an active platform user with its password
+   * Sign a platform user in with their password
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Product_CapabilityUnavailable`, `Internal_RateLimited`.
@@ -121,7 +121,7 @@ export class PlatformIdentityAuthResource {
   /**
    * Read platform password policy
    *
-   * Read the password-policy bounds stated to platform password-authoring surfaces
+   * Read the password rules platform users' passwords must meet
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`.
@@ -136,7 +136,7 @@ export class PlatformIdentityAuthResource {
   /**
    * Complete platform password reset
    *
-   * Consume a password-reset proof and replace the platform user's password
+   * Set a platform user's new password with their password reset link
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Auth_IamPasswordPolicyViolation`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_Conflict`, `Product_CapabilityUnavailable`, `Internal_RateLimited`.
@@ -167,7 +167,7 @@ export class PlatformIdentityGroupResource {
    * Replay: not idempotent; an attempt answered with `Internal_PreconditionFailed`, `Internal_Conflict`, `Product_CapabilityUnavailable` did not run.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
-   * @param groupId Canonical platform group name
+   * @param groupId The access group's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -184,7 +184,7 @@ export class PlatformIdentityGroupResource {
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
    *
-   * @param groupId Canonical platform group name
+   * @param groupId The access group's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -233,7 +233,7 @@ export class PlatformIdentityGroupResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
    *
-   * @param groupId Canonical platform group name
+   * @param groupId The access group's name
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -259,7 +259,7 @@ export class PlatformIdentityIdentityProviderResource {
    * Replay: not idempotent; an attempt answered with `Internal_PreconditionFailed`, `Internal_Conflict`, `Product_CapabilityUnavailable` did not run.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
-   * @param providerId Canonical platform provider name
+   * @param providerId The identity provider's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -276,7 +276,7 @@ export class PlatformIdentityIdentityProviderResource {
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
    *
-   * @param providerId Canonical platform provider name
+   * @param providerId The identity provider's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -327,7 +327,7 @@ export class PlatformIdentityIdentityProviderResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
    *
-   * @param providerId Canonical platform provider name
+   * @param providerId The identity provider's name
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -343,7 +343,7 @@ export class PlatformIdentityIdentityProviderResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
-   * @param providerId Canonical platform provider name
+   * @param providerId The identity provider's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -360,7 +360,7 @@ export class PlatformIdentityIdentityProviderResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
    *
-   * @param providerId Canonical platform provider name
+   * @param providerId The identity provider's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -402,7 +402,7 @@ export class PlatformIdentityRoleResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
    *
-   * @param roleName Canonical platform role name
+   * @param roleName The role's name, such as `platform-viewer`
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -428,7 +428,7 @@ export class PlatformIdentityRoleBindingResource {
    * Replay: not idempotent; an attempt answered with `Internal_PreconditionFailed`, `Internal_Conflict`, `Product_CapabilityUnavailable` did not run.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
-   * @param bindingId Canonical platform binding name
+   * @param bindingId The role binding's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -445,7 +445,7 @@ export class PlatformIdentityRoleBindingResource {
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
    *
-   * @param bindingId Canonical platform binding name
+   * @param bindingId The role binding's name
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -494,7 +494,7 @@ export class PlatformIdentityRoleBindingResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
    *
-   * @param bindingId Canonical platform binding name
+   * @param bindingId The role binding's name
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -609,7 +609,7 @@ export class PlatformIdentityUserResource {
   /**
    * Read current platform user
    *
-   * Read the authenticated platform user
+   * Read the platform user you are signed in as
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
@@ -658,7 +658,7 @@ export class PlatformIdentityUserResource {
   /**
    * Start platform external identity link
    *
-   * Start an OIDC link attempt that binds an external identity to one platform user
+   * Start linking a platform user to their account at an identity provider
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
@@ -724,7 +724,7 @@ export class PlatformIdentityUserResource {
   /**
    * Sign out of the platform
    *
-   * Revoke the authenticated platform user's current credential
+   * Sign out: end the platform credential you signed in with
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
@@ -739,7 +739,7 @@ export class PlatformIdentityUserResource {
   /**
    * Change platform password
    *
-   * Replace the authenticated platform user's password and its current credential
+   * Change your platform password; the credential you signed in with is replaced
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamPasswordPolicyViolation`, `Internal_Conflict`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.

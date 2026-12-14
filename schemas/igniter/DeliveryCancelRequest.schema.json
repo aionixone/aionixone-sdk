@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/DeliveryCancelRequest.schema.json",
+  "title": "contracts.igniter.DeliveryCancelRequest",
+  "type": "object",
+  "properties": {
+    "reason": {
+      "description": "Why you are cancelling the delivery, up to 1024 characters; shown\nas `resolutionReason`.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "reason"
+  ]
+}

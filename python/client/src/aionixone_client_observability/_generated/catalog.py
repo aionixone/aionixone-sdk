@@ -3,6 +3,60 @@
 
 from aionixone_client_core.models import EventStreamEnd, OperationFacts, ParameterFacts
 
+OBSERVABILITY_LOG_AGGREGATE = OperationFacts(
+    operation_id="observability.log.aggregate",
+    sdk_method=("observability", "log", "aggregate"),
+    method="POST",
+    service_base_path="",
+    path_template="/api/platform/observability/v1/logs/aggregate",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
+)
+
+OBSERVABILITY_LOG_QUERY = OperationFacts(
+    operation_id="observability.log.query",
+    sdk_method=("observability", "log", "query"),
+    method="POST",
+    service_base_path="",
+    path_template="/api/platform/observability/v1/logs/query",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
+)
+
+OBSERVABILITY_LOG_TAIL = OperationFacts(
+    operation_id="observability.log.tail",
+    sdk_method=("observability", "log", "tail"),
+    method="POST",
+    service_base_path="",
+    path_template="/api/platform/observability/v1/logs/tail",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
+)
+
 OBSERVABILITY_METRICS_EXECUTION_QUERY = OperationFacts(
     operation_id="observability.metrics.execution_query",
     sdk_method=("observability", "metrics", "execution_query"),
@@ -58,6 +112,9 @@ OBSERVABILITY_METRICS_SUMMARY_QUERY = OperationFacts(
 )
 
 OPERATIONS = (
+    OBSERVABILITY_LOG_AGGREGATE,
+    OBSERVABILITY_LOG_QUERY,
+    OBSERVABILITY_LOG_TAIL,
     OBSERVABILITY_METRICS_EXECUTION_QUERY,
     OBSERVABILITY_METRICS_RESOURCE_QUERY,
     OBSERVABILITY_METRICS_SUMMARY_QUERY,

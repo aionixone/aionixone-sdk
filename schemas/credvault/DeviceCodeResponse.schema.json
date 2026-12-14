@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/DeviceCodeResponse.schema.json",
+  "title": "contracts.credvault.DeviceCodeResponse",
+  "description": "What to show the user for a device-code sign-in, as the provider returned\nit (RFC 8628).",
+  "type": "object",
+  "properties": {
+    "deviceCode": {
+      "description": "Send this when polling, to learn whether the user has signed in.",
+      "type": "string"
+    },
+    "userCode": {
+      "description": "The code the user enters at `verificationUri`.",
+      "type": "string"
+    },
+    "verificationUri": {
+      "description": "The page where the user enters the code.",
+      "type": "string"
+    },
+    "verificationUriComplete": {
+      "description": "A page address with the code already filled in, when the provider\ngives one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expiresIn": {
+      "description": "Seconds until the codes expire.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "interval": {
+      "description": "Seconds to wait between polls.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "deviceCode",
+    "userCode",
+    "verificationUri",
+    "expiresIn",
+    "interval"
+  ]
+}

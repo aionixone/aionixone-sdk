@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_identity/UnlinkPlatformExternalIdentityRequest.schema.json",
+  "title": "contracts.platform_identity.UnlinkPlatformExternalIdentityRequest",
+  "type": "object",
+  "properties": {
+    "expectedResourceUid": {
+      "$ref": "#/$defs/contracts.core.ResourceUid"
+    },
+    "expectedSecurityEpoch": {
+      "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+    },
+    "bindingResourceUid": {
+      "$ref": "#/$defs/contracts.core.ResourceUid"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "expectedResourceUid",
+    "expectedSecurityEpoch",
+    "bindingResourceUid"
+  ],
+  "$defs": {
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  }
+}

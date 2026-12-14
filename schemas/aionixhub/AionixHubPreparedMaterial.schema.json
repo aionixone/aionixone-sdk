@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubPreparedMaterial.schema.json",
+  "title": "contracts.aionixhub.AionixHubPreparedMaterial",
+  "description": "Where to upload a resource's files: the reservation that takes the upload,\nthe bytes it expects and when it expires.",
+  "type": "object",
+  "properties": {
+    "material": {
+      "description": "The bundle the reservation expects: its digest, size and media type.",
+      "$ref": "#/$defs/contracts.aionixhub.AionixHubMaterialDescriptor"
+    },
+    "reservationId": {
+      "description": "The reservation to upload to and then complete.",
+      "type": "string"
+    },
+    "expiresAt": {
+      "description": "When the reservation expires; upload and complete it before then.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "material",
+    "reservationId",
+    "expiresAt"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubMaterialDescriptor": {
+      "description": "The bundle of a resource's files that an upload must send: its digest,\nsize and media type.",
+      "type": "object",
+      "properties": {
+        "digest": {
+          "description": "SHA-256 digest of the bundle.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "contentType": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "sizeBytes",
+        "contentType"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

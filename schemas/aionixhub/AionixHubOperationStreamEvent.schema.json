@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubOperationStreamEvent.schema.json",
+  "title": "contracts.aionixhub.AionixHubOperationStreamEvent",
+  "description": "One message of an operation's change stream. `changes` carries the new\nevents and the full state of every step they name: replace those steps\nby `stepId`. `resnapshotRequired` asks you to read the operation again\nand reopen the stream from its `latestSeq`. `complete` says the operation\nhas finished; the stream ends after it.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStatus"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStep"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationTimelineEvent"
+          }
+        },
+        "watermark": {
+          "description": "The `seq` this message reaches; a stream reopened with `sinceSeq`\nset to it continues right after it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "type": {
+          "type": "string",
+          "const": "changes"
+        }
+      },
+      "required": [
+        "type",
+        "status",
+        "steps",
+        "events",
+        "watermark"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "latestWatermark": {
+          "description": "The newest `seq` the server has.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "reason": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationResnapshotReason"
+        },
+        "type": {
+          "type": "string",
+          "const": "resnapshotRequired"
+        }
+      },
+      "required": [
+        "type",
+        "latestWatermark",
+        "reason"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStatus"
+        },
+        "latestWatermark": {
+          "description": "The `seq` of the operation's last event.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "type": {
+          "type": "string",
+          "const": "complete"
+        }
+      },
+      "required": [
+        "type",
+        "status",
+        "latestWatermark"
+      ]
+    }
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubOperationStatus": {
+      "description": "Where an operation stands: `queued`, `running`, `cancel_requested`, or\nfinished as `succeeded`, `failed`, `cancelled` or `failed_unconfirmed`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancel_requested",
+            "cancelled"
+          ]
+        },
+        {
+          "description": "It failed or was cancelled, and the result of a write to at least one\nresource was lost. Those resources cannot be written again until a new\nplan asks their services what happened.",
+          "type": "string",
+          "const": "failed_unconfirmed"
+        }
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationStep": {
+      "description": "One step of an operation: the resource it acts on, what it does and how\nit stands.",
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "type": "string"
+        },
+        "stepIndex": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "phase": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStepPhase"
+        },
+        "deploymentAction": {
+          "description": "Whether the planned change this step belongs to creates, updates or\ndeletes its resource; an `observe` step carries the action of the\nwrite it confirms.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubDeploymentAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceKey": {
+          "description": "The resource's key in the manifest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetService": {
+          "type": "string"
+        },
+        "targetResourceType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetResourceName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetApiVersion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ApiVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetTrn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "appliedTrn": {
+          "description": "The TRN the resource's service returned for what the step wrote;\nabsent for a delete.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStepStatus"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ServiceError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputRefs": {
+          "description": "The steps whose result this step uses: the step an `observe` step\nconfirms, or the steps whose versions it pins.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "stepId",
+        "stepIndex",
+        "phase",
+        "targetService",
+        "status"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationStepPhase": {
+      "description": "What a step does: `forward` writes or deletes its resource through the\nresource's service; `observe` asks that service what became of a write\nwhose result was lost.",
+      "type": "string",
+      "enum": [
+        "preflight",
+        "observe",
+        "forward",
+        "verify"
+      ]
+    },
+    "contracts.aionixhub.AionixHubDeploymentAction": {
+      "description": "What a planned step does to its resource: create, update or delete it.",
+      "type": "string",
+      "enum": [
+        "create",
+        "update",
+        "delete"
+      ]
+    },
+    "contracts.declarative.ApiVersion": {
+      "description": "The version of the declaration format. `v1` is the only one.",
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationStepStatus": {
+      "description": "Where one step of an operation stands.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "skipped",
+            "failed",
+            "cancelled"
+          ]
+        },
+        {
+          "description": "Its turn has not come.",
+          "type": "string",
+          "const": "pending"
+        },
+        {
+          "description": "The step runner has taken it and is about to make its call.",
+          "type": "string",
+          "const": "claimed"
+        },
+        {
+          "description": "Its call is in progress.",
+          "type": "string",
+          "const": "running"
+        },
+        {
+          "description": "Its call's result was lost; a following `observe` step asks the\nresource's service what happened.",
+          "type": "string",
+          "const": "recovery_pending"
+        },
+        {
+          "description": "It waits for earlier steps: its request takes the versions they\nwrite.",
+          "type": "string",
+          "const": "blocked"
+        }
+      ]
+    },
+    "contracts.core.ServiceError": {
+      "description": "The error every API returns: its kind and code to act on, a message to\nread and, when they apply, details, the resource it is about, and how long\nto wait before trying again.",
+      "type": "object",
+      "properties": {
+        "errorType": {
+          "description": "The kind of error, such as `NotFound`; workflow retry and catch rules\nmatch on it.",
+          "$ref": "#/$defs/contracts.core.ErrorType"
+        },
+        "errorCode": {
+          "description": "The error's code, such as `Internal_ValidationFailed`. A code always\ncomes with the same `errorType`.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What went wrong, in words for people to read.",
+          "type": "string"
+        },
+        "retryAfterSecs": {
+          "description": "How many seconds to wait before trying again; given with some errors,\nsuch as `RateLimited`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "details": {
+          "description": "More about the error, as JSON; what it holds depends on `errorCode`."
+        },
+        "resource": {
+          "description": "The resource the error is about, such as its TRN.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "errorType",
+        "errorCode",
+        "message"
+      ]
+    },
+    "contracts.core.ErrorType": {
+      "description": "The kind of an error, such as `NotFound` or `RateLimited`. Each kind has\none HTTP status. A workflow step's retry and catch rules choose errors by\nkind; `All` matches every error.",
+      "oneOf": [
+        {
+          "description": "A passing failure, such as a dropped connection; trying again may\nwork. HTTP 500.",
+          "type": "string",
+          "const": "Transient"
+        },
+        {
+          "description": "Too many requests, or a quota is used up. Wait `retryAfterSecs` when\nit is given, then try again. HTTP 429.",
+          "type": "string",
+          "const": "RateLimited"
+        },
+        {
+          "description": "The work took too long. HTTP 504.",
+          "type": "string",
+          "const": "Timeout"
+        },
+        {
+          "description": "The service cannot take the request now; try again later. HTTP 503.",
+          "type": "string",
+          "const": "Unavailable"
+        },
+        {
+          "description": "The resource does not exist. HTTP 404.",
+          "type": "string",
+          "const": "NotFound"
+        },
+        {
+          "description": "The resource existed, but it is no longer kept. HTTP 410.",
+          "type": "string",
+          "const": "Gone"
+        },
+        {
+          "description": "The request is not valid. HTTP 400.",
+          "type": "string",
+          "const": "Validation"
+        },
+        {
+          "description": "The request was valid, but the function or action it ran failed.\nHTTP 422.",
+          "type": "string",
+          "const": "ExecutionFailed"
+        },
+        {
+          "description": "The caller is not signed in, or its credentials are not accepted.\nHTTP 401.",
+          "type": "string",
+          "const": "Unauthorized"
+        },
+        {
+          "description": "The caller is not allowed to do this. HTTP 403.",
+          "type": "string",
+          "const": "Forbidden"
+        },
+        {
+          "description": "The request conflicts with the resource as it is now: it already\nexists, or it changed in between. HTTP 409.",
+          "type": "string",
+          "const": "Conflict"
+        },
+        {
+          "description": "The resource does not accept the request method. HTTP 405.",
+          "type": "string",
+          "const": "MethodNotAllowed"
+        },
+        {
+          "description": "The request body is larger than accepted. HTTP 413.",
+          "type": "string",
+          "const": "PayloadTooLarge"
+        },
+        {
+          "description": "The request's media type or content encoding is not accepted. HTTP 415.",
+          "type": "string",
+          "const": "UnsupportedMediaType"
+        },
+        {
+          "description": "The request reached a host name that does not serve it. HTTP 421.",
+          "type": "string",
+          "const": "MisdirectedRequest"
+        },
+        {
+          "description": "Something is set up wrongly and must be fixed before trying again.\nHTTP 500.",
+          "type": "string",
+          "const": "Configuration"
+        },
+        {
+          "description": "An error inside the platform. HTTP 500.",
+          "type": "string",
+          "const": "Internal"
+        },
+        {
+          "description": "The work was cancelled. HTTP 499.",
+          "type": "string",
+          "const": "Cancelled"
+        },
+        {
+          "description": "In a retry or catch rule, matches every error. No error is of this\nkind.",
+          "type": "string",
+          "const": "All"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.aionixhub.AionixHubOperationTimelineEvent": {
+      "description": "One event of an operation.",
+      "type": "object",
+      "properties": {
+        "seq": {
+          "description": "Numbers the operation's events in order; a change stream continues\nafter a `seq`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "stepId": {
+          "description": "The step the event belongs to; absent for events of the operation as\na whole.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationEventKind"
+        },
+        "resourceKey": {
+          "description": "The resource's key in the manifest; absent for events of the\noperation as a whole.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetTrn": {
+          "description": "The resource the event is about; absent for events of the operation\nas a whole.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStepPhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStepStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payload": true,
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "seq",
+        "eventId",
+        "kind",
+        "createdAt"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationEventKind": {
+      "description": "What an event of an operation records. `operation_*` events follow the\noperation as a whole; `preflight_*` the checks made before the first\nwrite; `resource_apply_*` and `resource_delete_*` a step that writes or\ndeletes its resource; `resource_observe_*` a step that asks a service\nwhat became of a lost result.",
+      "type": "string",
+      "enum": [
+        "operation_created",
+        "operation_running",
+        "operation_succeeded",
+        "operation_failed",
+        "operation_failed_unconfirmed",
+        "operation_cancel_requested",
+        "operation_cancelled",
+        "preflight_started",
+        "preflight_succeeded",
+        "preflight_failed",
+        "resource_apply_started",
+        "resource_apply_succeeded",
+        "resource_apply_skipped",
+        "resource_apply_failed",
+        "resource_apply_cancelled",
+        "resource_delete_started",
+        "resource_delete_succeeded",
+        "resource_delete_skipped",
+        "resource_delete_failed",
+        "resource_delete_cancelled",
+        "resource_observe_started",
+        "resource_observe_succeeded",
+        "resource_observe_failed",
+        "resource_observe_cancelled",
+        "resource_verify_started",
+        "resource_verify_succeeded",
+        "resource_verify_failed",
+        "resource_verify_cancelled"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationResnapshotReason": {
+      "description": "Why a change stream asks you to read the operation again before you\ncontinue.",
+      "oneOf": [
+        {
+          "description": "The `sinceSeq` you sent is past the newest event this server has:\nread the operation again and reopen the stream from its `latestSeq`.",
+          "type": "string",
+          "const": "watermarkAhead"
+        }
+      ]
+    }
+  }
+}

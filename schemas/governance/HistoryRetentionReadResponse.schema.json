@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/governance/HistoryRetentionReadResponse.schema.json",
+  "title": "contracts.governance.HistoryRetentionReadResponse",
+  "description": "The setting as an administrator reads it: the choices, the License\nfacts, the selection, the effective value and its application.",
+  "type": "object",
+  "properties": {
+    "communitySeconds": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "selectableDays": {
+      "description": "Present when a valid License allows a whole-day selection.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.governance.HistoryRetentionDayRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "licensedMaxSeconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "featuresPermittedUntil": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "selectedSeconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "selectionRevision": {
+      "description": "Advances with every saved selection; a save names the revision it\nread.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "effectiveSeconds": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "publication": {
+      "$ref": "#/$defs/contracts.governance.HistoryRetentionPublication"
+    },
+    "applied": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.governance.HistoryRetentionApplied"
+      }
+    },
+    "convergence": {
+      "$ref": "#/$defs/contracts.governance.HistoryRetentionConvergence"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "communitySeconds",
+    "selectionRevision",
+    "effectiveSeconds",
+    "publication",
+    "applied",
+    "convergence"
+  ],
+  "$defs": {
+    "contracts.governance.HistoryRetentionDayRange": {
+      "description": "How many days of run history an administrator can choose to keep under\nthe current License, from `minimum` to `maximum`.",
+      "type": "object",
+      "properties": {
+        "minimum": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "maximum": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "minimum",
+        "maximum"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.governance.HistoryRetentionPublication": {
+      "description": "The history retention every service is told to apply, after the setting\nor the License changed.",
+      "type": "object",
+      "properties": {
+        "effectiveSeconds": {
+          "description": "How long history that finishes from now on is kept, in seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "licensedUntil": {
+          "description": "Until when the License allows that value. After it, each service goes\nback to the Community value on its own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publicationRevision": {
+          "description": "Goes up each time what the services are told changes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "effectiveSeconds",
+        "publicationRevision"
+      ]
+    },
+    "contracts.governance.HistoryRetentionApplied": {
+      "description": "Whether one service applies the current history retention, as the\nplatform last saw it.",
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string"
+        },
+        "appliedRevision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "appliedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.governance.HistoryRetentionApplyStatus"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "status"
+      ]
+    },
+    "contracts.governance.HistoryRetentionApplyStatus": {
+      "description": "Whether a service applies the current history retention.",
+      "oneOf": [
+        {
+          "description": "The service applies it.",
+          "type": "string",
+          "const": "applied"
+        },
+        {
+          "description": "The service has not confirmed it yet; the platform keeps asking.",
+          "type": "string",
+          "const": "pending"
+        },
+        {
+          "description": "The service did not confirm it in time. The platform keeps asking, and\nthe setting shows as not yet applied everywhere.",
+          "type": "string",
+          "const": "failed"
+        }
+      ]
+    },
+    "contracts.governance.HistoryRetentionConvergence": {
+      "description": "Whether every enabled service applies the current history retention.",
+      "type": "string",
+      "enum": [
+        "converged",
+        "pending",
+        "failed"
+      ]
+    }
+  }
+}

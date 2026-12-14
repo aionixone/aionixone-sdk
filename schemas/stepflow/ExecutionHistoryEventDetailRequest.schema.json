@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecutionHistoryEventDetailRequest.schema.json",
+  "title": "contracts.stepflow.ExecutionHistoryEventDetailRequest",
+  "type": "object",
+  "properties": {
+    "requestedWatermark": {
+      "description": "Read the view as it was at this history position, a `watermark` an\nearlier view returned; absent reads the latest.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "eventId": {
+      "$ref": "#/$defs/contracts.stepflow.EventId"
+    }
+  },
+  "required": [
+    "eventId"
+  ],
+  "$defs": {
+    "contracts.stepflow.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

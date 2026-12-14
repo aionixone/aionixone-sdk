@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/RedriveExecutionResponse.schema.json",
+  "title": "contracts.stepflow.RedriveExecutionResponse",
+  "description": "A redrive the execution accepted.",
+  "type": "object",
+  "properties": {
+    "runTrn": {
+      "description": "The TRN of the redriven execution, the one the request named.",
+      "type": "string"
+    },
+    "redriveCount": {
+      "description": "The execution's redrive count after this redrive.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "acceptedEventId": {
+      "description": "The ID of the history event that records the redrive\n(`execution.redriven`).",
+      "$ref": "#/$defs/contracts.stepflow.EventId"
+    }
+  },
+  "required": [
+    "runTrn",
+    "redriveCount",
+    "acceptedEventId"
+  ],
+  "$defs": {
+    "contracts.stepflow.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/LogAggregateResponse.schema.json",
+  "title": "contracts.observability.LogAggregateResponse",
+  "type": "object",
+  "properties": {
+    "source": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityQuerySource"
+    },
+    "timeRange": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+    },
+    "candidateLimit": {
+      "description": "A local source can restrict the set of authorized candidates before filtering.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "oldestCandidateAt": {
+      "description": "Earliest retained visible candidate before filtering. Only present with candidateLimit.\nOther records at this same microsecond may have been excluded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "total": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "bucketSeconds": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "buckets": {
+      "description": "Consecutive counts from start inclusive, including zeros. The last ends at the exclusive end.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "uint64",
+        "minimum": 0
+      }
+    },
+    "levelBuckets": {
+      "description": "Present only when requested. Includes all levels even if some have no matches.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.LogLevelSeries"
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.LogCandidateCount"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "source",
+    "timeRange",
+    "total",
+    "bucketSeconds",
+    "buckets",
+    "candidates"
+  ],
+  "$defs": {
+    "contracts.observability.ObservabilityQuerySource": {
+      "type": "string",
+      "enum": [
+        "local_files",
+        "external_backend",
+        "derived_summary"
+      ]
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.observability.LogLevelSeries": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/contracts.observability.LogLevel"
+        },
+        "buckets": {
+          "description": "One count per bucket, aligned with the aggregate buckets.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "buckets"
+      ]
+    },
+    "contracts.observability.LogLevel": {
+      "type": "string",
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    },
+    "contracts.observability.LogCandidateCount": {
+      "type": "object",
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/contracts.observability.LogDimension"
+        },
+        "value": {
+          "description": "Absent when the record has no public value in this dimension.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dimension",
+        "count"
+      ]
+    },
+    "contracts.observability.LogDimension": {
+      "type": "string",
+      "enum": [
+        "service",
+        "level",
+        "componentId",
+        "eventName",
+        "outcome"
+      ]
+    }
+  }
+}

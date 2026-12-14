@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamIdentityProviderResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "iam"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "identity-provider"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.authn.OidcProviderSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.authn.OidcProviderSpec": {
+      "description": "What an identity provider declares: an OpenID Connect provider that\npeople sign in through.",
+      "type": "object",
+      "properties": {
+        "issuer": {
+          "description": "The provider's issuer exactly, case and trailing slash included. An\norganization has one provider for an issuer.",
+          "$ref": "#/$defs/contracts.authn.OidcProviderIssuer"
+        },
+        "algorithms": {
+          "description": "The signatures accepted on the provider's ID tokens, of `RS256`,\n`ES256` and `EdDSA`.",
+          "$ref": "#/$defs/contracts.authn.OidcProviderAlgorithms"
+        },
+        "clientId": {
+          "description": "The client ID the provider gave you. ID tokens must be issued to it.",
+          "$ref": "#/$defs/contracts.authn.OidcClientId"
+        },
+        "clientAuthMethod": {
+          "description": "How the instance proves itself to the provider: `client_secret_post`\nor `client_secret_basic` with a client secret, or `none` for a public\nclient.",
+          "$ref": "#/$defs/contracts.authn.OidcClientAuthMethod"
+        },
+        "scopes": {
+          "description": "The scopes to ask for. They must include `openid`.",
+          "$ref": "#/$defs/contracts.authn.OidcScopes"
+        },
+        "claimPolicy": {
+          "$ref": "#/$defs/contracts.authn.HumanOidcClaimPolicy"
+        },
+        "requiredAssurance": {
+          "description": "The assurance a sign-in must reach, `aal1` to `aal3`.",
+          "$ref": "#/$defs/contracts.authn.AssuranceLevel"
+        },
+        "redirectProfiles": {
+          "description": "Where the provider is used: `browser` for Studio and for linking\npeople, `cli_pkce` for the CLI.",
+          "$ref": "#/$defs/contracts.authn.OidcRedirectProfiles"
+        },
+        "enabled": {
+          "description": "Whether the provider is offered at sign-in.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "issuer",
+        "algorithms",
+        "clientId",
+        "clientAuthMethod",
+        "scopes",
+        "claimPolicy",
+        "requiredAssurance",
+        "redirectProfiles",
+        "enabled"
+      ]
+    },
+    "contracts.authn.OidcProviderIssuer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "contracts.authn.OidcProviderAlgorithms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcProviderAlgorithm"
+      },
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcProviderAlgorithm": {
+      "type": "string",
+      "enum": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ]
+    },
+    "contracts.authn.OidcClientId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "contracts.authn.OidcClientAuthMethod": {
+      "type": "string",
+      "enum": [
+        "none",
+        "client_secret_basic",
+        "client_secret_post"
+      ]
+    },
+    "contracts.authn.OidcScopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcScope"
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcScope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "contracts.authn.HumanOidcClaimPolicy": {
+      "description": "What a sign-in through the provider must show besides a valid ID token.",
+      "type": "object",
+      "properties": {
+        "requireEmailVerified": {
+          "description": "Whether to refuse an account whose email the provider has not\nverified.",
+          "type": "boolean"
+        },
+        "assuranceAcrValues": {
+          "description": "The provider's `acr` values that reach `requiredAssurance`, when that\nis above `aal1`.",
+          "$ref": "#/$defs/contracts.authn.OidcAcrValues"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "requireEmailVerified",
+        "assuranceAcrValues"
+      ]
+    },
+    "contracts.authn.OidcAcrValues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcAcrValue"
+      },
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcAcrValue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "contracts.authn.AssuranceLevel": {
+      "description": "Internal ordered assurance result. External `acr` strings never enter it.",
+      "type": "string",
+      "enum": [
+        "aal1",
+        "aal2",
+        "aal3"
+      ]
+    },
+    "contracts.authn.OidcRedirectProfiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcRedirectProfile"
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcRedirectProfile": {
+      "type": "string",
+      "enum": [
+        "browser",
+        "cli_pkce"
+      ]
+    }
+  }
+}

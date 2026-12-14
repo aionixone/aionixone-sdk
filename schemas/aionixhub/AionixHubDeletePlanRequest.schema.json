@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubDeletePlanRequest.schema.json",
+  "title": "AionixHubDeletePlanRequest",
+  "description": "Plan the removal of everything the package owns.",
+  "type": "object",
+  "properties": {
+    "basedOn": {
+      "description": "Plan again from an earlier removal of this package, by plan ID. It\nmust be saved and not started, or have failed or been cancelled.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

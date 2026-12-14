@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/ExecuteFunctionResponse.schema.json",
+  "title": "contracts.aionixfn.ExecuteFunctionResponse",
+  "description": "The result of a run that was waited for.",
+  "type": "object",
+  "properties": {
+    "executionId": {
+      "description": "The name of this run. Pass it as `executionId` to read the run's logs.",
+      "type": "string"
+    },
+    "functionVersionTrn": {
+      "description": "The function version that ran.",
+      "type": "string"
+    },
+    "output": {
+      "description": "What the handler returned."
+    },
+    "durationMs": {
+      "description": "How long the run took, in milliseconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "memoryUsedMb": {
+      "description": "The most memory the run used, in MiB; absent when it was not\nmeasured.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "executionId",
+    "functionVersionTrn",
+    "output",
+    "durationMs"
+  ]
+}

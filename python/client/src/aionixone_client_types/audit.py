@@ -124,9 +124,9 @@ AuditExportArtifact = TypedDict("AuditExportArtifact", {
     "sizeBytes": Required["int"],
 })
 
-type AuditExportContentProfile = Literal["metadata_only", "canonical_evidence"]
+type AuditExportContentProfile = Literal["metadata_only"] | Literal["canonical_evidence"]
 
-type AuditExportFailureReason = Literal["payload_unavailable", "artifact_too_large", "invalid_evidence", "snapshot_expired"]
+type AuditExportFailureReason = Literal["payload_unavailable"] | Literal["artifact_too_large"] | Literal["invalid_evidence"] | Literal["snapshot_expired"]
 
 type AuditExportFormat = Literal["ndjson"]
 

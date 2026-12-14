@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/SkillVersionResponse.schema.json",
+  "title": "contracts.agent.SkillVersionResponse",
+  "description": "One version of a Skill, with its package manifest.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version's TRN, such as `…:v3`.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "skillTrn": {
+      "description": "The TRN of the resource this is a version of.",
+      "type": "string"
+    },
+    "publishedAt": {
+      "description": "When the version was published.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "artifactDigest": {
+      "type": "string"
+    },
+    "manifestDigest": {
+      "type": "string"
+    },
+    "properties": {
+      "$ref": "#/$defs/contracts.agent.AgentSkillProperties"
+    },
+    "manifest": {
+      "$ref": "#/$defs/contracts.agent.SkillPackageManifest"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "skillTrn",
+    "publishedAt",
+    "artifactDigest",
+    "manifestDigest",
+    "properties",
+    "manifest"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.agent.AgentSkillProperties": {
+      "description": "The frontmatter of a skill's `SKILL.md`: its name and description, and\nan optional license, compatibility note and metadata.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The skill's name: lowercase letters and digits in parts joined by\nsingle `-`, at most 64 characters.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the skill does; at most 1,024 characters.",
+          "type": "string"
+        },
+        "license": {
+          "description": "The terms the skill is offered under.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compatibility": {
+          "description": "What the skill needs to work; at most 500 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "description": "Further keys with text values.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "contracts.agent.SkillPackageManifest": {
+      "description": "What a skill package holds: the frontmatter of its `SKILL.md`, and every\nfile with its digest.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "description": "The manifest format: `v1`.",
+          "$ref": "#/$defs/contracts.agent.SkillPackageManifestVersion"
+        },
+        "properties": {
+          "description": "The frontmatter of the package's `SKILL.md`.",
+          "$ref": "#/$defs/contracts.agent.AgentSkillProperties"
+        },
+        "skillMdDigest": {
+          "description": "Digest of the package's `SKILL.md`.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "files": {
+          "description": "Every file of the package, `SKILL.md` included.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.SkillPackageFileManifestEntry"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "properties",
+        "skillMdDigest",
+        "files"
+      ]
+    },
+    "contracts.agent.SkillPackageManifestVersion": {
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.agent.SkillPackageFileManifestEntry": {
+      "description": "One file of a skill package.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The file's path inside the package, with `/` between segments, such\nas `references/guide.md`.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "Digest of the file's content.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "contentKind": {
+          "description": "`text` when the file is UTF-8 text, otherwise `binary`.",
+          "$ref": "#/$defs/contracts.agent.SkillPackageContentKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest",
+        "sizeBytes",
+        "contentKind"
+      ]
+    },
+    "contracts.agent.SkillPackageContentKind": {
+      "type": "string",
+      "enum": [
+        "text",
+        "binary"
+      ]
+    }
+  }
+}

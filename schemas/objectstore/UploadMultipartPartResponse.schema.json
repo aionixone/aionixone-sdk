@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/UploadMultipartPartResponse.schema.json",
+  "title": "contracts.objectstore.UploadMultipartPartResponse",
+  "description": "The part as stored.",
+  "type": "object",
+  "properties": {
+    "part": {
+      "description": "The part as stored.",
+      "$ref": "#/$defs/contracts.objectstore.MultipartPartRecord"
+    }
+  },
+  "required": [
+    "part"
+  ],
+  "$defs": {
+    "contracts.objectstore.MultipartPartRecord": {
+      "description": "One uploaded part of a multipart upload.",
+      "type": "object",
+      "properties": {
+        "uploadId": {
+          "description": "The upload the part belongs to.",
+          "type": "string"
+        },
+        "partNumber": {
+          "description": "The part's place in the object, from 1 to 10000.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "etag": {
+          "description": "Identifies the part's content; give it back when completing the\nupload to make sure the part has not been replaced.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "description": "The part's size in bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "createdAt": {
+          "description": "When the part was first uploaded.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "uploadId",
+        "partNumber"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

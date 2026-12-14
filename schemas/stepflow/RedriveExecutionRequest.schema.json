@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/RedriveExecutionRequest.schema.json",
+  "title": "StepflowRedriveExecutionRequest",
+  "description": "Request to redrive a failed or cancelled execution: to continue it from\nwhere it stopped, in the same execution.\n\nMinimal runnable example:\n```json\n{\n  \"reason\": \"retry after dependency outage\"\n}\n```",
+  "type": "object",
+  "properties": {
+    "reason": {
+      "description": "Why you redrive the execution, kept in its history.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

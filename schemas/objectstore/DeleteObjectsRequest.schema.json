@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/DeleteObjectsRequest.schema.json",
+  "title": "contracts.objectstore.DeleteObjectsRequest",
+  "description": "Keys of objects to delete from one bucket, whatever they hold now.",
+  "type": "object",
+  "properties": {
+    "keys": {
+      "description": "The keys, such as `daily/2026-12-05.csv`; a key that holds nothing is\nskipped.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "keys"
+  ]
+}

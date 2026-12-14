@@ -1,0 +1,1424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/WorkerFleetSnapshot.schema.json",
+  "title": "contracts.worker.WorkerFleetSnapshot",
+  "description": "The instance's Workers now: each process with its work and slots, the\ntotals, and what is wrong.",
+  "type": "object",
+  "properties": {
+    "snapshotAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "observationToken": {
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+    },
+    "summary": {
+      "$ref": "#/$defs/contracts.worker.WorkerFleetSummary"
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.worker.WorkerProcessView"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.worker.WorkerFleetIssue"
+      }
+    },
+    "evidence": {
+      "$ref": "#/$defs/contracts.worker.WorkerFleetEvidence"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "snapshotAt",
+    "observationToken",
+    "status",
+    "summary",
+    "processes",
+    "issues",
+    "evidence"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ObservabilityReadinessStatus": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "degraded",
+        "unavailable",
+        "unproven"
+      ]
+    },
+    "contracts.worker.WorkerFleetSummary": {
+      "description": "Totals for the whole Worker fleet, and the same totals by service, by\nnode ID (one process each) and by Worker group.",
+      "type": "object",
+      "properties": {
+        "processes": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetProcessSummary"
+        },
+        "roles": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetRoleSummary"
+        },
+        "capacity": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetCapacitySummary"
+        },
+        "activeIssueCount": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "byService": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.WorkerFleetServiceSummary"
+          }
+        },
+        "byNode": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.WorkerFleetNodeSummary"
+          }
+        },
+        "byGroup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.WorkerFleetGroupSummary"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "processes",
+        "roles",
+        "capacity",
+        "activeIssueCount",
+        "byService",
+        "byNode",
+        "byGroup"
+      ]
+    },
+    "contracts.worker.WorkerFleetProcessSummary": {
+      "description": "How many Worker processes there are, by whether they should run and\nwhether they are ready.",
+      "type": "object",
+      "properties": {
+        "expected": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unexpected": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unproven": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "observed": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "nonReady": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "expected",
+        "unexpected",
+        "unproven",
+        "observed",
+        "ready",
+        "nonReady"
+      ]
+    },
+    "contracts.worker.WorkerFleetRoleSummary": {
+      "description": "How many kinds of Worker work there are, by whether they should run,\nwhether they are ready, and by state.",
+      "type": "object",
+      "properties": {
+        "expected": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unexpected": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unproven": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "observed": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "nonReady": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "controlLoop": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "capacityBearing": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "byStatus": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.WorkerRoleStatusCount"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "expected",
+        "unexpected",
+        "unproven",
+        "observed",
+        "ready",
+        "nonReady",
+        "controlLoop",
+        "capacityBearing",
+        "byStatus"
+      ]
+    },
+    "contracts.worker.WorkerRoleStatusCount": {
+      "description": "How many Worker processes' work is in one state.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/contracts.worker.WorkerRoleStatus"
+        },
+        "count": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "count"
+      ]
+    },
+    "contracts.worker.WorkerRoleStatus": {
+      "description": "Where the work a Worker process does stands now.",
+      "type": "string",
+      "enum": [
+        "ready",
+        "starting",
+        "restarting",
+        "stale",
+        "missing",
+        "draining",
+        "failed",
+        "unknown"
+      ]
+    },
+    "contracts.worker.WorkerFleetCapacitySummary": {
+      "description": "Slot totals: how many the instance expects, and how many the Workers\nhold, are busy and are free.",
+      "type": "object",
+      "properties": {
+        "expectedSlots": {
+          "$ref": "#/$defs/contracts.worker.WorkerExpectedSlots"
+        },
+        "registeredSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "liveSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "readySlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occupiedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "drainingSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "fencedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "staleOccurrences": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "overdueDrains": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "expectedSlots",
+        "registeredSlots",
+        "liveSlots",
+        "readySlots",
+        "occupiedSlots",
+        "availableSlots",
+        "drainingSlots",
+        "fencedSlots",
+        "staleOccurrences",
+        "overdueDrains"
+      ]
+    },
+    "contracts.worker.WorkerExpectedSlots": {
+      "description": "How many slots the instance expects, where it knows: a number for a\nWorker its own process plan lists, otherwise unknown. A Worker of an\nexternal group has no expected count.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contracts.worker.WorkerFleetServiceSummary": {
+      "description": "The Workers of one service.",
+      "type": "object",
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/contracts.core.WorkerService"
+        },
+        "processes": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetProcessSummary"
+        },
+        "roles": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetRoleSummary"
+        },
+        "capacity": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetCapacitySummary"
+        },
+        "activeIssueCount": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "processes",
+        "roles",
+        "capacity",
+        "activeIssueCount"
+      ]
+    },
+    "contracts.core.WorkerService": {
+      "type": "string"
+    },
+    "contracts.worker.WorkerFleetNodeSummary": {
+      "description": "The totals of the Workers with one node ID. A node ID names one\nprocess, so each entry covers one process.",
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "$ref": "#/$defs/contracts.core.ClusterId"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/contracts.core.NodeId"
+        },
+        "processes": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetProcessSummary"
+        },
+        "roles": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetRoleSummary"
+        },
+        "capacity": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetCapacitySummary"
+        },
+        "activeIssueCount": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "clusterId",
+        "nodeId",
+        "processes",
+        "roles",
+        "capacity",
+        "activeIssueCount"
+      ]
+    },
+    "contracts.core.ClusterId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.NodeId": {
+      "description": "The ID of one platform process.",
+      "type": "string"
+    },
+    "contracts.worker.WorkerFleetGroupSummary": {
+      "description": "The Workers of one Worker group: what the configuration asks for, and the\nslots they hold. An external group reports no expected count.",
+      "type": "object",
+      "properties": {
+        "clusterId": {
+          "$ref": "#/$defs/contracts.core.ClusterId"
+        },
+        "group": {
+          "type": "string"
+        },
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "service": {
+          "$ref": "#/$defs/contracts.core.WorkerService"
+        },
+        "expectedReplicas": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "desiredPool": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkerPoolDefinition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registeredProcesses": {
+          "description": "How many Worker processes of the group are seen now.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "evidenceStatus": {
+          "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+        },
+        "capacity": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetCapacitySummary"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "clusterId",
+        "group",
+        "componentId",
+        "service",
+        "registeredProcesses",
+        "evidenceStatus",
+        "capacity"
+      ]
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.core.WorkerPoolDefinition": {
+      "description": "A Worker Pool: which Workers may join it, how many slots each has, and\ntheir lease.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "description": "The schema version the definition is written in.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "poolKey": {
+          "description": "The Pool, written `<service>/<role>`.",
+          "$ref": "#/$defs/contracts.worker.PoolKey"
+        },
+        "compatibility": {
+          "description": "What a Worker must report to join.",
+          "$ref": "#/$defs/contracts.core.WorkerPoolCompatibility"
+        },
+        "slots": {
+          "description": "How many slots each Worker may have.",
+          "$ref": "#/$defs/contracts.core.WorkerSlotPolicy"
+        },
+        "leases": {
+          "description": "How long a Worker may go without reporting in.",
+          "$ref": "#/$defs/contracts.core.WorkerLeasePolicy"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "poolKey",
+        "compatibility",
+        "slots",
+        "leases"
+      ]
+    },
+    "contracts.worker.PoolKey": {
+      "type": "string"
+    },
+    "contracts.core.WorkerPoolCompatibility": {
+      "description": "What a Worker must report to join a Pool: exactly these kinds of work,\nand the binary interface, operating system and architecture where set,\nand every listed machine feature.",
+      "type": "object",
+      "properties": {
+        "capabilities": {
+          "description": "The kinds of work a Worker of the Pool takes; a Worker must report\nexactly these.",
+          "$ref": "#/$defs/contracts.core.WorkerCapabilitySet"
+        },
+        "abi": {
+          "description": "The binary interface a Worker must report; absent accepts any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "os": {
+          "description": "The operating system a Worker must report; absent accepts any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arch": {
+          "description": "The processor architecture a Worker must report; absent accepts any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requiredHostFeatures": {
+          "description": "Machine features a Worker must report, all of them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "capabilities",
+        "requiredHostFeatures"
+      ]
+    },
+    "contracts.core.WorkerCapabilitySet": {
+      "description": "The kinds of work one Worker takes, all in the same resource class. Empty\nfor a Worker process that runs no work in slots.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.WorkerCapabilityDescriptor"
+      }
+    },
+    "contracts.core.WorkerCapabilityDescriptor": {
+      "description": "One kind of work a Worker takes. A run goes only to a Worker that takes\nits kind of work, in its resource class.",
+      "type": "object",
+      "properties": {
+        "executionModel": {
+          "description": "How the Worker takes and runs the work.",
+          "$ref": "#/$defs/contracts.core.WorkerExecutionModel"
+        },
+        "service": {
+          "description": "The service whose work it takes, such as `aionixfn`.",
+          "$ref": "#/$defs/contracts.core.WorkerService"
+        },
+        "plane": {
+          "description": "The part of the service's work, such as `build` or `execute`.",
+          "$ref": "#/$defs/contracts.core.WorkerPlane"
+        },
+        "workerKind": {
+          "description": "The kind of Worker.",
+          "$ref": "#/$defs/contracts.core.WorkerKind"
+        },
+        "workloadKind": {
+          "description": "The kind of work it takes.",
+          "$ref": "#/$defs/contracts.core.WorkloadKind"
+        },
+        "runtimeFamily": {
+          "description": "The runtime family it runs, such as `deno`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtimeId": {
+          "description": "The runtime it runs, such as `deno2`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executionBoundaryId": {
+          "description": "Where its runs happen.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionBoundaryId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "backendId": {
+          "description": "What runs the work for it, where that matters.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionBackendId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceClass": {
+          "description": "The resource class of its runs.",
+          "$ref": "#/$defs/contracts.core.WorkerResourceClass"
+        },
+        "resourceEnvelopeDigest": {
+          "description": "A fingerprint of the resource limits its runs get, where it has them.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "executionModel",
+        "service",
+        "plane",
+        "workerKind",
+        "workloadKind",
+        "resourceClass"
+      ]
+    },
+    "contracts.core.WorkerExecutionModel": {
+      "type": "string",
+      "enum": [
+        "singleInvocationEnvelope",
+        "slotClaimDurableWork",
+        "controlLoopProcess"
+      ]
+    },
+    "contracts.core.WorkerPlane": {
+      "type": "string"
+    },
+    "contracts.core.WorkerKind": {
+      "type": "string"
+    },
+    "contracts.core.WorkloadKind": {
+      "type": "string"
+    },
+    "contracts.core.ExecutionBoundaryId": {
+      "description": "Where a run happens, and how far it is kept apart from the rest of the\ninstance.",
+      "oneOf": [
+        {
+          "description": "Inside the platform process that does the work.",
+          "type": "string",
+          "const": "in-process-v1"
+        },
+        {
+          "description": "In a separate process on the same machine, not isolated from it.",
+          "type": "string",
+          "const": "local-process-v1"
+        },
+        {
+          "description": "By a service the work calls out to.",
+          "type": "string",
+          "const": "remote-service-v1"
+        },
+        {
+          "description": "In its own sandbox, under the limits of its resource class.",
+          "type": "string",
+          "const": "isolated-process-v1"
+        }
+      ]
+    },
+    "contracts.core.ExecutionBackendId": {
+      "type": "string"
+    },
+    "contracts.core.WorkerResourceClass": {
+      "description": "How much CPU, memory and scratch space one function call may use. A call\nruns only in a pool of its class; a function that names no class gets the\ninstance's default, `standard` unless the instance sets another. On one\nmachine the class chooses the pool but is not enforced as a limit; the\nisolated installation on Linux enforces it.",
+      "type": "string",
+      "enum": [
+        "micro",
+        "small",
+        "smallPlus",
+        "standard",
+        "standardPlus",
+        "large",
+        "xlarge"
+      ]
+    },
+    "contracts.core.WorkerSlotPolicy": {
+      "description": "How many slots a Worker of the Pool may register with.",
+      "type": "object",
+      "properties": {
+        "minSlots": {
+          "description": "The fewest slots, at least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxSlots": {
+          "description": "The most slots, at least `minSlots`.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "minSlots",
+        "maxSlots"
+      ]
+    },
+    "contracts.core.WorkerLeasePolicy": {
+      "description": "How long a Worker of the Pool may go without reporting in.",
+      "type": "object",
+      "properties": {
+        "leaseMs": {
+          "description": "The lease, in milliseconds, of an occurrence and of each piece of\nwork it takes, at least 1. An occurrence not renewed within it is\nlost; work not renewed within it expires.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "leaseMs"
+      ]
+    },
+    "contracts.worker.WorkerProcessView": {
+      "description": "One Worker operating-system process, and the work it does.",
+      "type": "object",
+      "properties": {
+        "identity": {
+          "description": "The platform component the process runs, and what kind of process it\nis.",
+          "$ref": "#/$defs/contracts.principal.PlatformProcessIdentity"
+        },
+        "clusterId": {
+          "description": "The cluster the process runs in.",
+          "$ref": "#/$defs/contracts.core.ClusterId"
+        },
+        "nodeId": {
+          "description": "The ID of this one process, which tells it apart from the other\nprocesses of the same component.",
+          "$ref": "#/$defs/contracts.core.NodeId"
+        },
+        "expectation": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetExpectation"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.worker.WorkerProcessStatus"
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "readyAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastSeenAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastExitAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastExitClass": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.ProcessSupervisorExitClass"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restartAttempt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "restartScheduledAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.WorkerRoleView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "clusterId",
+        "nodeId",
+        "expectation",
+        "status"
+      ]
+    },
+    "contracts.principal.PlatformProcessIdentity": {
+      "description": "Which part of the platform a process is: its component, such as\n`control-api`, and its kind. It stays the same when the process restarts.",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.principal.PlatformProcessKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "kind"
+      ]
+    },
+    "contracts.principal.PlatformProcessKind": {
+      "description": "The kind of a platform process: `control-api`, `worker`, `runtime`,\n`local-operator` or `supervisor`.",
+      "type": "string",
+      "enum": [
+        "control-api",
+        "worker",
+        "runtime",
+        "local-operator",
+        "supervisor"
+      ]
+    },
+    "contracts.worker.WorkerFleetExpectation": {
+      "description": "Whether the instance's own process plan says this Worker should run.",
+      "oneOf": [
+        {
+          "description": "The process plan lists it.",
+          "type": "string",
+          "const": "expected"
+        },
+        {
+          "description": "It runs, but the process plan does not list it.",
+          "type": "string",
+          "const": "unexpected"
+        },
+        {
+          "description": "It is seen, but nothing says whether it should run, such as a Worker\nof an external group, or any Worker when the plan cannot be read.",
+          "type": "string",
+          "const": "unproven"
+        }
+      ]
+    },
+    "contracts.worker.WorkerProcessStatus": {
+      "description": "Where the Worker's operating-system process stands now. A failure of the\nwork it does inside does not change this.",
+      "type": "string",
+      "enum": [
+        "ready",
+        "starting",
+        "restarting",
+        "missing",
+        "failed",
+        "unknown"
+      ]
+    },
+    "contracts.observability.ProcessSupervisorExitClass": {
+      "type": "string",
+      "enum": [
+        "orderly",
+        "nonzero",
+        "signal"
+      ]
+    },
+    "contracts.worker.WorkerRoleView": {
+      "description": "The work a Worker process does, and where it stands.",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "workloadGroup": {
+          "description": "The Worker group the process belongs to, as it registered.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "service": {
+          "$ref": "#/$defs/contracts.core.WorkerService"
+        },
+        "plane": {
+          "$ref": "#/$defs/contracts.core.WorkerPlane"
+        },
+        "workerKind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkerKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executionModel": {
+          "$ref": "#/$defs/contracts.core.WorkerExecutionModel"
+        },
+        "expectation": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetExpectation"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.worker.WorkerRoleStatus"
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastSeenAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stoppedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastStopReason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capacity": {
+          "description": "Its slots. Absent when this kind of work has no slots; present with an\n`unavailable` `evidenceStatus` when the slots cannot be read now.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.WorkerRoleCapacityView"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "service",
+        "plane",
+        "executionModel",
+        "expectation",
+        "status"
+      ]
+    },
+    "contracts.worker.WorkerRoleCapacityView": {
+      "description": "The slots of one kind of work a Worker process does.",
+      "type": "object",
+      "properties": {
+        "evidenceStatus": {
+          "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+        },
+        "expectedSlots": {
+          "$ref": "#/$defs/contracts.worker.WorkerExpectedSlots"
+        },
+        "registeredSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "liveSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "readySlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occupiedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "drainingSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "fencedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "staleOccurrences": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "overdueDrains": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "pools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.WorkerPoolCapacityView"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "evidenceStatus",
+        "expectedSlots",
+        "registeredSlots",
+        "liveSlots",
+        "readySlots",
+        "occupiedSlots",
+        "availableSlots",
+        "drainingSlots",
+        "fencedSlots",
+        "staleOccurrences",
+        "overdueDrains",
+        "pools"
+      ]
+    },
+    "contracts.worker.WorkerPoolCapacityView": {
+      "description": "The slots of one Worker Pool version, with each occurrence that holds\nsome.",
+      "type": "object",
+      "properties": {
+        "poolVersion": {
+          "$ref": "#/$defs/contracts.worker.PoolVersionRef"
+        },
+        "capabilities": {
+          "description": "The kinds of work these slots take. They all share the same slots, so\ntheir slot counts are not added up.",
+          "$ref": "#/$defs/contracts.core.WorkerCapabilitySet"
+        },
+        "registeredSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "liveSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "readySlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occupiedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "drainingSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "fencedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.WorkerOccurrenceCapacityView"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "poolVersion",
+        "capabilities",
+        "registeredSlots",
+        "liveSlots",
+        "readySlots",
+        "occupiedSlots",
+        "availableSlots",
+        "drainingSlots",
+        "fencedSlots",
+        "occurrences"
+      ]
+    },
+    "contracts.worker.PoolVersionRef": {
+      "type": "string"
+    },
+    "contracts.worker.WorkerOccurrenceCapacityView": {
+      "description": "The slots of one occurrence of a Worker.",
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceId"
+        },
+        "state": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceState"
+        },
+        "registeredSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "liveSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "readySlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "untrackedOccupiedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occupiedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "drainingSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "fencedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "leaseExpiresAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "lastHeartbeatAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "drainDeadlineAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "overdueDrain": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "occurrenceId",
+        "state",
+        "registeredSlots",
+        "liveSlots",
+        "readySlots",
+        "untrackedOccupiedSlots",
+        "occupiedSlots",
+        "availableSlots",
+        "drainingSlots",
+        "fencedSlots",
+        "leaseExpiresAt",
+        "lastHeartbeatAt",
+        "stale",
+        "overdueDrain"
+      ]
+    },
+    "contracts.worker.OccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.OccurrenceState": {
+      "type": "string",
+      "enum": [
+        "registering",
+        "ready",
+        "draining",
+        "drained",
+        "lost",
+        "disabled"
+      ]
+    },
+    "contracts.worker.WorkerFleetIssue": {
+      "description": "One thing wrong with the Worker fleet now, and the process, work or\noccurrence it concerns.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetIssueKind"
+        },
+        "severity": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetIssueSeverity"
+        },
+        "process": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.WorkerFleetProcessRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roleComponentId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurrenceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.OccurrenceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "severity"
+      ]
+    },
+    "contracts.worker.WorkerFleetIssueKind": {
+      "description": "What is wrong with the Worker fleet now.",
+      "type": "string",
+      "enum": [
+        "topology_unproven",
+        "operational_source_unavailable",
+        "worker_registry_unavailable",
+        "missing_process",
+        "unexpected_process",
+        "process_restarting",
+        "process_restart_escalated",
+        "missing_role",
+        "unexpected_role",
+        "role_evidence_stale",
+        "missing_capacity_occurrence",
+        "stale_occurrence",
+        "desired_slot_deficit",
+        "overdue_drain",
+        "fenced_slot"
+      ]
+    },
+    "contracts.worker.WorkerFleetIssueSeverity": {
+      "description": "How serious a fleet issue is. Issues are listed most serious first.",
+      "type": "string",
+      "enum": [
+        "critical",
+        "error",
+        "warning",
+        "info"
+      ]
+    },
+    "contracts.worker.WorkerFleetProcessRef": {
+      "description": "One Worker process: which component it runs, the cluster it runs in,\nand its own ID.",
+      "type": "object",
+      "properties": {
+        "identity": {
+          "description": "The platform component the process runs, and what kind of process it\nis.",
+          "$ref": "#/$defs/contracts.principal.PlatformProcessIdentity"
+        },
+        "clusterId": {
+          "description": "The cluster the process runs in.",
+          "$ref": "#/$defs/contracts.core.ClusterId"
+        },
+        "nodeId": {
+          "description": "The ID of this one process, which tells it apart from the other\nprocesses of the same component.",
+          "$ref": "#/$defs/contracts.core.NodeId"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "clusterId",
+        "nodeId"
+      ]
+    },
+    "contracts.worker.WorkerFleetEvidence": {
+      "description": "The three sources the Worker fleet is read from.",
+      "type": "object",
+      "properties": {
+        "topology": {
+          "description": "The instance's own process plan: which Workers it runs.",
+          "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
+        },
+        "operational": {
+          "description": "The process metrics a Prometheus collects.",
+          "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
+        },
+        "workerRegistry": {
+          "description": "The occurrences Workers registered.",
+          "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "topology",
+        "operational",
+        "workerRegistry"
+      ]
+    },
+    "contracts.worker.WorkerFleetSourceEvidence": {
+      "description": "Whether one source of the Worker fleet could be read, and when.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "Whether the source could be read.",
+          "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+        },
+        "observedAt": {
+          "description": "When the source was last checked, where it says.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "description": "A fingerprint of the instance's process plan; present only for that\nsource.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/ForwardCursorPage(core.IamTenantSummary).schema.json",
+  "title": "contracts.core.ForwardCursorPage<contracts.core.IamTenantSummary>",
+  "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.IamTenantSummary"
+      }
+    },
+    "nextCursor": {
+      "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hasMore": {
+      "description": "Whether there may be more rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.core.IamTenantSummary": {
+      "description": "An organization: its tenant ID, which never changes, and its name.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "description": "The organization's tenant ID.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "displayName": {
+          "description": "The organization's name, 1 to 128 characters. It can be changed, and\nis never part of a TRN.",
+          "$ref": "#/$defs/contracts.core.IamTenantDisplayName"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "displayName"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.IamTenantDisplayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

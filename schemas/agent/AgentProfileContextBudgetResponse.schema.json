@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/AgentProfileContextBudgetResponse.schema.json",
+  "title": "contracts.agent.AgentProfileContextBudgetResponse",
+  "type": "object",
+  "properties": {
+    "budget": {
+      "description": "The budgets; absent when the settings do not fit the model.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.agent.ContextBudget"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issue": {
+      "description": "What does not fit, and the field to change.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.agent.ContextBudgetError"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "contracts.agent.ContextBudget": {
+      "description": "How many tokens a Profile's model requests can take, worked out from the\nmodel's limits and the Profile's settings. The same numbers apply when\nyou preview a draft, save the Profile and run a Turn.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "The most input tokens one request can send: the model's context\nwindow less room for the answer and a safety margin, or its input\nlimit less the margin, whichever is smaller. A Turn keeps the budget it\nstarted with.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "compaction": {
+          "description": "The summarizing budgets; absent when the Profile turns summarizing\noff.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.CompactionBudget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ]
+    },
+    "contracts.agent.CompactionBudget": {
+      "description": "The token budgets of summarizing a thread's history.",
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "description": "The history size above which the Agent summarizes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "keep": {
+          "description": "How many tokens of the latest history stay as they are.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryOutput": {
+          "description": "The most tokens the summary can be.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryInput": {
+          "description": "The most input tokens the summarizing request can send.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "trigger",
+        "keep",
+        "summaryOutput",
+        "summaryInput"
+      ]
+    },
+    "contracts.agent.ContextBudgetError": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "message"
+      ]
+    }
+  }
+}

@@ -52,7 +52,7 @@ class ObjectstoreBucketResource:
     ) -> _types_core.OffsetPage[_types_objectstore.BucketResponse]:
         """List buckets
 
-        List objectstore buckets
+        List the tenant's buckets.
 
         List objectstore buckets for a tenant.
 
@@ -60,12 +60,12 @@ class ObjectstoreBucketResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the bucket's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the bucket's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -95,12 +95,12 @@ class ObjectstoreBucketResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the bucket's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the bucket's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -122,7 +122,7 @@ class ObjectstoreBucketResource:
     ) -> _types_objectstore.ReadBucketResponse:
         """Read a bucket
 
-        Read objectstore bucket
+        Read a bucket's declaration, and when content was last stored in it.
 
         Read one objectstore bucket by bucket TRN.
 
@@ -130,7 +130,7 @@ class ObjectstoreBucketResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_BucketNotFound`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -155,13 +155,13 @@ class ObjectstoreBucketResource:
     ) -> _types_objectstore.BucketRetentionProgress:
         """Apply retention to existing objects
 
-        Apply the current retention policy to existing objects
+        Apply the bucket's current expiry rules to the objects it already holds.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -187,13 +187,13 @@ class ObjectstoreBucketResource:
     ) -> _types_objectstore.BucketRetentionPreview:
         """Preview retention for existing objects
 
-        Preview the effects of applying retention to existing objects
+        Show what applying the bucket's current expiry rules to the objects it already holds would change.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -218,13 +218,13 @@ class ObjectstoreBucketResource:
     ) -> _types_objectstore.BucketRetentionStatus:
         """Read bucket retention progress
 
-        Read the latest bucket retention recalculation
+        Read the progress of the bucket's latest apply of its expiry rules.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_BucketNotFound`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -259,7 +259,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.CopyObjectResponse:
         """Copy an object
 
-        Copy objectstore object
+        Copy an object to another key, in the same bucket or another.
 
         Copy one source object to a destination object TRN.
 
@@ -267,7 +267,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `ObjectStore_BucketNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -293,7 +293,7 @@ class ObjectstoreObjectResource:
     ) -> None:
         """Delete an object
 
-        Delete objectstore object
+        Delete an object.
 
         Delete one object by object TRN.
 
@@ -301,8 +301,9 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_ObjectNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            condition: The `condition` query parameter.
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            condition: `any` deletes whatever is at the key; `ifMatch` deletes only a given
+                version.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -327,7 +328,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.DeleteObjectsResponse:
         """Delete objects
 
-        Delete many objectstore objects
+        Delete several objects of a bucket by key; keys that hold nothing are skipped.
 
         Delete multiple objects under one bucket.
 
@@ -335,7 +336,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -369,7 +370,7 @@ class ObjectstoreObjectResource:
     ) -> BinaryResponse[_types_objectstore.GetObjectResponse]:
         """Get an object
 
-        Get objectstore object
+        Download an object's bytes, or a range of them.
 
         Read one object by object TRN.
 
@@ -377,17 +378,20 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_ObjectNotFound`, `ObjectStore_RangeNotSatisfiable`, `Internal_PreconditionFailed`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            version: Require the current version to equal this value, including on range reads.
-            download_name: The `downloadName` query parameter.
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            version: Read only if the object is still this version, including for a
+                range; otherwise the read fails with `object version changed`.
+            download_name: A file name for the download; the response gives it back in
+                `downloadName`.
             range_start: First byte of a bounded or open-ended range.
             range_end: Last byte, inclusive, of a bounded range; requires `rangeStart`.
             range_suffix: Length of a suffix range counted from the object's end; excludes
                 `rangeStart` and `rangeEnd`.
-            if_match: The `ifMatch` query parameter.
-            if_none_match: The `ifNoneMatch` query parameter.
-            if_modified_since: The `ifModifiedSince` query parameter.
-            if_unmodified_since: The `ifUnmodifiedSince` query parameter.
+            if_match: Download only if the object's `version` or `etag` is this value.
+            if_none_match: Download only if neither the object's `version` nor its `etag` is
+                this value.
+            if_modified_since: Download only if the object was written after this time.
+            if_unmodified_since: Download only if the object was not written after this time.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -417,7 +421,7 @@ class ObjectstoreObjectResource:
     ) -> _types_core.OffsetPage[_types_objectstore.ObjectListEntry]:
         """List objects
 
-        List objectstore objects
+        List the objects in a bucket, optionally under a prefix and grouped by a delimiter.
 
         List objects under one bucket.
 
@@ -425,14 +429,16 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            trn: Objectstore bucket TRN in the route path
-            search: Case-insensitive literal substring matched against the object key.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            prefix: Only objects whose key starts with this prefix, bytewise.
-            delimiter: Folds every key with this delimiter after the prefix into one
-                common prefix entry; must not be empty.
+            trn: The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
+            search: Text to look for in the object key, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            prefix: Only objects whose key starts with this prefix, such as `daily/`;
+                letter case counts.
+            delimiter: Groups the keys that continue past the prefix up to this text,
+                such as `/`, into one common prefix entry each; must not be
+                empty.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -465,14 +471,16 @@ class ObjectstoreObjectResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Objectstore bucket TRN in the route path
-            search: Case-insensitive literal substring matched against the object key.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            prefix: Only objects whose key starts with this prefix, bytewise.
-            delimiter: Folds every key with this delimiter after the prefix into one
-                common prefix entry; must not be empty.
+            trn: The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
+            search: Text to look for in the object key, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            prefix: Only objects whose key starts with this prefix, such as `daily/`;
+                letter case counts.
+            delimiter: Groups the keys that continue past the prefix up to this text,
+                such as `/`, into one common prefix entry each; must not be
+                empty.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -495,7 +503,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.UpdateObjectMetadataResponse:
         """Update object metadata
 
-        Update objectstore object metadata
+        Change an object's metadata without uploading it again.
 
         Patch metadata for one object by object TRN.
 
@@ -503,7 +511,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -529,7 +537,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.MoveObjectResponse:
         """Move an object
 
-        Move objectstore object
+        Move an object to another key, in the same bucket or another.
 
         Move one source object to a destination object TRN.
 
@@ -537,7 +545,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `ObjectStore_BucketNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -563,7 +571,7 @@ class ObjectstoreObjectResource:
     ) -> None:
         """Abort multipart upload
 
-        Abort objectstore multipart upload
+        Abandon a multipart upload and delete its parts.
 
         Abort one multipart upload for an object.
 
@@ -571,8 +579,8 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_MultipartUploadNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            upload_id: Objectstore multipart upload id
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            upload_id: The upload's ID, as starting the upload returned it.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -598,7 +606,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.CompleteMultipartUploadResponse:
         """Complete multipart upload
 
-        Complete objectstore multipart upload
+        Join the uploaded parts into the object.
 
         Complete one multipart upload for an object.
 
@@ -606,8 +614,8 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_MultipartUploadNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            upload_id: Objectstore multipart upload id
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            upload_id: The upload's ID, as starting the upload returned it.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -633,7 +641,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.CreateMultipartUploadResponse:
         """Create multipart upload
 
-        Create objectstore multipart upload
+        Start uploading an object in parts.
 
         Create a multipart upload for one object.
 
@@ -641,7 +649,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_BucketNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -672,7 +680,7 @@ class ObjectstoreObjectResource:
     ) -> _types_core.OffsetPage[_types_objectstore.MultipartUploadRecord]:
         """List multipart uploads
 
-        List objectstore multipart uploads
+        List a bucket's multipart uploads.
 
         List multipart uploads under one bucket.
 
@@ -680,12 +688,13 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            trn: Objectstore bucket TRN in the route path
-            search: Case-insensitive literal substring matched against the upload ID and object key.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            prefix: Only uploads whose object key starts with this prefix, bytewise.
+            trn: The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
+            search: Text to look for in the upload ID and object key, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            prefix: Only uploads whose object key starts with this prefix, such as
+                `daily/`; letter case counts.
             status: Only uploads in this status.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -719,12 +728,13 @@ class ObjectstoreObjectResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Objectstore bucket TRN in the route path
-            search: Case-insensitive literal substring matched against the upload ID and object key.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            prefix: Only uploads whose object key starts with this prefix, bytewise.
+            trn: The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
+            search: Text to look for in the upload ID and object key, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            prefix: Only uploads whose object key starts with this prefix, such as
+                `daily/`; letter case counts.
             status: Only uploads in this status.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -750,7 +760,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.UploadMultipartPartResponse:
         """Copy multipart part
 
-        Copy objectstore multipart part
+        Use bytes of an existing object as one part of a multipart upload.
 
         Copy source object bytes into one multipart part.
 
@@ -758,9 +768,9 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_MultipartUploadNotFound`, `ObjectStore_ObjectNotFound`, `ObjectStore_RangeNotSatisfiable`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            upload_id: Objectstore multipart upload id
-            part_number: Objectstore multipart part number in the range 1..=10000
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            upload_id: The upload's ID, as starting the upload returned it.
+            part_number: The part's number, from 1 to 10000; completing the upload joins parts in this order.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -790,7 +800,7 @@ class ObjectstoreObjectResource:
     ) -> _types_core.OffsetPage[_types_objectstore.MultipartPartRecord]:
         """List multipart parts
 
-        List objectstore multipart parts
+        List the parts a multipart upload holds so far.
 
         List uploaded parts for one multipart upload.
 
@@ -798,12 +808,12 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_MultipartUploadNotFound`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            upload_id: Objectstore multipart upload id
-            search: Case-insensitive literal substring matched against the part number.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            upload_id: The upload's ID, as starting the upload returned it.
+            search: Text to look for in the part number, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -835,12 +845,12 @@ class ObjectstoreObjectResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            upload_id: Objectstore multipart upload id
-            search: Case-insensitive literal substring matched against the part number.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            upload_id: The upload's ID, as starting the upload returned it.
+            search: Text to look for in the part number, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -866,7 +876,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.UploadMultipartPartResponse:
         """Upload multipart part
 
-        Upload objectstore multipart part
+        Upload one part of a multipart upload.
 
         Upload one multipart part for an object.
 
@@ -874,11 +884,12 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_MultipartUploadNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            upload_id: Objectstore multipart upload id
-            part_number: Objectstore multipart part number in the range 1..=10000
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            upload_id: The upload's ID, as starting the upload returned it.
+            part_number: The part's number, from 1 to 10000; completing the upload joins parts in this order.
             body: The request body.
-            content_length: The `contentLength` query parameter.
+            content_length: The part's size in bytes, if known; a size that would take the object
+                over the bucket's `fileSizeLimit` is refused before anything is stored.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -907,7 +918,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.HeadObjectResponse:
         """Head an object
 
-        Head objectstore object
+        Read an object's details without its bytes.
 
         Read object metadata by object TRN.
 
@@ -915,12 +926,12 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_ObjectNotFound`, `Internal_PreconditionFailed`.
 
         Args:
-            trn: Objectstore object TRN in the route path
-            version: The `version` query parameter.
-            if_match: The `ifMatch` query parameter.
-            if_none_match: The `ifNoneMatch` query parameter.
-            if_modified_since: The `ifModifiedSince` query parameter.
-            if_unmodified_since: The `ifUnmodifiedSince` query parameter.
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+            version: The object must still be this version.
+            if_match: The object's `version` or `etag` must be this value.
+            if_none_match: Neither the object's `version` nor its `etag` may be this value.
+            if_modified_since: The object must have been written after this time.
+            if_unmodified_since: The object must not have been written after this time.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -945,7 +956,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.CreateDownloadSignedUrlResponse:
         """Create download signed URL
 
-        Create objectstore download signed URL
+        Make a link that downloads one object without signing in.
 
         Create a download signed URL for one object.
 
@@ -953,7 +964,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `Internal_ConfigurationError`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -979,7 +990,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.CreateBatchDownloadSignedUrlsResponse:
         """Create batch download signed URLs
 
-        Create objectstore batch download signed URLs
+        Make download links for several objects of a bucket at once.
 
         Create download signed URLs for multiple objects.
 
@@ -987,7 +998,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_ConfigurationError`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1013,7 +1024,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.CreateUploadSignedUrlResponse:
         """Create upload signed URL
 
-        Create objectstore upload signed URL
+        Make a link that uploads to one key without signing in.
 
         Create an upload signed URL for one object.
 
@@ -1021,7 +1032,7 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_ConfigurationError`.
 
         Args:
-            trn: Objectstore TRN in the route path
+            trn: The TRN of the bucket or object.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1054,7 +1065,7 @@ class ObjectstoreObjectResource:
     ) -> _types_objectstore.PutObjectResponse:
         """Put an object
 
-        Put objectstore object
+        Upload an object's bytes to its key.
 
         Write one object by object TRN.
 
@@ -1062,15 +1073,20 @@ class ObjectstoreObjectResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_BucketNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: Objectstore object TRN in the route path
+            trn: The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
             body: The request body.
-            content_length: The `contentLength` query parameter.
-            content_type: The `contentType` query parameter.
-            cache_control: The `cacheControl` query parameter.
-            x_robots_tag: The `xRobotsTag` query parameter.
-            user_metadata: The `userMetadata` query parameter.
-            checksum: The `checksum` query parameter.
-            condition: The `condition` query parameter.
+            content_length: The size of the upload in bytes, if known; a size over the bucket's
+                `fileSizeLimit` is refused before anything is stored.
+            content_type: The content type, such as `text/csv`. A bucket with
+                `allowedMimeTypes` needs one it accepts.
+            cache_control: The `Cache-Control` value to store with the object.
+            x_robots_tag: The `X-Robots-Tag` value to store with the object.
+            user_metadata: Your own key and value pairs to store with the object. Keys must not
+                be empty or start or end with spaces, and neither may hold control
+                characters.
+            checksum: The SHA-256 of the upload, written `sha256:` and lowercase hex; the
+                upload fails if the bytes do not match it.
+            condition: When the upload may write the key; by default it always may.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:

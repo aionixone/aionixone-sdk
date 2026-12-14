@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/TraceSpanQuery.schema.json",
+  "title": "contracts.observability.TraceSpanQuery",
+  "description": "The steps of one trace that you may see, within a time window, up to a\nlimit.",
+  "type": "object",
+  "properties": {
+    "traceId": {
+      "$ref": "#/$defs/contracts.core.TraceId"
+    },
+    "timeRange": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+    },
+    "limit": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "traceId",
+    "timeRange"
+  ],
+  "$defs": {
+    "contracts.core.TraceId": {
+      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+      "type": "string"
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

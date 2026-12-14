@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/TriggerInvokeRequest.schema.json",
+  "title": "IgniterTriggerInvokeRequest",
+  "description": "Run a trigger by hand with an event you give, or, with `dryRun`, see\nwhat it would call without calling it.\n\nWithout `dryRun`, one delivery is made and the trigger must be enabled.\nTo make retries safe, name the delivery with the `x-aionix-execution-name`\nheader or send an `x-idempotency-key`: a retry with the same name or key\nand the same event returns the first result, and a different event is\nrefused. Without either header, every call makes a new delivery.\n\nMinimal runnable example:\n```json\n{\n  \"event\": { \"source\": \"manual\", \"reason\": \"backfill\" },\n  \"dryRun\": true\n}\n```",
+  "type": "object",
+  "properties": {
+    "event": {
+      "description": "The event, which the target's `condition` and `input` read as\n`event`. Without it, the event is\n`{\"source\": \"manual\", \"triggerTrn\": \"<the trigger's TRN>\"}`, the same\non every retry."
+    },
+    "dryRun": {
+      "description": "Show the operation that would be called and its input, without making\na delivery. This works on a disabled trigger too.",
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

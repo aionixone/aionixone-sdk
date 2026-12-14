@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/AgentProfileInvokeRequest.schema.json",
+  "title": "contracts.agent.AgentProfileInvokeRequest",
+  "description": "One Turn for a Profile: what the person sends, in a new thread or in one\nthat exists.",
+  "type": "object",
+  "properties": {
+    "timezone": {
+      "$ref": "#/$defs/contracts.core.Timezone",
+      "default": "UTC",
+      "x-aionix-cli-default": "local_timezone"
+    },
+    "threadId": {
+      "description": "The thread to continue, or the ID of a new thread to start; omit it to\nstart a thread with a new ID. An existing thread must belong to this\nProfile and be active.",
+      "$ref": "#/$defs/contracts.core.ThreadId"
+    },
+    "executionBinding": {
+      "description": "The local workspace to bind a new thread to. An existing thread keeps\nits workspace; given again, it must resolve to the same workspace and\nwritable folders.",
+      "$ref": "#/$defs/contracts.agent.AgentThreadExecutionBindingInput"
+    },
+    "input": {
+      "description": "What the person sends. Omit it only when `requestTemplate` gives the\ntask.",
+      "$ref": "#/$defs/contracts.core.UserInput"
+    },
+    "outputFormat": {
+      "description": "Requested answer format for this Turn only; omitted means ordinary text.",
+      "$ref": "#/$defs/contracts.core.LanguageModelResponseFormat"
+    },
+    "requestTemplate": {
+      "description": "A request template of the Prompt to fill in for the task.",
+      "$ref": "#/$defs/contracts.agent.RequestTemplateInvocation"
+    },
+    "runtimeContext": {
+      "description": "Named values added to the model's instructions for this request.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.core.Timezone": {
+      "description": "IANA timezone name used to interpret local calendar dates.\nUTC is the default. Names are resolved by the IANA database, including its\nregistered links; numeric offsets and unregistered abbreviations are invalid.",
+      "type": "string"
+    },
+    "contracts.core.ThreadId": {
+      "description": "The ID of an Agent thread: given by the caller that starts it, or made by the Agent when none is given.",
+      "type": "string"
+    },
+    "contracts.agent.AgentThreadExecutionBindingInput": {
+      "description": "The local workspace to bind a new thread to: its root folder, the working\ndirectory, and other folders the tools may write to. Given again for an\nexisting thread, it must resolve to the same workspace.",
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "additionalWritableRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "root"
+      ]
+    },
+    "contracts.core.UserInput": {
+      "description": "What a person sends in one Turn: text, files, or both, but not neither.\nThe model gets them as one message: the files in order, then the text.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "default": ""
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.UserAttachment"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.core.UserAttachment": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "mediaType": {
+          "description": "The file's media type, such as `image/png`: an image, a PDF or text.\nThe content has to match it.",
+          "type": "string"
+        },
+        "data": {
+          "description": "The file's bytes, in standard base64. An image is encoded again before\nthe model gets it: scaled down to the size limit, turned upright and\nstripped of metadata. The Turn keeps what the model got, not the\noriginal.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "mediaType",
+        "data"
+      ]
+    },
+    "contracts.core.LanguageModelResponseFormat": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "schema": true,
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "json"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "contracts.agent.RequestTemplateInvocation": {
+      "description": "Which of the Prompt's request templates to fill in for the task, and the\nvalues of its parameters.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/contracts.agent.RequestTemplateId"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "contracts.agent.RequestTemplateId": {
+      "description": "The ID of one of a Prompt's request templates: lowercase letters, digits\nand hyphens, starting with a letter, at most 63 characters.",
+      "type": "string"
+    }
+  }
+}

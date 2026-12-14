@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_identity/CreatePendingPlatformUserRequest.schema.json",
+  "title": "contracts.platform_identity.CreatePendingPlatformUserRequest",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "$ref": "#/$defs/contracts.core.UserId"
+    },
+    "authentication": {
+      "$ref": "#/$defs/contracts.platform_identity.PlatformUserEnrollment"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "userId",
+    "authentication"
+  ],
+  "$defs": {
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.platform_identity.PlatformUserEnrollment": {
+      "description": "How a new instance management user will sign in: with a password, or\nthrough an identity provider.",
+      "oneOf": [
+        {
+          "description": "With a password the person sets when they activate the account.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "password"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Through the identity provider `providerId`.",
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "oidc"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "providerId"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(openact.McpToolListItem).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.openact.McpToolListItem>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.openact.McpToolListItem"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.openact.McpToolListItem": {
+      "description": "An MCP tool as the tool list shows it.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The tool's TRN.",
+          "type": "string"
+        },
+        "sourceTrn": {
+          "description": "The TRN of the MCP source the tool came from.",
+          "type": "string"
+        },
+        "sourceName": {
+          "description": "The name of that source.",
+          "type": "string"
+        },
+        "toolName": {
+          "description": "The tool's name on the MCP server.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The tool's title, as the server gives it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "What the tool does, as the server describes it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "materializationState": {
+          "description": "Whether the tool can be called or is stale.",
+          "$ref": "#/$defs/contracts.openact.McpToolMaterializationState"
+        },
+        "updatedAt": {
+          "description": "When the tool was last changed.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "trn",
+        "sourceTrn",
+        "sourceName",
+        "toolName",
+        "materializationState",
+        "updatedAt"
+      ]
+    },
+    "contracts.openact.McpToolMaterializationState": {
+      "description": "Whether an MCP tool can be called. A tool turns stale when the server no\nlonger offers it, or when its source changed after the last refresh.",
+      "oneOf": [
+        {
+          "description": "The tool is current and can be called.",
+          "type": "string",
+          "const": "materialized"
+        },
+        {
+          "description": "The tool cannot be called until a refresh of its source brings it\nback.",
+          "type": "string",
+          "const": "stale"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

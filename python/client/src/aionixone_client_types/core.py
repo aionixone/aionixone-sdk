@@ -123,7 +123,7 @@ AiWarningOther = TypedDict("AiWarningOther", {
 
 type AiWarning = AiWarningUnsupported | AiWarningDeprecated | AiWarningOther
 
-type AionixService = Literal["agent", "platform-ops", "credvault", "paramstore", "openact", "stepflow", "aionixfn", "igniter", "objectstore"] | Literal["iam"] | Literal["aionixhub"] | Literal["providerhub"]
+type AionixService = Literal["agent", "platform-ops", "credvault", "paramstore", "openact", "stepflow", "aionixfn", "igniter", "objectstore", "iam", "aionixhub", "providerhub"]
 
 type ApprovalDecision = Literal["approved", "rejected"]
 
@@ -238,6 +238,8 @@ DurableInvocationStatusSnapshot = TypedDict("DurableInvocationStatusSnapshot", {
     "updatedAt": Required["Timestamp"],
 })
 
+type EphemeralAssignmentId = str
+
 ErrorSummaryResponse = TypedDict("ErrorSummaryResponse", {
     "capability": Required["ObservabilityCapabilityDeclaration"],
     "errorRecordCount": Required["int"],
@@ -252,7 +254,7 @@ type EventId = str
 
 type ExecutionBackendId = str
 
-type ExecutionBoundaryId = Literal["in-process-v1", "local-process-v1", "remote-service-v1", "isolated-process-v1"]
+type ExecutionBoundaryId = Literal["in-process-v1"] | Literal["local-process-v1"] | Literal["remote-service-v1"] | Literal["isolated-process-v1"]
 
 type ExecutionName = str
 
@@ -865,6 +867,8 @@ class ResourceCursorPage[T](TypedDict):
 
 type ResourceUid = str
 
+type RunId = str
+
 type SearchTerm = str
 
 type ServiceAccountId = str
@@ -1081,7 +1085,7 @@ WorkloadExecutionConcurrency = TypedDict("WorkloadExecutionConcurrency", {
     "overflow": Required["WorkloadExecutionConcurrencyOverflow"],
 })
 
-type WorkloadExecutionConcurrencyOverflow = Literal["queue", "reject"]
+type WorkloadExecutionConcurrencyOverflow = Literal["queue"] | Literal["reject"]
 
 WorkloadExecutionPolicy = TypedDict("WorkloadExecutionPolicy", {
     "concurrency": NotRequired["WorkloadExecutionConcurrency | None"],

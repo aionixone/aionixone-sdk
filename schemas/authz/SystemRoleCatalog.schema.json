@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/authz/SystemRoleCatalog.schema.json",
+  "title": "contracts.authz.SystemRoleCatalog",
+  "type": "object",
+  "properties": {
+    "revision": {
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "roles": {
+      "description": "Lowest first: a role comes after the role it includes.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authz.SystemRoleDefinition"
+      }
+    },
+    "permissions": {
+      "description": "Every permission these roles are made of. A role holds those whose\naccess class it holds.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authz.PermissionDefinition"
+      }
+    }
+  },
+  "required": [
+    "revision",
+    "roles",
+    "permissions"
+  ],
+  "$defs": {
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.authz.SystemRoleDefinition": {
+      "description": "One built-in role: who it can be given to, and what it lets them do.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The role's TRN, which a role binding names in `roleRef`.",
+          "type": "string"
+        },
+        "displayName": {
+          "description": "The role's name as Studio and instance management show it.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the role is for.",
+          "type": "string"
+        },
+        "bindingAuthority": {
+          "description": "Where the role is given: `tenant` in an organization, `platform` in\ninstance management.",
+          "$ref": "#/$defs/contracts.principal.IdentityAuthority"
+        },
+        "allowedSubjectKinds": {
+          "description": "The kinds of subject the role can be given to.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.RoleSubjectKind"
+          }
+        },
+        "includes": {
+          "description": "The role this one contains whole, if any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "adds": {
+          "description": "The access classes this role holds beyond the role it includes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.AccessClass"
+          }
+        },
+        "classes": {
+          "description": "Every access class the role holds: its own and the included role's.\nThe role holds exactly the permissions of these classes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.AccessClass"
+          }
+        },
+        "statements": {
+          "description": "What the role grants, statement by statement.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.BuiltinPolicyStatement"
+          }
+        },
+        "survivalRequirements": {
+          "description": "On the administrator role only: what the people who hold it must still\nbe able to do after any change. A change that would leave no one able\nto is refused, so the last administrator cannot be removed.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/contracts.authz.AuthorizationRequirement%3Ccontracts.authz.PolicyTargetTemplate%3E"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "displayName",
+        "description",
+        "bindingAuthority",
+        "allowedSubjectKinds",
+        "adds",
+        "classes",
+        "statements"
+      ]
+    },
+    "contracts.principal.IdentityAuthority": {
+      "description": "The account owner, independent of a User's name or assigned roles.",
+      "type": "string",
+      "enum": [
+        "platform",
+        "tenant"
+      ]
+    },
+    "contracts.authz.RoleSubjectKind": {
+      "type": "string",
+      "enum": [
+        "user",
+        "serviceAccount",
+        "accessGroup"
+      ]
+    },
+    "contracts.operation.AccessClass": {
+      "description": "The kind of access a permission gives, such as `view` or `admin`. A role\ngrants a set of these kinds.",
+      "oneOf": [
+        {
+          "description": "Reads that return no secret material, sign-in credential details or audit records.",
+          "type": "string",
+          "const": "view"
+        },
+        {
+          "description": "Starts, stops or steers work that is already defined, and manages the records its runs leave.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Creates, changes or deletes stored data.",
+          "type": "string",
+          "const": "write"
+        },
+        {
+          "description": "Creates, changes or deletes definitions and configuration, including writing secrets.",
+          "type": "string",
+          "const": "develop"
+        },
+        {
+          "description": "Reads secret material in the clear.",
+          "type": "string",
+          "const": "secret"
+        },
+        {
+          "description": "Reads, exports or verifies the audit trail.",
+          "type": "string",
+          "const": "audit"
+        },
+        {
+          "description": "Manages identities and authorization, and the settings of a tenant or of the instance.",
+          "type": "string",
+          "const": "admin"
+        }
+      ]
+    },
+    "contracts.authz.BuiltinPolicyStatement": {
+      "description": "One statement of a built-in role, or of the grants of one of the\nplatform's own service accounts. It reads like a statement of an access\npolicy, and can also limit its targets further; an access policy cannot\ncarry one.",
+      "type": "object",
+      "properties": {
+        "sid": {
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/contracts.authz.PolicyEffect"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.OperationId"
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraints": {
+          "description": "Further limits on the targets the statement covers.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.BuiltinTargetConstraint"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sid",
+        "effect",
+        "operations",
+        "targets",
+        "constraints"
+      ]
+    },
+    "contracts.authz.PolicyEffect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.operation.BuiltinTargetConstraint": {
+      "type": "string",
+      "enum": [
+        "SameTenant",
+        "NonSystemManagedTarget",
+        "ManagedOwnerTarget"
+      ]
+    },
+    "contracts.authz.AuthorizationRequirement<contracts.authz.PolicyTargetTemplate>": {
+      "type": "object",
+      "properties": {
+        "requiredOperation": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "target": {
+          "$ref": "#/$defs/contracts.authz.PolicyTargetTemplate"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "requiredOperation",
+        "target"
+      ]
+    },
+    "contracts.authz.PolicyTargetTemplate": {
+      "description": "A target as a built-in role writes it: `*`, or a target in which\n`{tenant}` stands for the organization the role is used in.",
+      "type": "string"
+    },
+    "contracts.authz.PermissionDefinition": {
+      "description": "One permission a role can hold: an operation, the kind of resource it acts\non, and the class of access it gives there. An operation that acts on\nwhatever resource a request names is listed once for each kind of\nresource it can act on.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "service": {
+          "description": "The service the operation acts in: the one in the TRN of the resource\nit acts on or, for an operation that acts on no resource, the one it\nbelongs to.",
+          "$ref": "#/$defs/contracts.operation.OperationDomainId"
+        },
+        "resourceType": {
+          "description": "The type of resource the operation acts on. Absent for an operation\nthat acts on a whole organization or on the instance.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "accessClass": {
+          "$ref": "#/$defs/contracts.operation.AccessClass"
+        },
+        "description": {
+          "description": "The operation's own declared description.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "service",
+        "accessClass",
+        "description"
+      ]
+    },
+    "contracts.operation.OperationDomainId": {
+      "description": "The part of the platform an operation belongs to: one service, or a part\nof the platform as a whole.",
+      "oneOf": [
+        {
+          "description": "An operation of a service; `namespace` names the service, such as\n`stepflow`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "service"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.core.AionixService"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        },
+        {
+          "description": "An operation of the platform as a whole; `namespace` names the part,\nsuch as `license`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "platform"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.operation.PlatformDomainId"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        }
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.operation.PlatformDomainId": {
+      "description": "A part of the platform that is not one service: `worker`,\n`platform-identity` (platform users and sign-in), `observability` (logs,\ntraces and metrics) or `license`.",
+      "type": "string",
+      "enum": [
+        "worker",
+        "platform-identity",
+        "observability",
+        "license"
+      ]
+    }
+  }
+}

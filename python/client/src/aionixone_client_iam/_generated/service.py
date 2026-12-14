@@ -65,15 +65,16 @@ class IamAccessGroupResource:
     ) -> _types_iam.IamAccessGrantPage:
         """List AccessGroup access grants
 
-        List one bounded page of the access grants that apply to one AccessGroup
+        List the access grants that apply to an access group, a page at a time
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -102,9 +103,10 @@ class IamAccessGroupResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -136,11 +138,12 @@ class IamAccessGroupResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -171,11 +174,12 @@ class IamAccessGroupResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -204,7 +208,7 @@ class IamAccessGroupResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -230,15 +234,16 @@ class IamAccessGroupResource:
     ) -> _types_iam.IamPrincipalReferencePage:
         """List AccessGroup references
 
-        List one bounded page of the active references that name one AccessGroup; they do not block deleting it
+        List what refers to an access group, a page at a time; these references do not stop it being deleted
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -267,9 +272,10 @@ class IamAccessGroupResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -311,11 +317,12 @@ class IamAccessPolicyResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -346,11 +353,12 @@ class IamAccessPolicyResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -379,7 +387,7 @@ class IamAccessPolicyResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The access policy's TRN, such as trn:iam:tenant:test0001:access-policy/orders/runner-access
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -413,7 +421,7 @@ class IamAuthenticationResource:
     ) -> _types_iam.AuthenticateUserResponse:
         """Exchange OIDC authorization code
 
-        Consume one browser-bound or PKCE-bound IAM authorization code and issue the canonical credential
+        Exchange an identity provider's authorization code for a sign-in
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
@@ -442,13 +450,13 @@ class IamAuthenticationResource:
     ) -> _types_iam.ListIamOidcLoginProvidersResponse:
         """List OIDC login Providers
 
-        List enabled human OIDC login Providers for one Tenant hint
+        List the identity providers a tenant's users can sign in with
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
 
         Args:
-            tenant_id: Untrusted Tenant routing hint verified against IAM proof state
+            tenant_id: The ID of the tenant the user belongs to, such as test0001
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -472,13 +480,13 @@ class IamAuthenticationResource:
     ) -> _types_authn.OidcAuthorizationStartResponse:
         """Start OIDC login
 
-        Create one purpose-bound human OIDC login attempt
+        Start signing a user in through an identity provider
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
 
         Args:
-            tenant_id: Untrusted Tenant routing hint verified against IAM proof state
+            tenant_id: The ID of the tenant the user belongs to, such as test0001
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -503,13 +511,13 @@ class IamAuthenticationResource:
     ) -> _types_iam.AuthenticateUserResponse:
         """Sign in with password
 
-        Authenticate an active IAM User with its password
+        Sign a user in with their password
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
 
         Args:
-            tenant_id: Untrusted Tenant routing hint verified against IAM proof state
+            tenant_id: The ID of the tenant the user belongs to, such as test0001
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -531,7 +539,7 @@ class IamAuthenticationResource:
     ) -> _types_authn.PasswordPolicyView:
         """Read password policy
 
-        Read the deployment password-policy bounds stated to password-authoring surfaces
+        Read the password rules users' passwords must meet
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ServiceUnavailable`, `Internal_SystemError`.
@@ -560,13 +568,13 @@ class IamAuthenticationResource:
     ) -> _types_iam.AuthenticateUserResponse:
         """Complete password reset
 
-        Consume a password-reset proof and replace the User authenticator
+        Set a user's new password with their password reset link
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
 
         Args:
-            tenant_id: Untrusted Tenant routing hint verified against IAM proof state
+            tenant_id: The ID of the tenant the user belongs to, such as test0001
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -604,15 +612,16 @@ class IamAuthorizationResource:
     ) -> _types_iam.IamAccessPolicyTargetCatalogPage:
         """List AccessPolicy targets
 
-        List the contract-derived AccessPolicy target catalog
+        List the operations an access policy can grant, and the targets each takes
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
 
         Args:
-            search: Case-insensitive literal substring matched against the operation ID.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            search: Text to look for in the operation ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             service: Only operations of this service.
             resource_type: Only operations whose target rules name this exact resource type.
             operation: Only this operation.
@@ -645,9 +654,10 @@ class IamAuthorizationResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against the operation ID.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            search: Text to look for in the operation ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             service: Only operations of this service.
             resource_type: Only operations whose target rules name this exact resource type.
             operation: Only this operation.
@@ -716,11 +726,12 @@ class IamIdentityProviderResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -751,11 +762,12 @@ class IamIdentityProviderResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -784,7 +796,7 @@ class IamIdentityProviderResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -809,13 +821,13 @@ class IamIdentityProviderResource:
     ) -> _types_iam.IdentityProviderSecretMutationResponse:
         """Replace IdentityProvider client secret
 
-        Replace encrypted client-secret material for one exact IdentityProvider occurrence
+        Replace the client secret of an identity provider
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -841,13 +853,13 @@ class IamIdentityProviderResource:
     ) -> _types_iam.IdentityProviderSecretMutationResponse:
         """Revoke IdentityProvider client secret
 
-        Revoke encrypted client-secret material for one exact IdentityProvider occurrence
+        Remove the client secret of an identity provider
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Auth_IamLastHumanAdmin`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -918,7 +930,7 @@ class IamRoleResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_SystemError`, `Auth_RoleNotFound`.
 
         Args:
-            name: System Role name such as tenant-admin or viewer
+            name: The role's name, such as tenant-admin or viewer
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -961,11 +973,12 @@ class IamRoleBindingResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -996,11 +1009,12 @@ class IamRoleBindingResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -1029,7 +1043,7 @@ class IamRoleBindingResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The role binding's TRN, such as trn:iam:tenant:test0001:role-binding/orders/team-developers
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1065,15 +1079,16 @@ class IamServiceAccountResource:
     ) -> _types_iam.IamAccessGrantPage:
         """List ServiceAccount access grants
 
-        List one bounded page of the access grants that apply to one ServiceAccount
+        List the access grants that apply to a service account, a page at a time
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1102,9 +1117,10 @@ class IamServiceAccountResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1129,13 +1145,13 @@ class IamServiceAccountResource:
 
         Issue service account access key
 
-        Create one canonical IAM credential for an exact ServiceAccount occurrence and disclose its bearer secret once.
+        Create an access key for a service account. The answer shows the key's secret once; it cannot be read again.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_AuthProtectedResource`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1164,7 +1180,7 @@ class IamServiceAccountResource:
     ) -> _types_core.OffsetPage[_types_iam.IamServiceAccountAccessKeyMetadata]:
         """List ServiceAccount access keys
 
-        List non-secret access-key metadata for one ServiceAccount occurrence
+        List the access keys of a service account, without their secrets
 
         List non-secret credential metadata for the current ServiceAccount occurrence.
 
@@ -1172,11 +1188,11 @@ class IamServiceAccountResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
 
         Args:
-            trn: IAM ServiceAccount TRN in the route path
-            search: Case-insensitive literal substring matched against the access key name.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+            search: Text to look for in the access key name, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1207,11 +1223,11 @@ class IamServiceAccountResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: IAM ServiceAccount TRN in the route path
-            search: Case-insensitive literal substring matched against the access key name.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+            search: Text to look for in the access key name, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1243,8 +1259,8 @@ class IamServiceAccountResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_AuthProtectedResource`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            trn: IAM ServiceAccount TRN in the route path
-            credential_id: Non-secret IAM access credential selector
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+            credential_id: The access key's ID, as listing the keys returns; not its secret
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1272,13 +1288,13 @@ class IamServiceAccountResource:
 
         Revoke service account credentials
 
-        Advance the security epoch of one exact ServiceAccount occurrence; the client supplies its ResourceUid, never an epoch.
+        End every credential of a service account at once, its access keys included. The body's `expectedResourceUid` is the account's `resourceUid`, as reading it returns, so an account recreated under the same name is not touched.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_AuthProtectedResource`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1313,11 +1329,12 @@ class IamServiceAccountResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1348,11 +1365,12 @@ class IamServiceAccountResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the resource's tags; every selector must match.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             sort: Ordering of the entire collection; omitted means name ascending.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -1381,7 +1399,7 @@ class IamServiceAccountResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
 
         Args:
-            trn: IAM resource TRN in the route path
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1407,15 +1425,16 @@ class IamServiceAccountResource:
     ) -> _types_iam.IamPrincipalReferencePage:
         """List ServiceAccount references
 
-        List one bounded page of the active references that name one ServiceAccount; they do not block deleting it
+        List what refers to a service account, a page at a time; these references do not stop it being deleted
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1444,9 +1463,10 @@ class IamServiceAccountResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: IAM resource TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1540,7 +1560,7 @@ class IamTenantResource:
     ) -> _types_iam.ExplainAuthorizationResponse:
         """Explain current authorization
 
-        Explain the authenticated caller's current authorization
+        Explain what the caller is allowed to do now, and why
 
         Explain the authenticated caller's current authorization for one operation and target; no caller-selected principal or snapshot is accepted.
 
@@ -1567,9 +1587,9 @@ class IamTenantResource:
         *,
         timeout: float | None = None,
     ) -> _types_iam.GetIamStatusResponse:
-        """Read IAM snapshot status
+        """Read which version of the access rules is in force
 
-        Read the complete current IAM snapshot observation for audit and operations. Never a write precondition.
+        Read which version of the organization's access rules is in force, for audit and operations. A change never takes it as a precondition.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantNotInitialized`.
@@ -1639,15 +1659,16 @@ class IamUserResource:
     ) -> _types_iam.IamAccessGrantPage:
         """List IAM User access grants
 
-        List one bounded page of the access grants that apply to one IAM User
+        List the access grants that apply to a user, a page at a time
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            trn: IAM User TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1676,9 +1697,10 @@ class IamUserResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: IAM User TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1701,13 +1723,13 @@ class IamUserResource:
     ) -> _types_iam.AuthenticateUserResponse:
         """Activate IAM User
 
-        Consume an activation proof and activate one pending IAM User
+        Activate a new user's account with their activation link and first password
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
 
         Args:
-            tenant_id: Untrusted Tenant routing hint verified against IAM proof state
+            tenant_id: The ID of the tenant the user belongs to, such as test0001
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1738,7 +1760,7 @@ class IamUserResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1764,7 +1786,7 @@ class IamUserResource:
     ) -> _types_iam.IamClientAuthorizationAnswer:
         """Answer a client's authorization request
 
-        Allow or deny an outside client's authorization request as the authenticated User who took it up
+        Allow or deny an outside client's authorization request you took up
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`.
@@ -1794,7 +1816,7 @@ class IamUserResource:
     ) -> _types_iam.IamClientAuthorizationAttemptView:
         """Take up a client's authorization request
 
-        Take up an outside client's authorization request as the authenticated User and read what it asks
+        Take up an outside client's authorization request and read what it asks for
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamAuthenticationProofInvalid`.
@@ -1859,7 +1881,7 @@ class IamUserResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1884,14 +1906,15 @@ class IamUserResource:
     ) -> _types_iam.IamAccessGrantPage:
         """List current IAM User access grants
 
-        List one bounded page of the access grants that apply to the authenticated IAM User
+        List the access grants that apply to you, a page at a time
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1917,8 +1940,9 @@ class IamUserResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1942,15 +1966,15 @@ class IamUserResource:
     ) -> _types_core.OffsetPage[_types_iam.IamClientAuthorizationView]:
         """List current IAM User client authorizations
 
-        List one page of the client authorizations of the authenticated User that are in force
+        List the client authorizations you have given that are in force, a page at a time
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
 
         Args:
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             resource_trn: Only authorizations for this resource.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1979,9 +2003,9 @@ class IamUserResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             resource_trn: Only authorizations for this resource.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -2004,13 +2028,13 @@ class IamUserResource:
     ) -> _types_iam.RevokeIamClientAuthorizationResponse:
         """Revoke a current IAM User client authorization
 
-        End one client authorization of the authenticated User and every credential issued under it
+        End one client authorization you gave, and every credential issued under it
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
 
         Args:
-            authorization_uid: One client authorization of the authenticated User
+            authorization_uid: The client authorization's UID, as listing your client authorizations returns
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -2031,7 +2055,7 @@ class IamUserResource:
     ) -> _types_iam.IamCurrentUserContext:
         """Read current IAM User
 
-        Read the authenticated IAM User
+        Read the user you are signed in as
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
@@ -2066,7 +2090,7 @@ class IamUserResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `License_UserCapacityExceeded`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2098,7 +2122,7 @@ class IamUserResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `License_UserCapacityExceeded`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2124,14 +2148,14 @@ class IamUserResource:
     ) -> _types_iam.DisableExternalUserBindingResponse:
         """Disable external identity
 
-        Irreversibly disable one proof-created ExternalUserBinding occurrence
+        Disable a user's link to an identity provider, for good
 
         Replay: repeating it has no further effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_UserNotFound`, `Auth_IamResourceNotFound`, `Auth_IamLastHumanAdmin`, `Internal_PreconditionFailed`.
 
         Args:
-            trn: IAM User TRN in the route path
-            binding_resource_uid: Non-reusable ExternalUserBinding occurrence identifier
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
+            binding_resource_uid: The UID of the user's link to the identity provider
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -2156,13 +2180,13 @@ class IamUserResource:
     ) -> _types_authn.OidcAuthorizationStartResponse:
         """Start external identity link
 
-        Start one proof-bound OIDC link attempt for an exact IAM User occurrence
+        Start linking a user to their account at an identity provider
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_UserNotFound`, `Auth_IamResourceNotFound`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2187,13 +2211,13 @@ class IamUserResource:
     ) -> _types_iam.ListExternalUserBindingsResponse:
         """List external identities
 
-        List proof-created external identities for one exact IAM User
+        List a user's links to identity providers
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_UserNotFound`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -2220,15 +2244,16 @@ class IamUserResource:
     ) -> _types_iam.IamUserDirectoryPage:
         """List IAM Users
 
-        List one bounded page of managed IAM Users
+        List the tenant's users, a page at a time
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            search: Case-insensitive literal substring matched against the user ID.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            search: Text to look for in the user ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             username_prefix: Only Users whose id starts with this prefix, bytewise.
             status: Only Users in this status; omitted lists every status but retired.
             timeout: The time budget of the whole call in seconds, retries and waits included.
@@ -2259,9 +2284,10 @@ class IamUserResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against the user ID.
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            search: Text to look for in the user ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             username_prefix: Only Users whose id starts with this prefix, bytewise.
             status: Only Users in this status; omitted lists every status but retired.
             timeout: The time budget of each page's call in seconds, retries and waits included.
@@ -2283,7 +2309,7 @@ class IamUserResource:
     ) -> _types_authn.LogoutResponse:
         """Sign out
 
-        Revoke the authenticated User's current IAM credential
+        Sign out: end the credential you signed in with
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamAuthenticationProofInvalid`.
@@ -2311,7 +2337,7 @@ class IamUserResource:
     ) -> _types_iam.AuthenticateUserResponse:
         """Change password
 
-        Replace the authenticated User password and its current credential
+        Change your password; the credential you signed in with is replaced
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
@@ -2347,7 +2373,7 @@ class IamUserResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2372,13 +2398,13 @@ class IamUserResource:
     ) -> _types_iam.IamManagedUserResponse:
         """Read IAM User
 
-        Read one exact managed IAM User
+        Read one user
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_UserNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -2404,15 +2430,16 @@ class IamUserResource:
     ) -> _types_iam.IamPrincipalReferencePage:
         """List IAM User removal blockers
 
-        List one bounded page of the active references that block retiring one IAM User
+        List what stops a user from being retired, a page at a time
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
 
         Args:
-            trn: IAM User TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -2441,9 +2468,10 @@ class IamUserResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: IAM User TRN in the route path
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -2472,7 +2500,7 @@ class IamUserResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Declarative_RemovalBlocked`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
 
         Args:
-            trn: IAM User TRN in the route path
+            trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 

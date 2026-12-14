@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/ObjectstoreBucketResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "objectstore"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "bucket"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.BucketSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.BucketSpec": {
+      "title": "ObjectstoreBucketSpec",
+      "description": "What a bucket declares: the largest object it accepts, the content types\nit accepts, and how long it keeps its objects. The rules apply to every\nwrite into the bucket from then on; objects already stored keep their size,\ntype and deadline.",
+      "type": "object",
+      "properties": {
+        "fileSizeLimit": {
+          "description": "Largest accepted object; absent means no limit.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.objectstore.BucketFileSizeLimit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowedMimeTypes": {
+          "description": "Accepted object content types; absent means every type. When present\nit lists at least one type.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "retention": {
+          "description": "How long the bucket keeps its objects; absent keeps every object until\nit is deleted. A change sets the deadline of objects stored from then\non; to change objects already stored, preview and apply it with\n`bucket-retention-preview` and `bucket-retention-apply`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.objectstore.BucketRetentionPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.objectstore.BucketFileSizeLimit": {
+      "description": "The largest object a bucket accepts, in bytes.",
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "description": "The size in bytes, such as `1048576` for 1 MiB.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "bytes"
+      ]
+    },
+    "contracts.objectstore.BucketRetentionPolicy": {
+      "description": "How long a bucket keeps its objects: by default, and under given key\nprefixes. Each object gets its deadline when it is stored, from the rules in\nforce then: the time it is stored plus the seconds that apply to its key.\nPast its deadline an object is deleted.",
+      "type": "object",
+      "properties": {
+        "defaultSeconds": {
+          "description": "How many seconds an object is kept; absent keeps it until it is\ndeleted.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1
+        },
+        "prefixes": {
+          "description": "Seconds for objects whose key starts with a prefix, in place of\n`defaultSeconds`; `null` keeps them until they are deleted. A prefix is\nwhole path segments without a trailing `/`: `archive` covers\n`archive/…`, not `archive2`. Prefixes cannot be nested.",
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint32",
+            "minimum": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -46,7 +46,7 @@ class ProviderhubProviderResource:
 
         List the built-in Providers shipped with the product
 
-        List the built-in Providers shipped with this product. Resources are filed under one with its trn:providerhub:system:global:provider/<key> TRN.
+        List the built-in Providers that ship with the product, and the categories they are grouped in. A resource names one in metadata.providerRef by its trn:providerhub:system:global:provider/<key> TRN.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
@@ -74,9 +74,9 @@ class ProviderhubProviderResource:
     ) -> _types_providerhub.ResolveProviderChipsResponse:
         """Resolve provider chips
 
-        Resolve ProviderHub provider chips by TRN
+        Read the name and icon to show for several Providers at once
 
-        Resolve presentation chips for a batch of ProviderHub provider TRNs; unresolvable TRNs are omitted.
+        Return the name and icon to show for each of several Provider TRNs; a TRN that names no Provider is left out.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`.
@@ -106,14 +106,16 @@ class ProviderhubProviderResource:
     ) -> BinaryResponse[_types_providerhub.ProviderIconReadResponse]:
         """Read Provider icon
 
-        Read the exact public Provider icon bytes
+        Read a Provider's icon image; it needs no sign-in
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ProviderHub_ProviderIconNotFound`.
 
         Args:
-            trn: ProviderHub Provider TRN in the route path
-            digest: Exact canonical content digest embedded in the Provider chip URL.
+            trn: The TRN of the Provider whose icon to read, a tenant Provider or a built-in one
+            digest: The icon's digest: `sha256:` and the hex SHA-256 of the icon's bytes,
+                as the icon URL carries it. A digest that is not the Provider's
+                current icon is not found.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -142,17 +144,17 @@ class ProviderhubProviderResource:
 
         List ProviderHub providers
 
-        List ProviderHub provider identity resources with the shared search, tag, sort, and pagination filters.
+        List the Providers declared in your tenant, filtered by search text or tags, sorted and paged.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the provider's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the provider's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -181,11 +183,11 @@ class ProviderhubProviderResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the provider's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the provider's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -209,13 +211,13 @@ class ProviderhubProviderResource:
 
         Read ProviderHub provider
 
-        Read one ProviderHub provider identity resource by TRN.
+        Read one Provider by TRN: its declaration, and the name and icon to show for it.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `ProviderHub_ProviderNotFound`.
 
         Args:
-            trn: ProviderHub TRN in the route path
+            trn: The TRN of the Provider, for example trn:providerhub:tenant:test0001:provider/payment-sandbox
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:

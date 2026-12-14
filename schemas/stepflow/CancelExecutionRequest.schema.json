@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/CancelExecutionRequest.schema.json",
+  "title": "StepflowCancelExecutionRequest",
+  "description": "Request to cancel an execution.\n\nMinimal runnable example:\n```json\n{\n  \"message\": \"manual stop from operator\",\n  \"expectedRedriveCount\": 0\n}\n```",
+  "type": "object",
+  "properties": {
+    "message": {
+      "description": "A note on why, kept in the execution's history.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expectedRedriveCount": {
+      "description": "The `redriveCount` you last read. If the execution was redriven since,\nthe cancel is refused.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "expectedRedriveCount"
+  ]
+}

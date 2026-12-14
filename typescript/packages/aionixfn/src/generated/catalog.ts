@@ -49,7 +49,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "AionixFn_FunctionNotFound", "Observability_CursorUnsupported", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_RateLimited", "Internal_Timeout", "AionixFn_FunctionNotFound", "Observability_CursorUnsupported", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed"],
   },
   aionixfn_function_read: {
     operationId: "aionixfn.function.read",

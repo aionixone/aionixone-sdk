@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/DeclarativeLayerResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "aionixfn"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "layer"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.LayerSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.LayerSpec": {
+      "description": "What a Layer declares: a package of files, such as libraries, prepared\nfor one runtime, which functions of that runtime can name in `layerRefs`.",
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "description": "The runtime the package is prepared for: `bun1`, `deno2` or\n`python3.14`. A function can use only Layers of its own runtime.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeId"
+        },
+        "package": {
+          "description": "A Layer directory already laid out for this runtime, or a complete\nLayer ZIP file. The platform packages and checks it; it never\ninstalls dependencies or compiles anything.",
+          "$ref": "#/$defs/contracts.declarative.AionixFnSourceSpec"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "package"
+      ]
+    },
+    "contracts.aionixfn.RuntimeId": {
+      "description": "The runtime that runs the code: `bun1`, `deno2` or `python3.14`. Each language has one version, which the ID names.",
+      "type": "string"
+    },
+    "contracts.declarative.AionixFnSourceSpec": {
+      "description": "Where code to upload is, as a path inside the package: a directory, a ZIP\nfile, or a single source file. The CLI or Studio uploads it when the\ndeclaration is applied.",
+      "oneOf": [
+        {
+          "description": "A directory, which the CLI or Studio packages before uploading it.",
+          "type": "object",
+          "properties": {
+            "location": {
+              "description": "The directory's path inside the package.",
+              "$ref": "#/$defs/contracts.declarative.PackagePath"
+            },
+            "type": {
+              "type": "string",
+              "const": "directory"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "location"
+          ]
+        },
+        {
+          "description": "A ZIP file, which the CLI or Studio uploads as it is.",
+          "type": "object",
+          "properties": {
+            "location": {
+              "description": "The ZIP file's path inside the package.",
+              "$ref": "#/$defs/contracts.declarative.PackagePath"
+            },
+            "type": {
+              "type": "string",
+              "const": "zip"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "location"
+          ]
+        },
+        {
+          "description": "A single source file, which the CLI or Studio packages before\nuploading it. Only a function takes one; a Layer takes a directory\nor a ZIP file.",
+          "type": "object",
+          "properties": {
+            "location": {
+              "description": "The file's path inside the package.",
+              "$ref": "#/$defs/contracts.declarative.PackagePath"
+            },
+            "type": {
+              "type": "string",
+              "const": "file"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "location"
+          ]
+        }
+      ]
+    },
+    "contracts.declarative.PackagePath": {
+      "description": "A path inside a package, relative to its root, with `/` between its parts, such as `src/main.ts`. It cannot be absolute, start with a drive letter, use `\\`, contain `.`, `..` or empty parts, end with `/`, or have spaces around it; it is at most 1024 bytes and 32 parts long.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$"
+    }
+  }
+}

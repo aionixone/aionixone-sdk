@@ -1,0 +1,625 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(credvault.OAuth2ClientResponse).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.credvault.OAuth2ClientResponse>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.credvault.OAuth2ClientResponse"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.credvault.OAuth2ClientResponse": {
+      "title": "Resource",
+      "description": "An OAuth2Client as reads and lists return it: its declaration, how many\nOAuth2Authorizations use it, and whether a client secret is stored. The\nsecret itself is never included.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "The version of the declaration format: `v1`.",
+          "type": "string",
+          "const": "v1"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "type": "string",
+          "const": "credvault"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string",
+          "const": "oauth2-client"
+        },
+        "metadata": {
+          "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+        },
+        "spec": {
+          "$ref": "#/$defs/contracts.declarative.OAuth2ClientSpec"
+        },
+        "trn": {
+          "description": "The client's TRN.",
+          "type": "string"
+        },
+        "occurrence": {
+          "description": "The resource's UID and generation, from the same read as the\nresource. A caller that edits or deletes what it read sends this back\nas its precondition.",
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "authorizationCount": {
+          "description": "How many OAuth2Authorizations use this client.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "clientSecret": {
+          "description": "Whether a client secret is stored, and when it was last set.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2ClientSecretSummary",
+          "default": {
+            "state": "missing"
+          }
+        },
+        "provider": {
+          "description": "The Provider `metadata.providerRef` names, with the name and icon to show\nfor it; absent when no Provider is named or it cannot be found.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ProviderChip"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "description": "When the client was created.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "updatedAt": {
+          "description": "When the client was last changed.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec",
+        "trn",
+        "occurrence",
+        "authorizationCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.OAuth2ClientSpec": {
+      "title": "CredVaultOAuth2ClientSpec",
+      "description": "The app you registered at an OAuth2 or OIDC provider: its client ID, the\nprovider's endpoints and how to talk to its token endpoint. Each account\nconnected through it is an OAuth2Authorization.\n\nThe client secret is not one of these settings. Give it as `clientSecret`\nwhen you deploy the client, or set it with the client-secret replace\noperation; it is stored encrypted and reads never show it.\n\n# Example\n\n```yaml\nservice: credvault\nresourceType: oauth2-client\nmetadata:\n  name: support/github-app\n  description: \"GitHub app for the support team\"\nspec:\n  clientId: YOUR_CLIENT_ID\n  authUrl: https://github.com/login/oauth/authorize\n  tokenUrl: https://github.com/login/oauth/access_token\n  redirectUris:\n    - https://app.example.com/callback\n  pkceEnabled: true\n```",
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "description": "The client ID the provider gave your app.",
+          "type": "string"
+        },
+        "redirectUris": {
+          "description": "The addresses the provider may send the user's browser back to after\nsign-in. Each entry allows its own address and the paths below it on\nthe same site. Leave it empty to allow only the platform's own\ncallback address; when it is not empty, the platform callback must\nmatch an entry too.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scopeOptions": {
+          "description": "Scopes to offer as choices when someone writes an OAuth2Authorization\nfor this client, each value listed once. Other scopes are still\nallowed, none is chosen by default, and changing the list does not\nchange existing authorizations.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.OAuth2ScopeOption"
+          }
+        },
+        "pkceEnabled": {
+          "description": "Whether browser sign-in uses PKCE, which guards the returned code\nagainst interception.\n\nDefaults to `true`.",
+          "type": "boolean",
+          "default": true
+        },
+        "tokenAuthMethod": {
+          "description": "How the client proves itself to the token endpoint. Defaults to\n`client_secret_post`.",
+          "$ref": "#/$defs/contracts.declarative.OAuth2TokenAuthMethod",
+          "default": "client_secret_post"
+        },
+        "clientAuthEncoding": {
+          "description": "How the ID and secret are written into the Basic header; used only\nwith `client_secret_basic`. Defaults to `rfc6749`.",
+          "$ref": "#/$defs/contracts.declarative.OAuth2ClientAuthEncoding",
+          "default": "rfc6749"
+        },
+        "tokenHeaders": {
+          "description": "Extra headers to send to the token endpoint. `Authorization` is not\nallowed, because client authentication sets it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tokenParams": {
+          "description": "Extra form fields to send to the token endpoint. `grant_type`, `code`,\n`redirect_uri`, `code_verifier`, `refresh_token`, `device_code`,\n`client_id` and `client_secret` are not allowed, because CredVault\nsets them.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tokenResponse": {
+          "description": "For a provider whose token response does not use the standard OAuth2\nfields: an expression mapping that reads `response` (its status,\nheaders and body) and `context` and returns an object with\n`accessToken`, `tokenType` and the other token fields. The body is\ndecoded by its Content-Type. Omit it for a standard provider."
+        }
+      },
+      "required": [
+        "clientId",
+        "redirectUris"
+      ],
+      "unevaluatedProperties": false,
+      "anyOf": [
+        {
+          "description": "An OIDC client.",
+          "type": "object",
+          "properties": {
+            "identitySource": {
+              "description": "The OIDC issuer and how to read the signed-in account.",
+              "$ref": "#/$defs/contracts.credvault.OAuth2OidcIdentitySource"
+            }
+          },
+          "required": [
+            "identitySource"
+          ]
+        },
+        {
+          "description": "A plain OAuth2 client.",
+          "type": "object",
+          "properties": {
+            "authUrl": {
+              "description": "The provider's authorization endpoint, where the user's browser is\nsent to sign in.",
+              "type": "string"
+            },
+            "tokenUrl": {
+              "description": "The provider's token endpoint.",
+              "type": "string"
+            },
+            "deviceAuthUrl": {
+              "description": "The provider's device authorization endpoint, for signing in with\na device code; omit it when the provider has none.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "revocationUrl": {
+              "description": "The provider's token revocation endpoint (RFC 7009). Revoking an\nOAuth2Authorization sends its refresh and access tokens here after\nCredVault has revoked it; without it the provider is not told and\nthe tokens stay valid there until they expire.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "identitySource": {
+              "description": "How to learn which provider account signed in; omit it to leave\nthe account unknown.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.credvault.OAuth2IdentitySource"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "authUrl",
+            "tokenUrl"
+          ]
+        }
+      ]
+    },
+    "contracts.credvault.OAuth2OidcIdentitySource": {
+      "description": "How an OIDC client learns who signed in: from the ID token the issuer\nsigns. Every endpoint comes from the issuer's discovery document, so an\nOIDC client lists no endpoint URLs of its own.",
+      "oneOf": [
+        {
+          "description": "Read the account from a verified OIDC ID token.",
+          "type": "object",
+          "properties": {
+            "issuer": {
+              "description": "The issuer URL, such as `https://accounts.example.com`. ID tokens\nmust name exactly this issuer.",
+              "type": "string"
+            },
+            "algorithms": {
+              "description": "The signing algorithms accepted on ID tokens.",
+              "$ref": "#/$defs/contracts.authn.OidcProviderAlgorithms"
+            },
+            "labelPointer": {
+              "description": "A JSON Pointer, such as `/email`, to the claim shown as the\naccount's display name. At sign-in it is read from the issuer's\nUserInfo answer when there is one, otherwise from the ID token.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "oidc"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "issuer",
+            "algorithms"
+          ]
+        }
+      ]
+    },
+    "contracts.authn.OidcProviderAlgorithms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcProviderAlgorithm"
+      },
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcProviderAlgorithm": {
+      "type": "string",
+      "enum": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ]
+    },
+    "contracts.credvault.OAuth2IdentitySource": {
+      "description": "How a plain OAuth2 client learns which provider account signed in. Plain\nOAuth2 has no standard way to tell, so without an identity source the\naccount stays unknown and `accountBinding: sameAccount` is not allowed.",
+      "oneOf": [
+        {
+          "description": "Read the account from the provider's token response.",
+          "type": "object",
+          "properties": {
+            "authority": {
+              "description": "A name you choose for the provider's account namespace, such as\n`https://api.github.com`. It is stored with each account ID so IDs\nfrom different providers never match by accident.",
+              "type": "string"
+            },
+            "subjectPointer": {
+              "description": "Points at the account ID. The value must be a non-empty string or a\nwhole number.",
+              "type": "string"
+            },
+            "labelPointer": {
+              "description": "Points at a text value shown as the account's display name, such as\n`/login`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "tokenResponse"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "authority",
+            "subjectPointer"
+          ]
+        },
+        {
+          "description": "Ask a provider API, such as a \"current user\" endpoint, and read the\naccount from its answer.",
+          "type": "object",
+          "properties": {
+            "authority": {
+              "description": "A name you choose for the provider's account namespace, such as\n`https://api.github.com`. It is stored with each account ID so IDs\nfrom different providers never match by accident.",
+              "type": "string"
+            },
+            "subjectPointer": {
+              "description": "Points at the account ID. The value must be a non-empty string or a\nwhole number.",
+              "type": "string"
+            },
+            "labelPointer": {
+              "description": "Points at a text value shown as the account's display name, such as\n`/login`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "request": {
+              "description": "The request to send.",
+              "$ref": "#/$defs/contracts.credvault.OAuth2IdentityRequest"
+            },
+            "kind": {
+              "type": "string",
+              "const": "http"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "authority",
+            "subjectPointer",
+            "request"
+          ]
+        }
+      ]
+    },
+    "contracts.credvault.OAuth2IdentityRequest": {
+      "description": "The request that asks the provider who signed in. It is sent once per\nsign-in, with the new access token as a Bearer token, and must answer\nwith JSON.",
+      "oneOf": [
+        {
+          "description": "Send a GET request to `url`, such as `https://api.github.com/user`.",
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string",
+              "const": "GET"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "url"
+          ]
+        },
+        {
+          "description": "Send a POST request to `url` with `body` as its JSON body.",
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "body": true,
+            "method": {
+              "type": "string",
+              "const": "POST"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "url",
+            "body"
+          ]
+        }
+      ]
+    },
+    "contracts.declarative.OAuth2ScopeOption": {
+      "description": "A scope offered as a choice when someone writes an OAuth2Authorization\nfor this client. Scopes not in the list still work. The label and\ndescription are for people only and are never sent to the provider.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The scope as the provider spells it, such as `read:user`; one word,\nno spaces.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "label": {
+          "description": "A short name to show for the scope.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "What the scope lets the client do.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ]
+    },
+    "contracts.declarative.OAuth2TokenAuthMethod": {
+      "description": "How the client proves itself to the provider's token endpoint.",
+      "oneOf": [
+        {
+          "description": "Send `client_id` and `client_secret` in the form body. The default.",
+          "type": "string",
+          "const": "client_secret_post"
+        },
+        {
+          "description": "Send the client ID and secret in an HTTP Basic `Authorization` header.",
+          "type": "string",
+          "const": "client_secret_basic"
+        },
+        {
+          "description": "Send only `client_id`, for a public client that has no secret.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "contracts.declarative.OAuth2ClientAuthEncoding": {
+      "description": "How the client ID and secret are written into the Basic header when\n`tokenAuthMethod` is `client_secret_basic`.",
+      "oneOf": [
+        {
+          "description": "Form-encode the ID and secret first, as RFC 6749 says. The default.",
+          "type": "string",
+          "const": "rfc6749"
+        },
+        {
+          "description": "Use the ID and secret as they are, for providers that do not decode\nthem.",
+          "type": "string",
+          "const": "rawBasic"
+        }
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.credvault.OAuth2ClientSecretSummary": {
+      "description": "What an OAuth2Client read shows about its client secret: whether one is\nstored and when it was last set. The secret itself is never shown here.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "Whether a client secret is stored.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2ClientSecretState"
+        },
+        "updatedAt": {
+          "description": "When the client secret was last set; absent when none is stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ]
+    },
+    "contracts.credvault.OAuth2ClientSecretState": {
+      "description": "Whether CredVault holds a client secret for an OAuth2Client.",
+      "oneOf": [
+        {
+          "description": "A client secret is stored.",
+          "type": "string",
+          "const": "stored"
+        },
+        {
+          "description": "No client secret is stored.",
+          "type": "string",
+          "const": "missing"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    }
+  }
+}

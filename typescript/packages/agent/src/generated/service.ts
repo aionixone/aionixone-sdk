@@ -40,14 +40,14 @@ export class AgentMcpEndpointResource {
   /**
    * List MCP endpoint access requirements
    *
-   * List the permissions an MCP endpoint's runtime identity needs
+   * List the permissions an MCP endpoint's service account needs
    *
-   * List the permissions an MCP endpoint's runtime identity needs, calculated from the saved endpoint or unsaved content.
+   * List the permissions an MCP endpoint's service account needs, worked out from the saved endpoint or from unsaved content you send.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_McpEndpointNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The MCP endpoint's TRN, such as trn:agent:tenant:test0001:mcp-endpoint/sales/mcp
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -59,7 +59,7 @@ export class AgentMcpEndpointResource {
   /**
    * List MCP endpoints
    *
-   * List declarative agent MCP endpoints with optional tag filters and pagination.
+   * List MCP endpoints a page at a time, optionally filtered by tags.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
@@ -95,12 +95,12 @@ export class AgentMcpEndpointResource {
    *
    * Get MCP endpoint
    *
-   * Read one declarative MCP endpoint by TRN, including its tools and runtime ServiceAccount.
+   * Read one MCP endpoint by TRN: its tools, the service account its calls run as, and the URL MCP clients connect to.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_McpEndpointNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The MCP endpoint's TRN, such as trn:agent:tenant:test0001:mcp-endpoint/sales/mcp
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -121,14 +121,14 @@ export class AgentProfileResource {
   /**
    * List agent profile access requirements
    *
-   * List the permissions an agent profile's runtime identity needs
+   * List the permissions a Profile's service account needs
    *
-   * List the permissions an agent profile's runtime identity needs, calculated from the saved profile or unsaved content.
+   * List the permissions a Profile's service account needs, worked out from the saved Profile or from unsaved content you send.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ProfileNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -163,7 +163,7 @@ export class AgentProfileResource {
    * Replay: the idempotency key replays the accepted execution for 604800 seconds.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_ProfileNotFound`, `Agent_PromptNotFound`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst; end it with :v<n>, as in trn:agent:tenant:test0001:profile/sales/analyst:v1, to use that version instead of the current one
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -175,7 +175,7 @@ export class AgentProfileResource {
   /**
    * List agent profiles
    *
-   * List runtime-ready agent profiles with optional tag filters and pagination.
+   * List Agent Profiles a page at a time, optionally filtered by tags.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
@@ -211,12 +211,12 @@ export class AgentProfileResource {
    *
    * Get agent profile
    *
-   * Read one agent profile resource by TRN, including language model, prompt, skills, tools, and runtime policy.
+   * Read one Agent Profile by TRN: its language model, Prompt, Skills, tools and settings.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -266,7 +266,7 @@ export class AgentProfileResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_StatisticsWindowRejected`, `Agent_QueryDeadlineExceeded`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -278,14 +278,14 @@ export class AgentProfileResource {
   /**
    * Read Thread creation requirements
    *
-   * Get new Thread creation requirements for an Agent Profile
+   * Get what a new thread of a Profile needs
    *
    * Read the workspace requirements for creating a new Thread under one Agent Profile.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -301,7 +301,7 @@ export class AgentProfileResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_StatisticsWindowRejected`, `Agent_QueryDeadlineExceeded`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -313,7 +313,7 @@ export class AgentProfileResource {
   /**
    * Delete agent profile version
    *
-   * Delete one Agent profile version that is not current; make another version current first to delete the current one.
+   * Delete one Agent Profile version that is not current; make another version current first to delete the current one.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_VersionNotFound`, `Declarative_RemovalBlocked`, `Internal_Conflict`.
@@ -329,7 +329,7 @@ export class AgentProfileResource {
   /**
    * List agent profile versions
    *
-   * List the versions of one Agent profile.
+   * List the versions of one Agent Profile.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
@@ -367,7 +367,7 @@ export class AgentProfileResource {
    *
    * Get agent profile version
    *
-   * Read one Agent profile version and its spec by exact version TRN.
+   * Read one Agent Profile version and its spec by its version TRN.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_VersionNotFound`.
@@ -383,7 +383,7 @@ export class AgentProfileResource {
   /**
    * Set the current agent profile version
    *
-   * Point a Agent profile at one of its versions; new operations use it from now on.
+   * Point an Agent Profile at one of its versions; new Turns use it from now on.
    *
    * Replay: not idempotent; an attempt answered with `Agent_ProfileNotFound`, `Agent_VersionNotFound` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_VersionNotFound`, `Internal_Conflict`.
@@ -409,7 +409,7 @@ export class AgentPromptResource {
   /**
    * List prompts
    *
-   * List declarative prompt resources with optional tag filters and pagination.
+   * List Prompts a page at a time, optionally filtered by tags.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
@@ -443,12 +443,12 @@ export class AgentPromptResource {
   /**
    * Get prompt
    *
-   * Read one Prompt occurrence by TRN, including its metadata and current immutable Version pointer.
+   * Read one Prompt by TRN: its metadata and the version new Turns use.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_PromptNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Prompt's TRN, such as trn:agent:tenant:test0001:prompt/sales/analyst-prompt
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -459,9 +459,9 @@ export class AgentPromptResource {
   /**
    * Read prompt runtime
    *
-   * Read resolved prompt runtime view
+   * Build and read a Prompt's model request
    *
-   * Render and read the resolved prompt runtime view, including selected prompt identity, request messages, and trace details.
+   * Build the model request a Prompt produces and read it: the Prompt version used, the instructions and messages, and what went into them.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_PromptNotFound`, `Agent_VersionNotFound`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InvalidState`, `Agent_RequestTemplateInvalid`, `Internal_NotFound`.
@@ -477,9 +477,9 @@ export class AgentPromptResource {
   /**
    * Resolve prompt runtime
    *
-   * Resolve prompt runtime identity
+   * Find the Prompt version a Turn or Prompt uses
    *
-   * Resolve prompt runtime identity from a prepared turn, prompt, or prompt version reference without rendering the final request body.
+   * Find which Prompt version a Turn, a Prompt or a Prompt version reference uses, without building the model request.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_PromptNotFound`, `Agent_VersionNotFound`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InvalidState`, `Internal_NotFound`.
@@ -513,7 +513,7 @@ export class AgentPromptResource {
   /**
    * List prompt versions
    *
-   * List published, undeleted versions for one Prompt occurrence.
+   * List the versions of one Prompt that have not been deleted.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_PromptNotFound`.
@@ -551,7 +551,7 @@ export class AgentPromptResource {
    *
    * Get prompt version
    *
-   * Read one published Prompt version by exact parent qualifier TRN.
+   * Read one Prompt version by its version TRN.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_PromptNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
@@ -593,7 +593,7 @@ export class AgentSessionResource {
   /**
    * Connect agent session
    *
-   * Issue a short-lived bootstrap for a live Agent session attached to one existing Thread.
+   * Get a short-lived token that opens a live session on an existing thread over WebSocket. The token works once.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Internal_Conflict`.
@@ -619,7 +619,7 @@ export class AgentSkillResource {
   /**
    * List skills
    *
-   * List registered agent skill packages with optional tag filters and pagination.
+   * List Skills a page at a time, optionally filtered by tags.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
@@ -655,12 +655,12 @@ export class AgentSkillResource {
    *
    * Get skill
    *
-   * Read one registered skill package resource by TRN, including package artifact metadata.
+   * Read one Skill by TRN: its metadata and the version new Turns use.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Skill's TRN, such as trn:agent:tenant:test0001:skill/sales/monthly-summary
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -689,14 +689,14 @@ export class AgentSkillResource {
   /**
    * Read skill version file
    *
-   * Read one verified file from an immutable Agent Skill package version
+   * Read one file of a Skill version
    *
-   * Read the verified bytes of one file from an exact Skill version.
+   * Read one file of a Skill version, by its path in the package.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Skill version's TRN, such as trn:agent:tenant:test0001:skill/sales/monthly-summary:v1
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -708,9 +708,9 @@ export class AgentSkillResource {
   /**
    * List skill versions
    *
-   * List immutable package versions for one Agent Skill
+   * List the versions of a Skill
    *
-   * List immutable package versions for one Agent Skill occurrence.
+   * List the versions of one Skill.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`.
@@ -746,12 +746,12 @@ export class AgentSkillResource {
   /**
    * Download Skill version package
    *
-   * Read the exact immutable Agent Skill package bytes
+   * Download a Skill version's package
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Skill version's TRN, such as trn:agent:tenant:test0001:skill/sales/monthly-summary:v1
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -762,9 +762,9 @@ export class AgentSkillResource {
   /**
    * Read skill version
    *
-   * Get one immutable Agent Skill package version
+   * Get a Skill version
    *
-   * Read one immutable Agent Skill package version and its validated manifest.
+   * Read one Skill version: its package digests, properties and manifest.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
@@ -811,7 +811,7 @@ export class AgentThreadResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -823,12 +823,12 @@ export class AgentThreadResource {
   /**
    * Delete thread
    *
-   * Permanently delete one archived idle thread and its thread-owned state.
+   * Delete one archived thread. It must have no unfinished Turn, wait or command.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -839,14 +839,14 @@ export class AgentThreadResource {
   /**
    * Interrupt thread turn
    *
-   * Submit durable thread interrupt command
+   * Interrupt a thread's Turn
    *
-   * Submit a durable interrupt command for one thread. Execution is handled by the agent worker command plane.
+   * Stop the Turn a thread is running or waiting on. The request is recorded, and the Agent carries it out shortly after.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -858,12 +858,12 @@ export class AgentThreadResource {
   /**
    * List thread items
    *
-   * Page through projected thread items, optionally scoped to one turn.
+   * List a thread's items a page at a time, from all its Turns or from one.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InvalidState`.
    *
-   * @param trn Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -876,7 +876,7 @@ export class AgentThreadResource {
    * Every item of `agent.thread.item_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -896,7 +896,7 @@ export class AgentThreadResource {
   /**
    * List threads
    *
-   * List agent threads with pagination, archived filtering, free-text search, and sort controls.
+   * List threads a page at a time, with filters for archived threads, status and text, and a sort order.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
@@ -930,14 +930,14 @@ export class AgentThreadResource {
   /**
    * Stream thread notifications
    *
-   * Stream durable thread notifications
+   * Stream a thread's events
    *
-   * Stream durable notification events for one thread from the session fanout projection.
+   * Stream one thread's events as server-sent events: Turns starting and ending, items added and updated, the model's answer as it arrives, token usage and status changes.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
    *
-   * @param trn Agent thread TRN whose durable rollout stream is observed
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -949,12 +949,12 @@ export class AgentThreadResource {
   /**
    * Resolve thread interaction
    *
-   * Resolve one pending approval or user-input request through the resource/admin surface. Websocket-attached live session clients must answer live callback requests on the websocket session path instead of using this operation.
+   * Answer one approval or question a thread is waiting on. A client in a live session can answer over the session instead.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InteractionNotFound`, `Agent_InvalidState`, `Internal_Conflict`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -968,12 +968,12 @@ export class AgentThreadResource {
    *
    * Get thread pending interactions
    *
-   * Read unresolved approvals or user-input requests for one thread as a resource/admin surface. Websocket-attached live session clients must complete live callback flows on the websocket session path instead.
+   * Read the approvals and questions one thread is waiting on. A client in a live session also gets them over the session.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -986,12 +986,12 @@ export class AgentThreadResource {
    *
    * Get thread
    *
-   * Read one thread by TRN without loading historical turns.
+   * Read one thread by TRN, without its Turns.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
    *
-   * @param trn Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -1002,12 +1002,12 @@ export class AgentThreadResource {
   /**
    * Rename thread
    *
-   * Rename one thread so list and read surfaces show a clearer human title.
+   * Change one thread's title.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1019,14 +1019,14 @@ export class AgentThreadResource {
   /**
    * Shutdown thread
    *
-   * Submit durable thread shutdown command
+   * Shut a thread down
    *
-   * Submit a durable shutdown command for one thread and prevent future turn claims for that thread.
+   * Stop the thread's unfinished Turn, whether queued, running or waiting, and free what the Agent keeps in memory for the thread. The request is recorded, and the Agent carries it out shortly after.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1054,12 +1054,12 @@ export class AgentThreadResource {
   /**
    * Get thread status
    *
-   * Read the current projected runtime status for one thread without loading the full thread detail.
+   * Read one thread's current status without reading the whole thread.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -1070,14 +1070,14 @@ export class AgentThreadResource {
   /**
    * Stream thread status
    *
-   * Stream durable thread status events
+   * Stream a thread's status changes
    *
-   * Stream durable status events for one thread from the session fanout projection.
+   * Stream one thread's status changes as server-sent events.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
    *
-   * @param trn Agent thread TRN whose durable rollout stream is observed
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1105,12 +1105,12 @@ export class AgentThreadResource {
   /**
    * List thread turns
    *
-   * Page through one thread's turn history with an item detail view.
+   * List a thread's Turns a page at a time; `itemsView` sets how many of each Turn's items come with it.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
    *
-   * @param trn Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1123,7 +1123,7 @@ export class AgentThreadResource {
    * Every item of `agent.thread.turn_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -1148,7 +1148,7 @@ export class AgentThreadResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1160,14 +1160,14 @@ export class AgentThreadResource {
   /**
    * List thread usage
    *
-   * List bounded per-Turn usage facts
+   * List a thread's token usage by Turn
    *
-   * List bounded per-Turn token usage facts with an exact total.
+   * List the token usage of each Turn in one thread, a page at a time.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
    *
-   * @param trn Thread TRN whose bounded Turn usage facts should be listed
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1180,7 +1180,7 @@ export class AgentThreadResource {
    * Every item of `agent.thread.usage_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn Thread TRN whose bounded Turn usage facts should be listed
+   * @param trn The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -1208,12 +1208,12 @@ export class AgentTurnResource {
   /**
    * Download Turn attachment
    *
-   * Read the exact admitted bytes of one Turn attachment
+   * Download a Turn attachment
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_AttachmentNotFound`, `Internal_NotFound`.
    *
-   * @param trn Agent turn TRN whose admitted attachment is read
+   * @param trn The Turn's TRN, such as trn:agent:tenant:test0001:turn/sales/analyst/ada-sales/turn-1
    * @param index Zero-based position of the attachment in the Turn's input
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1225,12 +1225,12 @@ export class AgentTurnResource {
   /**
    * Read Turn status
    *
-   * Read durable agent turn invocation status
+   * Read a Turn's status
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`.
    *
-   * @param trn Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+   * @param trn The Turn's TRN, such as trn:agent:tenant:test0001:turn/sales/analyst/ada-sales/turn-1
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */

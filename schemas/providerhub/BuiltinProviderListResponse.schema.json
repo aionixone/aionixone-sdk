@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/providerhub/BuiltinProviderListResponse.schema.json",
+  "title": "contracts.providerhub.BuiltinProviderListResponse",
+  "description": "Every built-in Provider that ships with this release, ordered by key, and\nthe categories they are grouped in.",
+  "type": "object",
+  "properties": {
+    "categories": {
+      "description": "The categories, in the order to show them.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.providerhub.BuiltinProviderListCategory"
+      }
+    },
+    "items": {
+      "description": "The built-in Providers, ordered by key.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.providerhub.BuiltinProviderListItem"
+      }
+    }
+  },
+  "required": [
+    "categories",
+    "items"
+  ],
+  "$defs": {
+    "contracts.providerhub.BuiltinProviderListCategory": {
+      "description": "One category of built-in Providers: its name, and the tag a built-in\nProvider has when it belongs to the category.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "The category's key.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The name to show for the category.",
+          "type": "string"
+        },
+        "selector": {
+          "description": "The tag that puts a built-in Provider in the category, matched\nagainst the Provider's `tags`.",
+          "$ref": "#/$defs/contracts.core.TagSelector"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "selector"
+      ]
+    },
+    "contracts.core.TagSelector": {
+      "description": "A tag to look for, written `key:value`; a row must have every tag a request gives.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+:.*$",
+      "maxLength": 1153
+    },
+    "contracts.providerhub.BuiltinProviderListItem": {
+      "description": "One built-in Provider that ships with the product: the name and icon to\nshow for it, and its description, tags and annotations.",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "description": "The name and icon to show for the Provider.",
+          "$ref": "#/$defs/contracts.core.ProviderChip"
+        },
+        "description": {
+          "description": "The Provider's description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "The Provider's tags; a category's `selector` is matched against them.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "annotations": {
+          "description": "The Provider's annotations: extra key-value notes about it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "provider"
+      ]
+    },
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    }
+  }
+}

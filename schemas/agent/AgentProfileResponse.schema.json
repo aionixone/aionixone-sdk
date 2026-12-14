@@ -1,0 +1,722 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/AgentProfileResponse.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "agent"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "profile"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.AgentProfileSpec"
+    },
+    "trn": {
+      "type": "string"
+    },
+    "occurrence": {
+      "description": "The resource's UID and generation, from the same read as the\nresource. A caller that edits or deletes what it read sends this back\nas its precondition.",
+      "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+    },
+    "provider": {
+      "description": "The Provider `metadata.providerRef` names, with the name and icon to show\nfor it; absent when no Provider is named or it cannot be found.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.ProviderChip"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "currentVersionTrn": {
+      "description": "The version new Turns use; absent until the first version is\npublished.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.declarative.VersionTrn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "updatedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec",
+    "trn",
+    "occurrence",
+    "createdAt",
+    "updatedAt"
+  ],
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.AgentProfileSpec": {
+      "description": "What an Agent Profile declares: the service account it runs as, its\nlanguage model, Prompt and Skills, the operations the model may call, and\nthe limits of a Turn.",
+      "type": "object",
+      "properties": {
+        "serviceAccountRef": {
+          "description": "The service account the Profile's Turns run as. Reading the model's\ncredential and calling tools use it; give it permissions with access\npolicies or role bindings, not here.",
+          "$ref": "#/$defs/contracts.authz.RuntimeServiceAccountTrn"
+        },
+        "languageModel": {
+          "description": "The language model the Turns call.",
+          "$ref": "#/$defs/contracts.agent.AgentLanguageModelSpec"
+        },
+        "promptRef": {
+          "description": "The Prompt the model's instructions come from, by TRN.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contextCompaction": {
+          "description": "When and how a long history is summarized.",
+          "$ref": "#/$defs/contracts.agent.ContextCompactionPolicy",
+          "default": {
+            "enabled": true
+          }
+        },
+        "workspace": {
+          "description": "Whether creating a thread must name a local workspace folder.",
+          "type": "boolean"
+        },
+        "skillRefs": {
+          "description": "The Skills the Profile may load, by TRN and in order: a stable TRN\nfollows the Skill's current version, a `v<n>` TRN pins one version.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          },
+          "maxItems": 64
+        },
+        "tools": {
+          "description": "The operations the model may call.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.AgentToolSpec"
+          }
+        },
+        "toolTimeoutMs": {
+          "description": "Time limit in milliseconds for executing one tool call. It bounds the\nexecution only: a wait for an approval before the call runs is not\ncounted and ends only by a decision or by cancelling the Turn. Must be\nat least 1; when unset, the called operation's own time limit applies.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 1
+        },
+        "toolChoice": {
+          "description": "How the language model may choose tools in Turns using this Profile.\n`none` and `auto` hold for every model call of the Turn. `required`\nand `{ tool }` hold for the first model call only; the calls after\ntool results use `auto`, so the model can answer instead of being\nforced into another tool call. `{ tool }` must name a built-in runtime\ntool or a tool this Profile lists in `tools`.\nWhen unset, every call uses `auto`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.LanguageModelToolChoice"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxSteps": {
+          "description": "Maximum number of steps in one Turn. A step is one language-model call\ntogether with the tool calls that response requested. When this many\nsteps have completed and the Turn would need another model call, the\nTurn fails with `MaxStepsExceeded`. The count covers the whole Turn,\nincluding segments resumed after an approval or user-input wait.\nMust be at least 1; when unset, the platform default of 64 applies.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "serviceAccountRef",
+        "languageModel"
+      ]
+    },
+    "contracts.authz.RuntimeServiceAccountTrn": {
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.agent.AgentLanguageModelSpec": {
+      "description": "The language model a Profile calls: the provider and model, the\ncredential or OAuth authorization its requests use, the headers and query\nparameters added to each request, and settings such as the output limit.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "description": "The provider and model to call.",
+          "$ref": "#/$defs/contracts.core.LanguageModelProviderTarget"
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "requestBinding": {
+          "description": "Headers and query parameters added to each model request. A value can\nbe an expression that reads the credential at `auth`, such as\n`{% 'Bearer ' & auth.apiKey %}`.",
+          "$ref": "#/$defs/contracts.core.HttpParameterBindings"
+        },
+        "maxOutputTokens": {
+          "description": "Maximum generated tokens per model call, including reasoning where applicable.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1
+        },
+        "temperature": {
+          "description": "Sampling temperature. Only available for supported models and modes.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "providerOptions": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target"
+      ],
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.LanguageModelProviderTarget": {
+      "description": "Which model to call. `integrated` names a model of a catalog provider,\nwhose limits the catalog knows. `openAiCompatible` names a model on a\nserver you run or rent that speaks the OpenAI Chat Completions API; you\ngive its address and limits.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "$ref": "#/$defs/contracts.core.IntegratedLanguageModelProviderId"
+            },
+            "modelId": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "const": "integrated"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "providerId",
+            "modelId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "modelId": {
+              "type": "string"
+            },
+            "endpoint": {
+              "$ref": "#/$defs/contracts.core.OpenAiCompatibleLanguageModelEndpoint"
+            },
+            "limits": {
+              "description": "The model's token limits, as you give them. They are not taken\nfrom a catalog model of the same name.",
+              "$ref": "#/$defs/contracts.core.LanguageModelLimits"
+            },
+            "inputModalities": {
+              "description": "What the model accepts as input, such as `text` and `image`; text\nonly unless you list more.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "text"
+              ]
+            },
+            "mode": {
+              "type": "string",
+              "const": "openAiCompatible"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "modelId",
+            "endpoint",
+            "limits"
+          ]
+        }
+      ]
+    },
+    "contracts.core.IntegratedLanguageModelProviderId": {
+      "description": "A provider whose models the platform supports and lists in its model catalog, named `<vendor>.<protocol>`: the vendor's endpoint and the API it speaks, such as `openai.responses`.",
+      "type": "string",
+      "enum": [
+        "openai.responses",
+        "anthropic.messages",
+        "google.generative-ai",
+        "deepseek.chat",
+        "groq.chat",
+        "mistral.chat",
+        "xai.responses"
+      ]
+    },
+    "contracts.core.OpenAiCompatibleLanguageModelEndpoint": {
+      "description": "The address of a server that speaks the OpenAI Chat Completions API, and\nwhat it supports.",
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "description": "The API's base URL, such as `https://models.example/v1`.",
+          "type": "string"
+        },
+        "queryParams": {
+          "description": "Query parameters added to every request.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "includeUsage": {
+          "description": "Whether to ask the server for token usage in streamed answers. Turn\nit on when the server supports it, so usage can be reported.",
+          "type": "boolean"
+        },
+        "supportsStructuredOutputs": {
+          "description": "Whether the server accepts a JSON schema as the answer format. When\nit does not, an answer that should follow a schema is asked for as\nplain JSON.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "baseUrl"
+      ]
+    },
+    "contracts.core.LanguageModelLimits": {
+      "description": "A model's token limits: the context window that input and output share,\na separate input limit if the model has one, and the output limit. At\nleast one of the first two is known.",
+      "type": "object",
+      "properties": {
+        "contextWindowTokens": {
+          "description": "How many tokens input and output can take together.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxInputTokens": {
+          "description": "How many tokens one request's input can take.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxOutputTokens": {
+          "description": "How many tokens one answer can take.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "maxOutputTokens"
+      ]
+    },
+    "contracts.core.HttpParameterBindings": {
+      "description": "Extra HTTP headers and query parameters to send with the requests, by\nname. A value is a string, number or boolean, or a list of them to send\nthe parameter more than once; `null` or an empty list removes one that is\nset by default.",
+      "type": "object",
+      "properties": {
+        "headers": {
+          "description": "Headers, by name. `Host`, `Content-Length` and `Transfer-Encoding`\ncannot be set, and a name cannot appear twice in different case.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "query": {
+          "description": "Query parameters, by name. One the URL already has under the same name\nis replaced.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.agent.ContextCompactionPolicy": {
+      "description": "When a thread's history grows long, the Agent summarizes its older part\nso the model can keep going. These settings say when and how; a Turn\nkeeps the settings it started with.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether history is summarized. On by default.",
+          "type": "boolean",
+          "default": true
+        },
+        "triggerTokens": {
+          "description": "The history size, in tokens, above which the Agent summarizes. It can\nbe at most the safe input budget, which is also the default.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "keepRecentTokens": {
+          "description": "How many tokens of the latest history to keep as they are, in whole\nmessages, next to the summary. Less than `triggerTokens`; by default\n2000 or a quarter of `triggerTokens`, whichever is less.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryMaxOutputTokens": {
+          "description": "The most tokens the summary can be, reasoning included where the model\ncounts it. By default 2048 or the model's output limit, whichever is\nless.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "instructions": {
+          "description": "What else the summary must cover, added to the platform's own\nsummary instructions.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.declarative.AgentToolSpec": {
+      "description": "One operation the Profile's model may call as a tool, on the resource it\nnames if any, and whether a person approves each call first. Operations\nthat reveal a secret, such as `credvault.credential.reveal`, cannot be\ntools.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requiresApproval": {
+          "description": "Whether a person must approve each call before it runs. Off by\ndefault.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.OperationUsing": {
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "description": "The TRN of the connection the call goes through. It names no version:\nthe connection is used as it is now.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "fileStorage": {
+          "description": "Where the files the call produces are stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.FileStorageTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.FileStorageTarget": {
+      "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The TRN of the bucket the files are stored in. It names no version.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "prefix": {
+          "description": "Where in the bucket the files go, such as `reports/daily/`: one or more\nparts, each ending in `/`; no part is `.` or `..`. Without it, files go\nat the top of the bucket.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:(?:[^/.]|\\.[^/.]|\\.\\.[^/])[^/]*/)+$"
+        },
+        "fileName": {
+          "description": "The file name to give the stored file, in place of any name the other\nsystem gives. It is not blank, has no `/`, and is not `.` or `..`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[^/]*[^\\s/.][^/]*|\\.{3,}|[.\\s]*\\s[.\\s]*\\.[.\\s]*|[.\\s]*\\.[.\\s]*\\s[.\\s]*)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.core.LanguageModelToolChoice": {
+      "description": "How the model may use tools: `auto` lets it choose, `none` keeps it from\ncalling any, `required` makes it call one, and `tool` makes it call the\ntool named by `toolName`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "auto"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "required"
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "toolName": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "const": "tool"
+            }
+          },
+          "required": [
+            "mode",
+            "toolName"
+          ]
+        }
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    },
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

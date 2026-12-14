@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/authn/LogoutResponse.schema.json",
+  "title": "contracts.authn.LogoutResponse",
+  "type": "object",
+  "properties": {
+    "revokedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "revokedAt"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

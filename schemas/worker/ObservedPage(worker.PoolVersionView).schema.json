@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/ObservedPage(worker.PoolVersionView).schema.json",
+  "title": "contracts.worker.ObservedPage<contracts.worker.PoolVersionView>",
+  "description": "One page of a list, as the list stood at `snapshotAt`. Every later page\nread with its cursor shows the list as it stood at that same time.",
+  "type": "object",
+  "properties": {
+    "snapshotAt": {
+      "description": "The time the first page was read; every page shows the list as it\nstood then.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.worker.PoolVersionView%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "snapshotAt",
+    "page"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ForwardCursorPage<contracts.worker.PoolVersionView>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.PoolVersionView"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.worker.PoolVersionView": {
+      "description": "One Worker Pool version, and when a Worker first registered with it.",
+      "type": "object",
+      "properties": {
+        "poolVersion": {
+          "description": "The Pool version, written `<service>~<role>@sha256~<digest>`.",
+          "$ref": "#/$defs/contracts.worker.PoolVersionRef"
+        },
+        "canonicalSchemaVersion": {
+          "description": "The schema version the definition is written in.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "definition": {
+          "description": "The Pool's definition.",
+          "$ref": "#/$defs/contracts.core.WorkerPoolDefinition"
+        },
+        "firstRegisteredAt": {
+          "description": "When a Worker first registered with this version.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "poolVersion",
+        "canonicalSchemaVersion",
+        "definition",
+        "firstRegisteredAt"
+      ]
+    },
+    "contracts.worker.PoolVersionRef": {
+      "type": "string"
+    },
+    "contracts.core.WorkerPoolDefinition": {
+      "description": "A Worker Pool: which Workers may join it, how many slots each has, and\ntheir lease.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "description": "The schema version the definition is written in.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "poolKey": {
+          "description": "The Pool, written `<service>/<role>`.",
+          "$ref": "#/$defs/contracts.worker.PoolKey"
+        },
+        "compatibility": {
+          "description": "What a Worker must report to join.",
+          "$ref": "#/$defs/contracts.core.WorkerPoolCompatibility"
+        },
+        "slots": {
+          "description": "How many slots each Worker may have.",
+          "$ref": "#/$defs/contracts.core.WorkerSlotPolicy"
+        },
+        "leases": {
+          "description": "How long a Worker may go without reporting in.",
+          "$ref": "#/$defs/contracts.core.WorkerLeasePolicy"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "poolKey",
+        "compatibility",
+        "slots",
+        "leases"
+      ]
+    },
+    "contracts.worker.PoolKey": {
+      "type": "string"
+    },
+    "contracts.core.WorkerPoolCompatibility": {
+      "description": "What a Worker must report to join a Pool: exactly these kinds of work,\nand the binary interface, operating system and architecture where set,\nand every listed machine feature.",
+      "type": "object",
+      "properties": {
+        "capabilities": {
+          "description": "The kinds of work a Worker of the Pool takes; a Worker must report\nexactly these.",
+          "$ref": "#/$defs/contracts.core.WorkerCapabilitySet"
+        },
+        "abi": {
+          "description": "The binary interface a Worker must report; absent accepts any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "os": {
+          "description": "The operating system a Worker must report; absent accepts any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arch": {
+          "description": "The processor architecture a Worker must report; absent accepts any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requiredHostFeatures": {
+          "description": "Machine features a Worker must report, all of them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "capabilities",
+        "requiredHostFeatures"
+      ]
+    },
+    "contracts.core.WorkerCapabilitySet": {
+      "description": "The kinds of work one Worker takes, all in the same resource class. Empty\nfor a Worker process that runs no work in slots.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.WorkerCapabilityDescriptor"
+      }
+    },
+    "contracts.core.WorkerCapabilityDescriptor": {
+      "description": "One kind of work a Worker takes. A run goes only to a Worker that takes\nits kind of work, in its resource class.",
+      "type": "object",
+      "properties": {
+        "executionModel": {
+          "description": "How the Worker takes and runs the work.",
+          "$ref": "#/$defs/contracts.core.WorkerExecutionModel"
+        },
+        "service": {
+          "description": "The service whose work it takes, such as `aionixfn`.",
+          "$ref": "#/$defs/contracts.core.WorkerService"
+        },
+        "plane": {
+          "description": "The part of the service's work, such as `build` or `execute`.",
+          "$ref": "#/$defs/contracts.core.WorkerPlane"
+        },
+        "workerKind": {
+          "description": "The kind of Worker.",
+          "$ref": "#/$defs/contracts.core.WorkerKind"
+        },
+        "workloadKind": {
+          "description": "The kind of work it takes.",
+          "$ref": "#/$defs/contracts.core.WorkloadKind"
+        },
+        "runtimeFamily": {
+          "description": "The runtime family it runs, such as `deno`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtimeId": {
+          "description": "The runtime it runs, such as `deno2`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executionBoundaryId": {
+          "description": "Where its runs happen.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionBoundaryId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "backendId": {
+          "description": "What runs the work for it, where that matters.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionBackendId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceClass": {
+          "description": "The resource class of its runs.",
+          "$ref": "#/$defs/contracts.core.WorkerResourceClass"
+        },
+        "resourceEnvelopeDigest": {
+          "description": "A fingerprint of the resource limits its runs get, where it has them.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "executionModel",
+        "service",
+        "plane",
+        "workerKind",
+        "workloadKind",
+        "resourceClass"
+      ]
+    },
+    "contracts.core.WorkerExecutionModel": {
+      "type": "string",
+      "enum": [
+        "singleInvocationEnvelope",
+        "slotClaimDurableWork",
+        "controlLoopProcess"
+      ]
+    },
+    "contracts.core.WorkerService": {
+      "type": "string"
+    },
+    "contracts.core.WorkerPlane": {
+      "type": "string"
+    },
+    "contracts.core.WorkerKind": {
+      "type": "string"
+    },
+    "contracts.core.WorkloadKind": {
+      "type": "string"
+    },
+    "contracts.core.ExecutionBoundaryId": {
+      "description": "Where a run happens, and how far it is kept apart from the rest of the\ninstance.",
+      "oneOf": [
+        {
+          "description": "Inside the platform process that does the work.",
+          "type": "string",
+          "const": "in-process-v1"
+        },
+        {
+          "description": "In a separate process on the same machine, not isolated from it.",
+          "type": "string",
+          "const": "local-process-v1"
+        },
+        {
+          "description": "By a service the work calls out to.",
+          "type": "string",
+          "const": "remote-service-v1"
+        },
+        {
+          "description": "In its own sandbox, under the limits of its resource class.",
+          "type": "string",
+          "const": "isolated-process-v1"
+        }
+      ]
+    },
+    "contracts.core.ExecutionBackendId": {
+      "type": "string"
+    },
+    "contracts.core.WorkerResourceClass": {
+      "description": "How much CPU, memory and scratch space one function call may use. A call\nruns only in a pool of its class; a function that names no class gets the\ninstance's default, `standard` unless the instance sets another. On one\nmachine the class chooses the pool but is not enforced as a limit; the\nisolated installation on Linux enforces it.",
+      "type": "string",
+      "enum": [
+        "micro",
+        "small",
+        "smallPlus",
+        "standard",
+        "standardPlus",
+        "large",
+        "xlarge"
+      ]
+    },
+    "contracts.core.WorkerSlotPolicy": {
+      "description": "How many slots a Worker of the Pool may register with.",
+      "type": "object",
+      "properties": {
+        "minSlots": {
+          "description": "The fewest slots, at least 1.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxSlots": {
+          "description": "The most slots, at least `minSlots`.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "minSlots",
+        "maxSlots"
+      ]
+    },
+    "contracts.core.WorkerLeasePolicy": {
+      "description": "How long a Worker of the Pool may go without reporting in.",
+      "type": "object",
+      "properties": {
+        "leaseMs": {
+          "description": "The lease, in milliseconds, of an occurrence and of each piece of\nwork it takes, at least 1. An occurrence not renewed within it is\nlost; work not renewed within it expires.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "leaseMs"
+      ]
+    }
+  }
+}

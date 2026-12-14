@@ -1,0 +1,583 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecutionEventsViewRequest.schema.json",
+  "title": "contracts.stepflow.ExecutionEventsViewRequest",
+  "type": "object",
+  "properties": {
+    "requestedWatermark": {
+      "description": "Read the view as it was at this history position, a `watermark` an\nearlier view returned; absent reads the latest.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ViewPageRequest"
+    },
+    "visibility": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryVisibility"
+      }
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryEventKind"
+      }
+    },
+    "selection": {
+      "$ref": "#/$defs/contracts.stepflow.ExecutionEventSelection"
+    },
+    "occurredRange": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionTimeRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "redriveCount": {
+      "description": "Only events from this run of the execution, counted by redrives: `0`\nfor the events before the first redrive, `1` for the events after it,\nand so on. Absent includes all of them.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "page",
+    "visibility",
+    "kinds",
+    "selection"
+  ],
+  "$defs": {
+    "contracts.core.ViewPageRequest": {
+      "description": "Which page of a view to read: where to start, which way to read, and how\nmany items.",
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "description": "Where to start: the `firstCursor` or `lastCursor` of an earlier page.\nAbsent starts at the beginning when reading `forward`, and at the end\nwhen reading `backward`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Which way to read from the cursor.",
+          "$ref": "#/$defs/contracts.core.ViewDirection"
+        },
+        "limit": {
+          "description": "How many items to read, at most: 1 to 200.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "direction",
+        "limit"
+      ]
+    },
+    "contracts.core.ViewDirection": {
+      "description": "Which side of the cursor a view page reads. Without a cursor, `Forward`\nreads the head of the history and `Backward` reads its tail.",
+      "type": "string",
+      "enum": [
+        "forward",
+        "backward"
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryVisibility": {
+      "description": "Which events a list shows by default. `business` events tell what the\nrun did; `detail` events tell how it was carried out, such as a worker\ntaking up a Task's call, or a timer that was cancelled.",
+      "type": "string",
+      "enum": [
+        "business",
+        "detail"
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryEventKind": {
+      "description": "What an event in an execution's history records, such as\n`execution.started`, `step.entered`, `task.attempt_failed` or\n`signal_wait.satisfied`. The first part says what the event is\nabout: the execution, a step, a Task's call, a timer, a signal\nwait, or the items of a Map step or branches of a Parallel step\n(`members`).",
+      "type": "string",
+      "enum": [
+        "execution.created",
+        "execution.started",
+        "execution.cancellation_requested",
+        "execution.succeeded",
+        "execution.failed",
+        "execution.cancelled",
+        "execution.redriven",
+        "step.entered",
+        "step.retry_started",
+        "step.waiting",
+        "step.succeeded",
+        "step.failed",
+        "step.cancelled",
+        "step.retry_scheduled",
+        "step.error_caught",
+        "task.invocation_scheduled",
+        "task.attempt_started",
+        "task.attempt_external_accepted",
+        "task.attempt_succeeded",
+        "task.attempt_failed",
+        "task.attempt_cancelled",
+        "task.attempt_lease_lost",
+        "task.invocation_failed",
+        "task.invocation_cancelled",
+        "timer.scheduled",
+        "timer.fired",
+        "timer.cancelled",
+        "signal_wait.registered",
+        "signal_wait.satisfied",
+        "signal_wait.timed_out",
+        "signal_wait.cancelled",
+        "members.created",
+        "members.cancelled_before_start",
+        "members.skipped_by_fail_fast"
+      ]
+    },
+    "contracts.stepflow.ExecutionEventSelection": {
+      "description": "Which events of the execution an Events query returns. The other filters\nof the request narrow the selection further.",
+      "oneOf": [
+        {
+          "description": "The events of the execution, with those of its Map items and Parallel\nbranches. A child workflow that a Task step started has its own\nhistory and is not included.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "workflow"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The events about this one part of the run, and no others. For a Map\nitem or a Parallel branch with what ran inside it, use `member`.",
+          "type": "object",
+          "properties": {
+            "subject": {
+              "description": "The part of the run.",
+              "$ref": "#/$defs/contracts.stepflow.SubjectRef"
+            },
+            "type": {
+              "type": "string",
+              "const": "exactSubject"
+            }
+          },
+          "required": [
+            "type",
+            "subject"
+          ]
+        },
+        {
+          "description": "One entry into a step: the events of the entry and of all its\nattempts, with their calls, waits and timers, and the start and end of\nits Map items or Parallel branches, but not the steps inside them.",
+          "type": "object",
+          "properties": {
+            "stepOccurrenceId": {
+              "description": "The entry into the step.",
+              "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepOccurrence"
+            }
+          },
+          "required": [
+            "type",
+            "stepOccurrenceId"
+          ]
+        },
+        {
+          "description": "The same as `stepOccurrence`, for one attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "One Map item or Parallel branch: when it was created, and all that ran\ninside it.",
+          "type": "object",
+          "properties": {
+            "subject": {
+              "description": "The Map item or Parallel branch.",
+              "$ref": "#/$defs/contracts.stepflow.SubjectRef"
+            },
+            "type": {
+              "type": "string",
+              "const": "member"
+            }
+          },
+          "required": [
+            "type",
+            "subject"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.SubjectRef": {
+      "description": "The part of a run that an event or a view row is about: a run, an entry\ninto a step, an attempt and what it waits on, a Task step's call, a Map\nitem, a Parallel branch, a timer or a signal wait.",
+      "oneOf": [
+        {
+          "description": "A run: the execution, a child workflow, or a Map item or Parallel\nbranch.",
+          "type": "object",
+          "properties": {
+            "runId": {
+              "description": "The run's ID.",
+              "$ref": "#/$defs/contracts.core.ExecutionName"
+            },
+            "type": {
+              "type": "string",
+              "const": "execution"
+            }
+          },
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "description": "One entry into a step.",
+          "type": "object",
+          "properties": {
+            "stepOccurrenceId": {
+              "description": "The entry's ID.",
+              "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepOccurrence"
+            }
+          },
+          "required": [
+            "type",
+            "stepOccurrenceId"
+          ]
+        },
+        {
+          "description": "One attempt of a step.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt's ID.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The pause of an attempt while it waits.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "suspension"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The call a Task step's attempt makes.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "taskInvocation"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "One try of that call by a worker.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Task step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "taskAttemptNo": {
+              "description": "The try, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "taskAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "taskAttemptNo"
+          ]
+        },
+        {
+          "description": "One branch of a Parallel step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Parallel step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "description": "The branch's position among the branches, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "parallelBranch"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        },
+        {
+          "description": "One item of a Map step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Map step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "description": "The item's position in the array, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "mapItem"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        },
+        {
+          "description": "A timer.",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "description": "What the timer times.",
+              "$ref": "#/$defs/contracts.stepflow.TimerOwner"
+            },
+            "type": {
+              "type": "string",
+              "const": "timer"
+            }
+          },
+          "required": [
+            "type",
+            "owner"
+          ]
+        },
+        {
+          "description": "The wait of a WaitSignal step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "signalWait"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        }
+      ]
+    },
+    "contracts.core.ExecutionName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "contracts.stepflow.StepOccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepAttemptId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.TimerOwner": {
+      "description": "What a timer times. It also names the timer: an execution has at most\none timer for each.",
+      "oneOf": [
+        {
+          "description": "The timeout of a child workflow that a Task step started.",
+          "type": "object",
+          "properties": {
+            "runId": {
+              "description": "The child workflow execution.",
+              "$ref": "#/$defs/contracts.core.ExecutionName"
+            },
+            "type": {
+              "type": "string",
+              "const": "childExecution"
+            }
+          },
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "description": "The pause of a Wait step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The timeout of a WaitSignal step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "signalWait"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The pause after a failed attempt before its retry starts.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The failed attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "retryEdge"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The deadline (`timeoutSeconds`) of one run of the execution, counted\nfrom its start or from a redrive.",
+          "type": "object",
+          "properties": {
+            "lifecycleEventId": {
+              "description": "The event that started that run: the execution's start, or the\nredrive.",
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "type": {
+              "type": "string",
+              "const": "executionLifecycle"
+            }
+          },
+          "required": [
+            "type",
+            "lifecycleEventId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.ExecutionTimeRange": {
+      "description": "A span of time in an execution's history.",
+      "type": "object",
+      "properties": {
+        "startAt": {
+          "description": "Where the span starts.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "endAt": {
+          "description": "Where the span ends.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "startAt",
+        "endAt"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

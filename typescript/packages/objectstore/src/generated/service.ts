@@ -30,7 +30,7 @@ export class ObjectstoreBucketResource {
   /**
    * List buckets
    *
-   * List objectstore buckets
+   * List the tenant's buckets.
    *
    * List objectstore buckets for a tenant.
    *
@@ -66,14 +66,14 @@ export class ObjectstoreBucketResource {
   /**
    * Read a bucket
    *
-   * Read objectstore bucket
+   * Read a bucket's declaration, and when content was last stored in it.
    *
    * Read one objectstore bucket by bucket TRN.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_BucketNotFound`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -84,12 +84,12 @@ export class ObjectstoreBucketResource {
   /**
    * Apply retention to existing objects
    *
-   * Apply the current retention policy to existing objects
+   * Apply the bucket's current expiry rules to the objects it already holds.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -101,12 +101,12 @@ export class ObjectstoreBucketResource {
   /**
    * Preview retention for existing objects
    *
-   * Preview the effects of applying retention to existing objects
+   * Show what applying the bucket's current expiry rules to the objects it already holds would change.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -118,12 +118,12 @@ export class ObjectstoreBucketResource {
   /**
    * Read bucket retention progress
    *
-   * Read the latest bucket retention recalculation
+   * Read the progress of the bucket's latest apply of its expiry rules.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_BucketNotFound`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -144,14 +144,14 @@ export class ObjectstoreObjectResource {
   /**
    * Copy an object
    *
-   * Copy objectstore object
+   * Copy an object to another key, in the same bucket or another.
    *
    * Copy one source object to a destination object TRN.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `ObjectStore_BucketNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -163,14 +163,14 @@ export class ObjectstoreObjectResource {
   /**
    * Delete an object
    *
-   * Delete objectstore object
+   * Delete an object.
    *
    * Delete one object by object TRN.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_ObjectNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore object TRN in the route path
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -182,14 +182,14 @@ export class ObjectstoreObjectResource {
   /**
    * Delete objects
    *
-   * Delete many objectstore objects
+   * Delete several objects of a bucket by key; keys that hold nothing are skipped.
    *
    * Delete multiple objects under one bucket.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -201,14 +201,14 @@ export class ObjectstoreObjectResource {
   /**
    * Get an object
    *
-   * Get objectstore object
+   * Download an object's bytes, or a range of them.
    *
    * Read one object by object TRN.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_ObjectNotFound`, `ObjectStore_RangeNotSatisfiable`, `Internal_PreconditionFailed`.
    *
-   * @param trn Objectstore object TRN in the route path
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -220,14 +220,14 @@ export class ObjectstoreObjectResource {
   /**
    * List objects
    *
-   * List objectstore objects
+   * List the objects in a bucket, optionally under a prefix and grouped by a delimiter.
    *
    * List objects under one bucket.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
    *
-   * @param trn Objectstore bucket TRN in the route path
+   * @param trn The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -240,7 +240,7 @@ export class ObjectstoreObjectResource {
    * Every item of `objectstore.object.list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn Objectstore bucket TRN in the route path
+   * @param trn The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -258,14 +258,14 @@ export class ObjectstoreObjectResource {
   /**
    * Update object metadata
    *
-   * Update objectstore object metadata
+   * Change an object's metadata without uploading it again.
    *
    * Patch metadata for one object by object TRN.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -277,14 +277,14 @@ export class ObjectstoreObjectResource {
   /**
    * Move an object
    *
-   * Move objectstore object
+   * Move an object to another key, in the same bucket or another.
    *
    * Move one source object to a destination object TRN.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `ObjectStore_BucketNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -296,15 +296,15 @@ export class ObjectstoreObjectResource {
   /**
    * Abort multipart upload
    *
-   * Abort objectstore multipart upload
+   * Abandon a multipart upload and delete its parts.
    *
    * Abort one multipart upload for an object.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_MultipartUploadNotFound`, `Internal_Conflict`.
    *
-   * @param trn Objectstore object TRN in the route path
-   * @param uploadId Objectstore multipart upload id
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+   * @param uploadId The upload's ID, as starting the upload returned it.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -315,15 +315,15 @@ export class ObjectstoreObjectResource {
   /**
    * Complete multipart upload
    *
-   * Complete objectstore multipart upload
+   * Join the uploaded parts into the object.
    *
    * Complete one multipart upload for an object.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_MultipartUploadNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore object TRN in the route path
-   * @param uploadId Objectstore multipart upload id
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+   * @param uploadId The upload's ID, as starting the upload returned it.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -335,14 +335,14 @@ export class ObjectstoreObjectResource {
   /**
    * Create multipart upload
    *
-   * Create objectstore multipart upload
+   * Start uploading an object in parts.
    *
    * Create a multipart upload for one object.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_BucketNotFound`, `Internal_Conflict`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -354,14 +354,14 @@ export class ObjectstoreObjectResource {
   /**
    * List multipart uploads
    *
-   * List objectstore multipart uploads
+   * List a bucket's multipart uploads.
    *
    * List multipart uploads under one bucket.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
    *
-   * @param trn Objectstore bucket TRN in the route path
+   * @param trn The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -374,7 +374,7 @@ export class ObjectstoreObjectResource {
    * Every item of `objectstore.object.multipart_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn Objectstore bucket TRN in the route path
+   * @param trn The bucket's TRN, such as `trn:objectstore:tenant:test0001:bucket/order-exports`.
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -392,16 +392,16 @@ export class ObjectstoreObjectResource {
   /**
    * Copy multipart part
    *
-   * Copy objectstore multipart part
+   * Use bytes of an existing object as one part of a multipart upload.
    *
    * Copy source object bytes into one multipart part.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_MultipartUploadNotFound`, `ObjectStore_ObjectNotFound`, `ObjectStore_RangeNotSatisfiable`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore object TRN in the route path
-   * @param uploadId Objectstore multipart upload id
-   * @param partNumber Objectstore multipart part number in the range 1..=10000
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+   * @param uploadId The upload's ID, as starting the upload returned it.
+   * @param partNumber The part's number, from 1 to 10000; completing the upload joins parts in this order.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -413,15 +413,15 @@ export class ObjectstoreObjectResource {
   /**
    * List multipart parts
    *
-   * List objectstore multipart parts
+   * List the parts a multipart upload holds so far.
    *
    * List uploaded parts for one multipart upload.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_MultipartUploadNotFound`.
    *
-   * @param trn Objectstore object TRN in the route path
-   * @param uploadId Objectstore multipart upload id
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+   * @param uploadId The upload's ID, as starting the upload returned it.
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -434,8 +434,8 @@ export class ObjectstoreObjectResource {
    * Every item of `objectstore.object.multipart_part_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn Objectstore object TRN in the route path
-   * @param uploadId Objectstore multipart upload id
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+   * @param uploadId The upload's ID, as starting the upload returned it.
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -453,16 +453,16 @@ export class ObjectstoreObjectResource {
   /**
    * Upload multipart part
    *
-   * Upload objectstore multipart part
+   * Upload one part of a multipart upload.
    *
    * Upload one multipart part for an object.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_MultipartUploadNotFound`, `Internal_Conflict`.
    *
-   * @param trn Objectstore object TRN in the route path
-   * @param uploadId Objectstore multipart upload id
-   * @param partNumber Objectstore multipart part number in the range 1..=10000
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
+   * @param uploadId The upload's ID, as starting the upload returned it.
+   * @param partNumber The part's number, from 1 to 10000; completing the upload joins parts in this order.
    * @param body The request body.
    * @param query The query, by wire names.
    * @param options Call options.
@@ -475,14 +475,14 @@ export class ObjectstoreObjectResource {
   /**
    * Head an object
    *
-   * Head objectstore object
+   * Read an object's details without its bytes.
    *
    * Read object metadata by object TRN.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ObjectStore_ObjectNotFound`, `Internal_PreconditionFailed`.
    *
-   * @param trn Objectstore object TRN in the route path
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -494,14 +494,14 @@ export class ObjectstoreObjectResource {
   /**
    * Create download signed URL
    *
-   * Create objectstore download signed URL
+   * Make a link that downloads one object without signing in.
    *
    * Create a download signed URL for one object.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_ObjectNotFound`, `Internal_ConfigurationError`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -513,14 +513,14 @@ export class ObjectstoreObjectResource {
   /**
    * Create batch download signed URLs
    *
-   * Create objectstore batch download signed URLs
+   * Make download links for several objects of a bucket at once.
    *
    * Create download signed URLs for multiple objects.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_ConfigurationError`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -532,14 +532,14 @@ export class ObjectstoreObjectResource {
   /**
    * Create upload signed URL
    *
-   * Create objectstore upload signed URL
+   * Make a link that uploads to one key without signing in.
    *
    * Create an upload signed URL for one object.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_ConfigurationError`.
    *
-   * @param trn Objectstore TRN in the route path
+   * @param trn The TRN of the bucket or object.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -551,14 +551,14 @@ export class ObjectstoreObjectResource {
   /**
    * Put an object
    *
-   * Put objectstore object
+   * Upload an object's bytes to its key.
    *
    * Write one object by object TRN.
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `ObjectStore_BucketNotFound`, `Internal_PreconditionFailed`, `Internal_Conflict`.
    *
-   * @param trn Objectstore object TRN in the route path
+   * @param trn The object's TRN, such as `trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.
    * @param body The request body.
    * @param query The query, by wire names.
    * @param options Call options.

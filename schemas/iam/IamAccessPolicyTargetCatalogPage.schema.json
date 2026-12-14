@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamAccessPolicyTargetCatalogPage.schema.json",
+  "title": "contracts.iam.IamAccessPolicyTargetCatalogPage",
+  "description": "One digest-bound page, ordered by exact operation ID.",
+  "type": "object",
+  "properties": {
+    "catalogDigest": {
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.iam.IamAccessPolicyTargetOption%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "catalogDigest",
+    "page"
+  ],
+  "$defs": {
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.core.ForwardCursorPage<contracts.iam.IamAccessPolicyTargetOption>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.IamAccessPolicyTargetOption"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.iam.IamAccessPolicyTargetOption": {
+      "description": "One exact permission and its contract-projected target domain. A scoped\noperation has allowedTargets [\"*\"], not a fabricated resource shape.\nResource operations expose usable tenant-bound selectors covering their\ndeclared domain: an exact TRN, or the literal prefix up to the domain's\nfirst dynamic path segment followed by one terminal `*`. Evaluation\nintersects these selectors with the exact operation domain, and \"*\"\nremains a valid selector for that entire declared domain as well.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "domain": {
+          "$ref": "#/$defs/contracts.operation.OperationDomainId"
+        },
+        "target": {
+          "$ref": "#/$defs/contracts.authz.OperationTargetDeclFact"
+        },
+        "allowedTargets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.PolicyTargetPattern"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "domain",
+        "target",
+        "allowedTargets"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.operation.OperationDomainId": {
+      "description": "The part of the platform an operation belongs to: one service, or a part\nof the platform as a whole.",
+      "oneOf": [
+        {
+          "description": "An operation of a service; `namespace` names the service, such as\n`stepflow`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "service"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.core.AionixService"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        },
+        {
+          "description": "An operation of the platform as a whole; `namespace` names the part,\nsuch as `license`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "platform"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.operation.PlatformDomainId"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        }
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.operation.PlatformDomainId": {
+      "description": "A part of the platform that is not one service: `worker`,\n`platform-identity` (platform users and sign-in), `observability` (logs,\ntraces and metrics) or `license`.",
+      "type": "string",
+      "enum": [
+        "worker",
+        "platform-identity",
+        "observability",
+        "license"
+      ]
+    },
+    "contracts.authz.OperationTargetDeclFact": {
+      "description": "What an operation acts on, and so what a statement's targets for it can\nname.",
+      "oneOf": [
+        {
+          "description": "One resource of the type `resourceType`.",
+          "type": "object",
+          "properties": {
+            "shapeId": {
+              "type": "string"
+            },
+            "resourceType": {
+              "type": "string"
+            },
+            "scope": {
+              "$ref": "#/$defs/contracts.operation.TargetScope"
+            },
+            "kind": {
+              "type": "string",
+              "const": "resource"
+            }
+          },
+          "required": [
+            "kind",
+            "shapeId",
+            "resourceType",
+            "scope"
+          ]
+        },
+        {
+          "description": "One resource of the type `resourceType`, or every resource of the\ntype when the call names none.",
+          "type": "object",
+          "properties": {
+            "shapeId": {
+              "type": "string"
+            },
+            "resourceType": {
+              "type": "string"
+            },
+            "scope": {
+              "$ref": "#/$defs/contracts.operation.TargetScope"
+            },
+            "kind": {
+              "type": "string",
+              "const": "resourceOrOperationScoped"
+            }
+          },
+          "required": [
+            "kind",
+            "shapeId",
+            "resourceType",
+            "scope"
+          ]
+        },
+        {
+          "description": "One resource of the organization, of whatever type the call names,\nsuch as the resource a declaration is applied to.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "canonicalTenantResource"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "No resource: the operation acts on the organization or the instance\nas a whole.",
+          "type": "object",
+          "properties": {
+            "scope": {
+              "$ref": "#/$defs/contracts.operation.TargetScope"
+            },
+            "kind": {
+              "type": "string",
+              "const": "operationScoped"
+            }
+          },
+          "required": [
+            "kind",
+            "scope"
+          ]
+        },
+        {
+          "description": "One entity of instance management, such as a user or a role binding.",
+          "type": "object",
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/contracts.operation.PlatformDomainId"
+            },
+            "entityKind": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "platformEntity"
+            }
+          },
+          "required": [
+            "kind",
+            "domain",
+            "entityKind"
+          ]
+        },
+        {
+          "description": "A list of instance management entities.",
+          "type": "object",
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/contracts.operation.PlatformDomainId"
+            },
+            "collectionKind": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "platformCollection"
+            }
+          },
+          "required": [
+            "kind",
+            "domain",
+            "collectionKind"
+          ]
+        },
+        {
+          "description": "An instance management operation that acts on no entity.",
+          "type": "object",
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/contracts.operation.PlatformDomainId"
+            },
+            "operationScope": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "platformOperation"
+            }
+          },
+          "required": [
+            "kind",
+            "domain",
+            "operationScope"
+          ]
+        }
+      ]
+    },
+    "contracts.operation.TargetScope": {
+      "description": "Ownership scope of an operation target.\n\nShared by every API family: resource targets take it from their TRN shape owner, and\noperation-scoped targets declare it directly. Families without TRN addressing (such as the\nPlatform API) use it without importing any TRN vocabulary.",
+      "type": "string",
+      "enum": [
+        "tenant",
+        "system_global"
+      ]
+    },
+    "contracts.authz.PolicyTargetPattern": {
+      "description": "A target of a policy statement. `*` covers every resource the statement's operations can act on. A TRN, such as `trn:paramstore:tenant:test0001:param/orders/currency`, covers that resource. A TRN that ends in `*` covers every resource whose name starts with what comes before the `*`: `param/orders/*` covers `orders/currency` and `orders/shipping/eu` but not `orders`, which needs a target of its own, and `param/orders*` also covers `orders-old`. The `*` comes once, last, after the resource type and `/`. A TRN with a version, such as `:v2`, is refused. Write a `*` that is part of a name as `%2A`; every other character stands for itself.",
+      "type": "string"
+    }
+  }
+}

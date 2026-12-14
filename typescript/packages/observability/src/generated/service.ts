@@ -2,17 +2,77 @@
 
 import type { CallEngine, CallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { ObservabilityMetricsExecutionQueryResponse, ObservabilityMetricsResourceQueryResponse, ObservabilityMetricsSummaryQueryResponse } from './types.js';
+import type { ObservabilityLogAggregateResponse, ObservabilityLogQueryResponse, ObservabilityLogTailResponse, ObservabilityMetricsExecutionQueryResponse, ObservabilityMetricsResourceQueryResponse, ObservabilityMetricsSummaryQueryResponse } from './types.js';
 import type { MetricSummaryQuery } from "@aionixone/client-types/core";
-import type { ProcessMetricQuery } from "@aionixone/client-types/observability";
+import type { InstanceLogAggregateQuery, InstanceLogQuery, InstanceLogTailQuery, ProcessMetricQuery } from "@aionixone/client-types/observability";
 
 /** The `observability` service. */
 export class ObservabilityService {
+  readonly log: ObservabilityLogResource;
   readonly metrics: ObservabilityMetricsResource;
 
   /** Not part of the public API: `AionixOne` constructs every service. */
   constructor(engine: CallEngine) {
+    this.log = new ObservabilityLogResource(engine);
     this.metrics = new ObservabilityMetricsResource(engine);
+  }
+}
+
+/** The `log` operations of the `observability` service. */
+export class ObservabilityLogResource {
+  readonly #engine: CallEngine;
+
+  /** Not part of the public API. */
+  constructor(engine: CallEngine) {
+    this.#engine = engine;
+  }
+
+  /**
+   * Count public instance logs
+   *
+   * Count verified host events by time and public dimensions.
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  aggregate(body: InstanceLogAggregateQuery, options?: CallOptions): Promise<ObservabilityLogAggregateResponse> {
+    return this.#engine.call<ObservabilityLogAggregateResponse>(OPERATIONS.observability_log_aggregate, { path: `/api/platform/observability/v1/logs/aggregate`, body }, options);
+  }
+
+  /**
+   * Query instance host logs
+   *
+   * Find verified host lifecycle and supervisor events within a time window.
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  query(body: InstanceLogQuery, options?: CallOptions): Promise<ObservabilityLogQueryResponse> {
+    return this.#engine.call<ObservabilityLogQueryResponse>(OPERATIONS.observability_log_query, { path: `/api/platform/observability/v1/logs/query`, body }, options);
+  }
+
+  /**
+   * Follow public instance logs
+   *
+   * Follow new verified host events in an authorized window.
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  tail(body: InstanceLogTailQuery, options?: CallOptions): Promise<ObservabilityLogTailResponse> {
+    return this.#engine.call<ObservabilityLogTailResponse>(OPERATIONS.observability_log_tail, { path: `/api/platform/observability/v1/logs/tail`, body }, options);
   }
 }
 
@@ -28,7 +88,7 @@ export class ObservabilityMetricsResource {
   /**
    * Read execution rates and mean duration for selected Workers
    *
-   * Read bounded execution-attempt performance
+   * Read how fast selected Workers finished executions, and how long the executions took, over a time window.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    *
@@ -43,7 +103,7 @@ export class ObservabilityMetricsResource {
   /**
    * Read CPU and RSS for selected platform processes
    *
-   * Read bounded platform process resource usage
+   * Read the CPU and memory use of selected platform processes over a time window.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    *
@@ -57,6 +117,8 @@ export class ObservabilityMetricsResource {
 
   /**
    * Query platform metrics summary
+   *
+   * Summarize the platform's metrics over a time window.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    *

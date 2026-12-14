@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/paramstore/ParamStoreParamResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "paramstore"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "param"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.ParamSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.ParamSpec": {
+      "title": "ParamStoreParamSpec",
+      "description": "A parameter: one value of a declared type, kept under a path such as\n`orders/tax-rate` for workflows and functions to read. Each change\npublishes a new version.\n\n# Example\n\n```yaml\napiVersion: v1\nservice: paramstore\nresourceType: param\nmetadata:\n  name: orders/tax-rate\n  description: \"Sales tax rate applied to orders\"\nspec:\n  type: number\n  value: 0.19\n```\n\nA value that is one expression, `{% ... %}`, is computed each time the\nparameter is evaluated:\n\n```yaml\nspec:\n  type: string\n  value: \"{% $substring($now(), 0, 10) %}\"\n```",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The type the value must have.",
+          "$ref": "#/$defs/contracts.paramstore.ParamType"
+        },
+        "value": {
+          "description": "The value: a literal of the declared `type`, or one expression that is\ncomputed each time the parameter is evaluated.\n\nAn expression is a string that is exactly one `{% ... %}`, for example\n`\"{% $substring($now(), 0, 10) %}\"`; text around it makes the value a\nplain string. It reads no input and no other parameter, but can use\nfunctions such as `$now()`, `$uuid()` and `$random()`. What it\nproduces must match `type`, or evaluation fails with\n`ParamStore_TypeMismatch`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "value"
+      ]
+    },
+    "contracts.paramstore.ParamType": {
+      "description": "The type of a parameter's value: `string`, `number`, `boolean`,\n`stringList` or `json`.",
+      "oneOf": [
+        {
+          "description": "A JSON string.",
+          "type": "string",
+          "const": "string"
+        },
+        {
+          "description": "A JSON number.",
+          "type": "string",
+          "const": "number"
+        },
+        {
+          "description": "`true` or `false`.",
+          "type": "string",
+          "const": "boolean"
+        },
+        {
+          "description": "A list of strings.",
+          "type": "string",
+          "const": "stringList"
+        },
+        {
+          "description": "Any JSON value.",
+          "type": "string",
+          "const": "json"
+        }
+      ]
+    }
+  }
+}

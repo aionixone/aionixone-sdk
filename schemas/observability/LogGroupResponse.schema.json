@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/LogGroupResponse.schema.json",
+  "title": "contracts.observability.LogGroupResponse",
+  "type": "object",
+  "properties": {
+    "source": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityQuerySource"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.LogGroup"
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidateLimit": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "oldestCandidateAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "source",
+    "items"
+  ],
+  "$defs": {
+    "contracts.observability.ObservabilityQuerySource": {
+      "type": "string",
+      "enum": [
+        "local_files",
+        "external_backend",
+        "derived_summary"
+      ]
+    },
+    "contracts.observability.LogGroup": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/contracts.observability.LogGroupKey"
+        },
+        "count": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "firstAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "lastAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "latestMatch": {
+          "description": "The record at lastAt with the greatest position, independent of the group outcome.",
+          "$ref": "#/$defs/contracts.observability.LogGroupMatch"
+        },
+        "highestLevel": {
+          "$ref": "#/$defs/contracts.observability.LogLevel"
+        },
+        "outcome": {
+          "description": "Only the outcome of a matching, unambiguous terminal fact.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "durationMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "key",
+        "count",
+        "firstAt",
+        "lastAt",
+        "latestMatch",
+        "highestLevel"
+      ]
+    },
+    "contracts.observability.LogGroupKey": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "request"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "requestId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "executionRef": {
+              "$ref": "#/$defs/contracts.observability.LogExecutionRef"
+            },
+            "kind": {
+              "type": "string",
+              "const": "execution"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "executionRef"
+          ]
+        },
+        {
+          "description": "A single record without a reliable group identity.",
+          "type": "object",
+          "properties": {
+            "position": {
+              "$ref": "#/$defs/contracts.observability.LogPosition"
+            },
+            "kind": {
+              "type": "string",
+              "const": "single"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "position"
+          ]
+        }
+      ]
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.observability.LogExecutionRef": {
+      "description": "Always interpreted inside the authorized tenant.",
+      "type": "object",
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "occurrence": {
+          "$ref": "#/$defs/contracts.observability.LogExecutionOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "executionId",
+        "occurrence"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.observability.LogExecutionOccurrence": {
+      "description": "The owner supplies the existing identity of this occurrence, never its target TRN.\nExpress execution names are themselves minted per run.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "resource"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "assignment"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.EphemeralAssignmentId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agent_run"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.RunId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "express"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.EphemeralAssignmentId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.RunId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.observability.LogPosition": {
+      "type": "object",
+      "properties": {
+        "micros": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "digest": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "micros",
+        "digest"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.observability.LogGroupMatch": {
+      "description": "Public location of one matching record. Fields from other rows are never substituted.",
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eventName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operationId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceTrn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.observability.LogLevel": {
+      "type": "string",
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    }
+  }
+}

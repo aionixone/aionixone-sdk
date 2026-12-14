@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/declarative/DeclarativeObservation.schema.json",
+  "title": "contracts.declarative.DeclarativeObservation",
+  "description": "Whether a declared resource exists and, if it does, which one it is and\nits current version. It never carries the resource's content.",
+  "type": "object",
+  "properties": {
+    "targetTrn": {
+      "description": "The resource's TRN.",
+      "type": "string"
+    },
+    "current": {
+      "description": "The resource as it is now; absent when it does not exist.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.declarative.ObservedOccurrence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "targetTrn"
+  ],
+  "$defs": {
+    "contracts.declarative.ObservedOccurrence": {
+      "description": "A resource that exists: which one it is, and its current version.",
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "description": "The resource's UID and generation.",
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "resultTrn": {
+          "description": "For a versioned resource, the TRN of its current version, such as\n`…:v2`; absent while it has no version yet, such as a Credential\nwhose value has not been given. For any other resource, the\nresource's TRN.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "occurrence"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    }
+  }
+}

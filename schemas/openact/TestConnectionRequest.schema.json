@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/TestConnectionRequest.schema.json",
+  "title": "contracts.openact.TestConnectionRequest",
+  "description": "A request to test whether a connection can reach its system. It names\nonly the credential to sign in with, when the connection reads one.",
+  "type": "object",
+  "properties": {
+    "credentialRef": {
+      "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-aionix-reference": true
+    },
+    "oauth2AuthorizationRef": {
+      "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-aionix-reference": true
+    }
+  },
+  "additionalProperties": false,
+  "not": {
+    "required": [
+      "credentialRef",
+      "oauth2AuthorizationRef"
+    ]
+  }
+}

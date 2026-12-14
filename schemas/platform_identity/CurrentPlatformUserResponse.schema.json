@@ -1,0 +1,787 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_identity/CurrentPlatformUserResponse.schema.json",
+  "title": "contracts.platform_identity.CurrentPlatformUserResponse",
+  "type": "object",
+  "properties": {
+    "account": {
+      "$ref": "#/$defs/contracts.platform_identity.PlatformUserDetail"
+    },
+    "session": {
+      "$ref": "#/$defs/contracts.authn.AccountSessionView"
+    },
+    "productCapabilities": {
+      "$ref": "#/$defs/contracts.product.ProductCapabilitiesResponse"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "account",
+    "session",
+    "productCapabilities"
+  ],
+  "$defs": {
+    "contracts.platform_identity.PlatformUserDetail": {
+      "type": "object",
+      "properties": {
+        "stateRevision": {
+          "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+        },
+        "user": {
+          "$ref": "#/$defs/contracts.platform_identity.PlatformUserView"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.SystemRoleDefinition"
+          }
+        },
+        "hasPasswordAuthenticator": {
+          "description": "Whether the user has a password.",
+          "type": "boolean"
+        },
+        "externalIdentities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.platform_identity.PlatformExternalIdentityView"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "stateRevision",
+        "user",
+        "roles",
+        "hasPasswordAuthenticator",
+        "externalIdentities"
+      ]
+    },
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.platform_identity.PlatformUserView": {
+      "description": "A person's account in instance management: their username and whether\nthey can sign in.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "description": "The username the person signs in with.",
+          "$ref": "#/$defs/contracts.core.UserId"
+        },
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.UserStatus"
+        },
+        "securityEpoch": {
+          "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "resourceUid",
+        "status",
+        "securityEpoch"
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "contracts.authz.SystemRoleDefinition": {
+      "description": "One built-in role: who it can be given to, and what it lets them do.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The role's TRN, which a role binding names in `roleRef`.",
+          "type": "string"
+        },
+        "displayName": {
+          "description": "The role's name as Studio and instance management show it.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the role is for.",
+          "type": "string"
+        },
+        "bindingAuthority": {
+          "description": "Where the role is given: `tenant` in an organization, `platform` in\ninstance management.",
+          "$ref": "#/$defs/contracts.principal.IdentityAuthority"
+        },
+        "allowedSubjectKinds": {
+          "description": "The kinds of subject the role can be given to.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.RoleSubjectKind"
+          }
+        },
+        "includes": {
+          "description": "The role this one contains whole, if any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "adds": {
+          "description": "The access classes this role holds beyond the role it includes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.AccessClass"
+          }
+        },
+        "classes": {
+          "description": "Every access class the role holds: its own and the included role's.\nThe role holds exactly the permissions of these classes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.AccessClass"
+          }
+        },
+        "statements": {
+          "description": "What the role grants, statement by statement.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.BuiltinPolicyStatement"
+          }
+        },
+        "survivalRequirements": {
+          "description": "On the administrator role only: what the people who hold it must still\nbe able to do after any change. A change that would leave no one able\nto is refused, so the last administrator cannot be removed.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/contracts.authz.AuthorizationRequirement%3Ccontracts.authz.PolicyTargetTemplate%3E"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "displayName",
+        "description",
+        "bindingAuthority",
+        "allowedSubjectKinds",
+        "adds",
+        "classes",
+        "statements"
+      ]
+    },
+    "contracts.principal.IdentityAuthority": {
+      "description": "The account owner, independent of a User's name or assigned roles.",
+      "type": "string",
+      "enum": [
+        "platform",
+        "tenant"
+      ]
+    },
+    "contracts.authz.RoleSubjectKind": {
+      "type": "string",
+      "enum": [
+        "user",
+        "serviceAccount",
+        "accessGroup"
+      ]
+    },
+    "contracts.operation.AccessClass": {
+      "description": "The kind of access a permission gives, such as `view` or `admin`. A role\ngrants a set of these kinds.",
+      "oneOf": [
+        {
+          "description": "Reads that return no secret material, sign-in credential details or audit records.",
+          "type": "string",
+          "const": "view"
+        },
+        {
+          "description": "Starts, stops or steers work that is already defined, and manages the records its runs leave.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Creates, changes or deletes stored data.",
+          "type": "string",
+          "const": "write"
+        },
+        {
+          "description": "Creates, changes or deletes definitions and configuration, including writing secrets.",
+          "type": "string",
+          "const": "develop"
+        },
+        {
+          "description": "Reads secret material in the clear.",
+          "type": "string",
+          "const": "secret"
+        },
+        {
+          "description": "Reads, exports or verifies the audit trail.",
+          "type": "string",
+          "const": "audit"
+        },
+        {
+          "description": "Manages identities and authorization, and the settings of a tenant or of the instance.",
+          "type": "string",
+          "const": "admin"
+        }
+      ]
+    },
+    "contracts.authz.BuiltinPolicyStatement": {
+      "description": "One statement of a built-in role, or of the grants of one of the\nplatform's own service accounts. It reads like a statement of an access\npolicy, and can also limit its targets further; an access policy cannot\ncarry one.",
+      "type": "object",
+      "properties": {
+        "sid": {
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/contracts.authz.PolicyEffect"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.OperationId"
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraints": {
+          "description": "Further limits on the targets the statement covers.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.BuiltinTargetConstraint"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sid",
+        "effect",
+        "operations",
+        "targets",
+        "constraints"
+      ]
+    },
+    "contracts.authz.PolicyEffect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.operation.BuiltinTargetConstraint": {
+      "type": "string",
+      "enum": [
+        "SameTenant",
+        "NonSystemManagedTarget",
+        "ManagedOwnerTarget"
+      ]
+    },
+    "contracts.authz.AuthorizationRequirement<contracts.authz.PolicyTargetTemplate>": {
+      "type": "object",
+      "properties": {
+        "requiredOperation": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "target": {
+          "$ref": "#/$defs/contracts.authz.PolicyTargetTemplate"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "requiredOperation",
+        "target"
+      ]
+    },
+    "contracts.authz.PolicyTargetTemplate": {
+      "description": "A target as a built-in role writes it: `*`, or a target in which\n`{tenant}` stands for the organization the role is used in.",
+      "type": "string"
+    },
+    "contracts.platform_identity.PlatformExternalIdentityView": {
+      "description": "A link between an instance management user and their account at an\nidentity provider, which lets them sign in through that provider.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "providerId": {
+          "type": "string"
+        },
+        "externalSubject": {
+          "description": "The user's subject (`sub`) at the provider.",
+          "$ref": "#/$defs/contracts.authn.OidcSubject"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.ExternalIdentityStatus"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "providerId",
+        "externalSubject",
+        "status"
+      ]
+    },
+    "contracts.authn.OidcSubject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[\\x00-\\x7F]{1,255}$"
+    },
+    "contracts.authn.ExternalIdentityStatus": {
+      "type": "string",
+      "enum": [
+        "active",
+        "disabled"
+      ]
+    },
+    "contracts.authn.AccountSessionView": {
+      "description": "Non-secret session presentation only. This cannot construct verifier evidence,\na credential, an identity, or a trusted authentication result.",
+      "type": "object",
+      "properties": {
+        "presentation": {
+          "$ref": "#/$defs/contracts.authn.AuthenticationPresentation"
+        },
+        "authenticationTime": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "assuranceLevel": {
+          "$ref": "#/$defs/contracts.authn.AssuranceLevel"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "presentation",
+        "authenticationTime",
+        "assuranceLevel",
+        "expiresAt"
+      ]
+    },
+    "contracts.authn.AuthenticationPresentation": {
+      "description": "The mutually exclusive transport presentation verified at the boundary.",
+      "type": "string",
+      "enum": [
+        "authorization_header",
+        "browser_cookie"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.authn.AssuranceLevel": {
+      "description": "Internal ordered assurance result. External `acr` strings never enter it.",
+      "type": "string",
+      "enum": [
+        "aal1",
+        "aal2",
+        "aal3"
+      ]
+    },
+    "contracts.product.ProductCapabilitiesResponse": {
+      "type": "object",
+      "properties": {
+        "entitlement": {
+          "$ref": "#/$defs/contracts.product.ProductEntitlementStatus"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.product.ProductModuleCapability"
+          }
+        },
+        "capacity": {
+          "description": "The licensed capacity in use. The capability list has it; the\ncapabilities that come with your account do not.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.product.ProductCapacityStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "entitlement",
+        "modules"
+      ]
+    },
+    "contracts.product.ProductEntitlementStatus": {
+      "description": "Where the instance's License stands, whether it is an online License or\nan offline lease, and when it renews and ends.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/contracts.product.ProductEntitlementState"
+        },
+        "mode": {
+          "description": "`online` for a License the instance renews with the Vendor, `offline`\nfor an offline lease.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.product.ProductEntitlementMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "refreshAfter": {
+          "description": "When the instance next renews the License.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validUntil": {
+          "description": "When the License ends if it is not renewed.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "graceUntil": {
+          "description": "In `grace-vendor-unavailable` only: when commercial access ends unless\nthe Vendor can be reached again.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "featuresPermittedUntil": {
+          "description": "Until when commercial features stay available: `validUntil` while the\nLicense is active or renewing, `graceUntil` in the grace, and absent\notherwise.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deploymentBound": {
+          "description": "Whether the License was issued for this deployment.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "deploymentBound"
+      ]
+    },
+    "contracts.product.ProductEntitlementState": {
+      "description": "Where the instance's License stands. `absent`: no License is installed.\n`active`: commercial access. `refresh-due`: renewal is due and the\ninstance is renewing. `grace-vendor-unavailable`: the License ran out\nwhile the Vendor could not be reached, and access goes on for up to three\ndays more. `expired`: the License ran out. `revoked`: it was revoked in the\nVendor Portal. `invalid`: the instance cannot trust what it holds.",
+      "type": "string",
+      "enum": [
+        "absent",
+        "active",
+        "refresh-due",
+        "grace-vendor-unavailable",
+        "expired",
+        "revoked",
+        "invalid"
+      ]
+    },
+    "contracts.product.ProductEntitlementMode": {
+      "type": "string",
+      "enum": [
+        "online",
+        "offline"
+      ]
+    },
+    "contracts.product.ProductModuleCapability": {
+      "description": "One module of the product: whether the License includes it, whether it is\nrunning and can serve, and its features.",
+      "type": "object",
+      "properties": {
+        "moduleId": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "entitlement": {
+          "$ref": "#/$defs/contracts.product.ProductCapabilityEntitlement"
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/contracts.product.ProductCapabilityLifecycle"
+        },
+        "readiness": {
+          "$ref": "#/$defs/contracts.product.ProductCapabilityReadiness"
+        },
+        "readinessReason": {
+          "$ref": "#/$defs/contracts.product.ProductCapabilityReadinessReason"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.product.ProductFeatureCapability"
+          }
+        },
+        "observedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "moduleId",
+        "displayName",
+        "description",
+        "entitlement",
+        "lifecycle",
+        "readiness",
+        "readinessReason",
+        "features",
+        "observedAt"
+      ]
+    },
+    "contracts.product.ProductCapabilityEntitlement": {
+      "type": "string",
+      "enum": [
+        "entitled",
+        "not-entitled"
+      ]
+    },
+    "contracts.product.ProductCapabilityLifecycle": {
+      "type": "string",
+      "enum": [
+        "active",
+        "draining",
+        "inactive"
+      ]
+    },
+    "contracts.product.ProductCapabilityReadiness": {
+      "description": "Whether a module can serve now: `ready`; `degraded`, when it serves only\nin part; `unavailable`, when it cannot; or `not-configured`, when it needs\nsomething this instance was never given.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ready",
+            "degraded",
+            "unavailable"
+          ]
+        },
+        {
+          "description": "The module needs a dependency this instance was never given, such as a\nbackend endpoint; nothing is probed until it is configured.",
+          "type": "string",
+          "const": "not-configured"
+        }
+      ]
+    },
+    "contracts.product.ProductCapabilityReadinessReason": {
+      "type": "string",
+      "enum": [
+        "none",
+        "dependency-unavailable"
+      ]
+    },
+    "contracts.product.ProductFeatureCapability": {
+      "description": "One feature of a module: whether the License includes it, and whether you\nmay use it.",
+      "type": "object",
+      "properties": {
+        "featureId": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "entitled": {
+          "description": "Whether the License includes the feature.",
+          "type": "boolean"
+        },
+        "authorized": {
+          "description": "Whether you may run at least one operation of the feature on\nsomething. It does not mean you may run every operation of it on\neverything.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "featureId",
+        "displayName",
+        "entitled",
+        "authorized"
+      ]
+    },
+    "contracts.product.ProductCapacityStatus": {
+      "description": "What the deployment knows of its licensed capacity when it answers: no\nLicense grants any, the counts it read, or that a count it enforces could\nnot be read this time. The last is a fact about this answer, not a\nlicensing state, so the rest of the answer stands.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "unlicensed"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "description": "The capacity the License grants and what the deployment uses of it:\nseats are pending and active users, compute units the replicas that hold\ncapacity. Counted where they are enforced, never estimated.",
+          "type": "object",
+          "properties": {
+            "users": {
+              "$ref": "#/$defs/contracts.product.ProductCapacityUse"
+            },
+            "computeUnits": {
+              "$ref": "#/$defs/contracts.product.ProductComputeUnitUse"
+            },
+            "historyRetentionMaxSeconds": {
+              "description": "The longest history retention the License lets this deployment\nselect, in seconds; the effective value is the platform setting's.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "state": {
+              "type": "string",
+              "const": "counted"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "users",
+            "computeUnits",
+            "historyRetentionMaxSeconds"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "description": "Which count failed and why, as the deployment logged it.",
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "const": "uncounted"
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "contracts.product.ProductCapacityUse": {
+      "description": "How much of one licensed quantity is in use.",
+      "type": "object",
+      "properties": {
+        "used": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "used",
+        "limit"
+      ]
+    },
+    "contracts.product.ProductComputeUnitUse": {
+      "description": "The licensed compute units in use, and each billed component's share of\nthem. The shares add up to `used`.",
+      "type": "object",
+      "properties": {
+        "used": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.product.ProductComponentComputeUnits"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "used",
+        "limit",
+        "components"
+      ]
+    },
+    "contracts.product.ProductComponentComputeUnits": {
+      "description": "One billed component's share of the compute units in use.",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "computeUnits": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "computeUnits"
+      ]
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    }
+  }
+}

@@ -57,7 +57,7 @@ CapacitySnapshot = TypedDict("CapacitySnapshot", {
     "snapshotAt": Required["Timestamp"],
 })
 
-type ConflictReason = Literal["state_version_mismatch", "lease_expired", "activation_cas_failed", "drain_cas_failed", "live_activity_exists", "terminal_cas_failed", "activity_cas_or_lease_failed", "slot_cas_or_parent_lease_failed", "slot_disable_cas_failed", "live_occurrence_already_exists", "exclusive_placement_held", "slot_unavailable", "pool_binding_mismatch"]
+type ConflictReason = Literal["pool_binding_mismatch"] | Literal["state_version_mismatch"] | Literal["lease_expired"] | Literal["activation_cas_failed"] | Literal["drain_cas_failed"] | Literal["live_activity_exists"] | Literal["terminal_cas_failed"] | Literal["activity_cas_or_lease_failed"] | Literal["slot_cas_or_parent_lease_failed"] | Literal["slot_disable_cas_failed"] | Literal["live_occurrence_already_exists"] | Literal["exclusive_placement_held"] | Literal["slot_unavailable"]
 
 DrainRequest = TypedDict("DrainRequest", {
     "deadlineSeconds": NotRequired["None | int"],
@@ -276,7 +276,7 @@ WorkerFleetEvidence = TypedDict("WorkerFleetEvidence", {
     "workerRegistry": Required["WorkerFleetSourceEvidence"],
 })
 
-type WorkerFleetExpectation = Literal["expected", "unexpected", "unproven"]
+type WorkerFleetExpectation = Literal["expected"] | Literal["unexpected"] | Literal["unproven"]
 
 WorkerFleetGroupSummary = TypedDict("WorkerFleetGroupSummary", {
     "capacity": Required["WorkerFleetCapacitySummary"],

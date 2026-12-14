@@ -1,0 +1,485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/FunctionVersionResponse.schema.json",
+  "title": "contracts.aionixfn.FunctionVersionResponse",
+  "description": "One published version of a function. A version never changes.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version's TRN, such as `…:v3`.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "functionTrn": {
+      "description": "The TRN of the resource this is a version of.",
+      "type": "string"
+    },
+    "publishedAt": {
+      "description": "When the version was published.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "configuration": {
+      "description": "What the version runs. The service account is not part of a\nversion: every version runs as the function's service account.",
+      "$ref": "#/$defs/contracts.aionixfn.FunctionVersionConfiguration"
+    },
+    "sourceDigest": {
+      "description": "The SHA-256 digest of the source package the version was built\nfrom.",
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "binding": {
+      "description": "The built package the version runs. Calls run this package, never\nthe declaration's `source`.",
+      "$ref": "#/$defs/contracts.core.ArtifactObjectRef"
+    },
+    "executionPolicy": {
+      "description": "How the version runs: the `execution` settings with the instance's\ndefaults filled in, fixed when the version was published.",
+      "$ref": "#/$defs/contracts.core.ResolvedWorkloadExecutionPolicy"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "functionTrn",
+    "publishedAt",
+    "configuration",
+    "sourceDigest",
+    "binding",
+    "executionPolicy"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.aionixfn.FunctionVersionConfiguration": {
+      "description": "What one published version of a function runs: its runtime target,\nhandler, Layers, settings and input schema, fixed when the version was\npublished. The service account is not part of a version: every version\nruns as the function's service account.",
+      "type": "object",
+      "properties": {
+        "runtimeTarget": {
+          "description": "The runtime, operating system and CPU architecture the version was\npublished for.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeTarget"
+        },
+        "handler": {
+          "description": "The entry point, such as `main.ts:handler`.",
+          "type": "string"
+        },
+        "layerRefs": {
+          "description": "The Layers as declared. A Layer named without a version is resolved to\nits current version at each call.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixfn.LayerReference"
+          }
+        },
+        "env": {
+          "description": "The settings the handler reads from `context.env`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "inputSchema": {
+          "description": "The JSON Schema the input of every call is checked against.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "runtimeTarget",
+        "handler"
+      ]
+    },
+    "contracts.aionixfn.RuntimeTarget": {
+      "description": "What a version was published for: the runtime, and the operating system\nand CPU architecture it runs on. You choose only the runtime; the\ninstance fills in the rest when the version is published. A function\nversion can use a Layer version only when their targets are the same.",
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "description": "The runtime, such as `deno2`.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeId"
+        },
+        "operatingSystem": {
+          "description": "The operating system: `linux` or `macos`.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeOperatingSystem"
+        },
+        "architecture": {
+          "description": "The CPU architecture: `x86_64` or `arm64`.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeArchitecture"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "operatingSystem",
+        "architecture"
+      ]
+    },
+    "contracts.aionixfn.RuntimeId": {
+      "description": "The runtime that runs the code: `bun1`, `deno2` or `python3.14`. Each language has one version, which the ID names.",
+      "type": "string"
+    },
+    "contracts.aionixfn.RuntimeOperatingSystem": {
+      "description": "The operating system a runtime runs on: `linux` or `macos`.",
+      "type": "string",
+      "enum": [
+        "linux",
+        "macos"
+      ]
+    },
+    "contracts.aionixfn.RuntimeArchitecture": {
+      "description": "The CPU architecture a runtime runs on: `x86_64` or `arm64`.",
+      "type": "string",
+      "enum": [
+        "x86_64",
+        "arm64"
+      ]
+    },
+    "contracts.aionixfn.LayerReference": {
+      "description": "A Layer a function uses, named by its TRN, such as\n`trn:aionixfn:tenant:test0001:layer/orders/text-deps`. Without a version,\neach call uses the Layer's current version when the call is made; with\n`:v<n>` at the end, it always uses that version.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.SchemaSpec": {
+      "description": "A JSON Schema (draft 2020-12), written in place: an object, or `true` or `false`. It may refer only to its own parts, with `$ref` values that start with `#`. `format` is not checked.",
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.core.ArtifactObjectRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/contracts.core.ArtifactKind"
+        },
+        "object": {
+          "$ref": "#/$defs/contracts.core.StoredObjectRef"
+        },
+        "digest": {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "mediaType": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "object",
+        "digest",
+        "mediaType"
+      ]
+    },
+    "contracts.core.ArtifactKind": {
+      "oneOf": [
+        {
+          "description": "A function version's package, built from its source.",
+          "type": "string",
+          "const": "function_bundle_v1"
+        },
+        {
+          "description": "A Layer version's archive, prepared for one runtime.",
+          "type": "string",
+          "const": "layer_bundle_v1"
+        },
+        {
+          "description": "A Prompt version's content, built from its source.",
+          "type": "string",
+          "const": "prompt_definition_v1"
+        },
+        {
+          "description": "A Skill version's package, built from its source.",
+          "type": "string",
+          "const": "skill_bundle_v1"
+        },
+        {
+          "description": "The Agent settings one Turn runs with, without any secret.",
+          "type": "string",
+          "const": "agent_runtime_manifest_v1"
+        },
+        {
+          "description": "The input of one Turn, stored this way only when it is too large to\nkeep with the Turn.",
+          "type": "string",
+          "const": "agent_turn_input_v1"
+        },
+        {
+          "description": "The bodies of a Turn's responses, including context summaries.",
+          "type": "string",
+          "const": "agent_response_item_v1"
+        }
+      ]
+    },
+    "contracts.core.StoredObjectRef": {
+      "type": "object",
+      "properties": {
+        "objectTrn": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "etag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checksum": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ObjectChecksum"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "contentType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "objectTrn",
+        "sizeBytes"
+      ]
+    },
+    "contracts.core.ObjectChecksum": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/contracts.core.ObjectChecksumAlgorithm"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "value"
+      ]
+    },
+    "contracts.core.ObjectChecksumAlgorithm": {
+      "type": "string",
+      "enum": [
+        "sha256"
+      ]
+    },
+    "contracts.core.ResolvedWorkloadExecutionPolicy": {
+      "description": "How a workload's runs actually go, once the instance's defaults are\nfilled in.",
+      "type": "object",
+      "properties": {
+        "effectiveProfile": {
+          "description": "The execution profile the runs use.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionProfileName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executionBoundaryId": {
+          "description": "Where the runs happen.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionBoundaryId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceClass": {
+          "description": "The resource class the runs use.",
+          "$ref": "#/$defs/contracts.core.WorkerResourceClass"
+        },
+        "resourceEnvelope": {
+          "description": "The CPU, memory and other limits each run gets; present only where\nruns are isolated.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkloadResourceEnvelope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeoutSeconds": {
+          "description": "How many seconds each run may take.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "concurrency": {
+          "description": "How many runs may go at once; absent when there is no limit.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkloadExecutionConcurrency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceClass"
+      ]
+    },
+    "contracts.core.ExecutionProfileName": {
+      "type": "string"
+    },
+    "contracts.core.ExecutionBoundaryId": {
+      "description": "Where a run happens, and how far it is kept apart from the rest of the\ninstance.",
+      "oneOf": [
+        {
+          "description": "Inside the platform process that does the work.",
+          "type": "string",
+          "const": "in-process-v1"
+        },
+        {
+          "description": "In a separate process on the same machine, not isolated from it.",
+          "type": "string",
+          "const": "local-process-v1"
+        },
+        {
+          "description": "By a service the work calls out to.",
+          "type": "string",
+          "const": "remote-service-v1"
+        },
+        {
+          "description": "In its own sandbox, under the limits of its resource class.",
+          "type": "string",
+          "const": "isolated-process-v1"
+        }
+      ]
+    },
+    "contracts.core.WorkerResourceClass": {
+      "description": "How much CPU, memory and scratch space one function call may use. A call\nruns only in a pool of its class; a function that names no class gets the\ninstance's default, `standard` unless the instance sets another. On one\nmachine the class chooses the pool but is not enforced as a limit; the\nisolated installation on Linux enforces it.",
+      "type": "string",
+      "enum": [
+        "micro",
+        "small",
+        "smallPlus",
+        "standard",
+        "standardPlus",
+        "large",
+        "xlarge"
+      ]
+    },
+    "contracts.core.WorkloadResourceEnvelope": {
+      "type": "object",
+      "properties": {
+        "resourceClass": {
+          "$ref": "#/$defs/contracts.core.WorkerResourceClass"
+        },
+        "revision": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "digest": {
+          "type": "string"
+        },
+        "cpuMillicores": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "memoryBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "pids": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "scratchBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "maxOpenFiles": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "resourceClass",
+        "revision",
+        "digest",
+        "cpuMillicores",
+        "memoryBytes",
+        "pids",
+        "scratchBytes",
+        "maxOpenFiles"
+      ]
+    },
+    "contracts.core.WorkloadExecutionConcurrency": {
+      "description": "How many runs of a workload may go at once, and what happens to a run\npast that.",
+      "type": "object",
+      "properties": {
+        "limit": {
+          "description": "How many runs may go at once, at least 1; zero is refused.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "overflow": {
+          "description": "What happens to a run when `limit` runs are already going.",
+          "$ref": "#/$defs/contracts.core.WorkloadExecutionConcurrencyOverflow"
+        }
+      },
+      "required": [
+        "limit",
+        "overflow"
+      ]
+    },
+    "contracts.core.WorkloadExecutionConcurrencyOverflow": {
+      "oneOf": [
+        {
+          "description": "It waits for a run to finish. A call whose caller waits for the\nresult fails if no place frees in time.",
+          "type": "string",
+          "const": "queue"
+        },
+        {
+          "description": "It is refused at once.",
+          "type": "string",
+          "const": "reject"
+        }
+      ]
+    }
+  }
+}

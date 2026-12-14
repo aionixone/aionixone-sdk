@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ReadPromptRequest.schema.json",
+  "title": "contracts.agent.ReadPromptRequest",
+  "type": "object",
+  "properties": {
+    "turnTrn": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "promptRef": {
+      "description": "The Prompt to resolve: its TRN follows the current version, `:v<n>`\npins one version.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "requestTemplate": {
+      "description": "A request template of the Prompt to fill in for the task.",
+      "$ref": "#/$defs/contracts.agent.RequestTemplateInvocation"
+    },
+    "runtimeContext": {
+      "description": "Named values added to the model's instructions for this request.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.agent.RequestTemplateInvocation": {
+      "description": "Which of the Prompt's request templates to fill in for the task, and the\nvalues of its parameters.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/contracts.agent.RequestTemplateId"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "contracts.agent.RequestTemplateId": {
+      "description": "The ID of one of a Prompt's request templates: lowercase letters, digits\nand hyphens, starting with a letter, at most 63 characters.",
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/TopErrorCodesResponse.schema.json",
+  "title": "contracts.core.TopErrorCodesResponse",
+  "description": "The error codes entries carried most often in the window, most frequent\nfirst.",
+  "type": "object",
+  "properties": {
+    "tenant": {
+      "$ref": "#/$defs/contracts.core.TenantId"
+    },
+    "windowMinutes": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.TopErrorCodeItem"
+      }
+    },
+    "source": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityQuerySource"
+    },
+    "capability": {
+      "$ref": "#/$defs/contracts.core.ObservabilityCapabilityDeclaration"
+    }
+  },
+  "required": [
+    "tenant",
+    "windowMinutes",
+    "items",
+    "source",
+    "capability"
+  ],
+  "$defs": {
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.TopErrorCodeItem": {
+      "description": "How many entries you can see carry one error code, whatever their level.\nEntries without a code are not counted, and one failure can write several\nentries.",
+      "type": "object",
+      "properties": {
+        "errorCode": {
+          "description": "The error code, as the entry carried it.",
+          "type": "string"
+        },
+        "count": {
+          "description": "How many entries carry it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "errorCode",
+        "count"
+      ]
+    },
+    "contracts.observability.ObservabilityQuerySource": {
+      "type": "string",
+      "enum": [
+        "local_files",
+        "external_backend",
+        "derived_summary"
+      ]
+    },
+    "contracts.core.ObservabilityCapabilityDeclaration": {
+      "description": "Whether a summary is limited to one tenant and to its window, and how\nlong the data behind it is kept.",
+      "type": "object",
+      "properties": {
+        "tenantFilter": {
+          "description": "Whether it is limited to one tenant's data.",
+          "type": "boolean"
+        },
+        "windowFilter": {
+          "description": "Whether it is limited to the time window.",
+          "type": "boolean"
+        },
+        "retention": {
+          "description": "How long the data behind it is kept.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalRetentionCapability"
+          }
+        }
+      },
+      "required": [
+        "tenantFilter",
+        "windowFilter"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalRetentionCapability": {
+      "description": "How many days a store keeps one kind of data.",
+      "type": "object",
+      "properties": {
+        "signal": {
+          "description": "The kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+        },
+        "retentionClass": {
+          "description": "The class of data the days apply to.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityRetentionClass"
+        },
+        "retentionDays": {
+          "description": "How many days it is kept.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "signal",
+        "retentionClass",
+        "retentionDays"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalKind": {
+      "type": "string",
+      "enum": [
+        "logs",
+        "typed_events",
+        "traces",
+        "metrics",
+        "rollups"
+      ]
+    },
+    "contracts.observability.ObservabilityRetentionClass": {
+      "type": "string",
+      "enum": [
+        "debug",
+        "operational",
+        "diagnostic",
+        "analytical_rollup"
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/DeliveryRedriveRequest.schema.json",
+  "title": "contracts.igniter.DeliveryRedriveRequest",
+  "type": "object",
+  "additionalProperties": false
+}

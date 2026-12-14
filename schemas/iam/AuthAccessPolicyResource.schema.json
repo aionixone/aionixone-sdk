@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/AuthAccessPolicyResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "iam"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "access-policy"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.iam.AccessPolicySpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.iam.AccessPolicySpec": {
+      "description": "What an access policy declares: who it applies to, and what it allows or\ndenies them.",
+      "type": "object",
+      "properties": {
+        "subjects": {
+          "description": "Who the policy applies to.",
+          "$ref": "#/$defs/contracts.iam.SubjectSet"
+        },
+        "statements": {
+          "description": "The policy's statements, each with its own `sid`.",
+          "$ref": "#/$defs/contracts.iam.NonEmptyVec%3Ccontracts.iam.AccessPolicyStatement%3E"
+        }
+      },
+      "required": [
+        "subjects",
+        "statements"
+      ]
+    },
+    "contracts.iam.SubjectSet": {
+      "description": "Who a role binding or an access policy applies to: users, service\naccounts and access groups, each named by its TRN. An access group stands\nfor each of its members.",
+      "type": "object",
+      "properties": {
+        "users": {
+          "description": "Users, such as `trn:iam:tenant:test0001:user/alex`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        },
+        "serviceAccounts": {
+          "description": "Service accounts, such as\n`trn:iam:tenant:test0001:service-account/orders/runner`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        },
+        "accessGroups": {
+          "description": "Access groups, such as `trn:iam:tenant:test0001:access-group/orders/team`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        }
+      }
+    },
+    "contracts.iam.NonEmptyVec<contracts.iam.AccessPolicyStatement>": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.AccessPolicyStatement"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "contracts.iam.AccessPolicyStatement": {
+      "description": "One rule of an access policy: whether it allows or denies the operations\nit names on the targets it names.",
+      "type": "object",
+      "properties": {
+        "sid": {
+          "description": "The statement's name within the policy. An explanation of a decision\nnames the statement that made it by this name.",
+          "type": "string"
+        },
+        "effect": {
+          "description": "`allow` or `deny`. A deny wins over every allow.",
+          "$ref": "#/$defs/contracts.authz.PolicyEffect"
+        },
+        "operations": {
+          "description": "The operations the statement covers, by name, such as\n`stepflow.workflow.start`. There is no wildcard for operations.",
+          "$ref": "#/$defs/contracts.iam.NonEmptySet%3Ccontracts.core.OperationId%3E"
+        },
+        "targets": {
+          "description": "The resources the statement covers. Each target has to apply to at\nleast one of the operations, and each operation needs a target that\napplies to it.",
+          "$ref": "#/$defs/contracts.iam.NonEmptySet%3Ccontracts.authz.PolicyTargetPattern%3E"
+        }
+      },
+      "required": [
+        "sid",
+        "effect",
+        "operations",
+        "targets"
+      ]
+    },
+    "contracts.authz.PolicyEffect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "contracts.iam.NonEmptySet<contracts.core.OperationId>": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.OperationId"
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.iam.NonEmptySet<contracts.authz.PolicyTargetPattern>": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authz.PolicyTargetPattern"
+      },
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "contracts.authz.PolicyTargetPattern": {
+      "description": "A target of a policy statement. `*` covers every resource the statement's operations can act on. A TRN, such as `trn:paramstore:tenant:test0001:param/orders/currency`, covers that resource. A TRN that ends in `*` covers every resource whose name starts with what comes before the `*`: `param/orders/*` covers `orders/currency` and `orders/shipping/eu` but not `orders`, which needs a target of its own, and `param/orders*` also covers `orders-old`. The `*` comes once, last, after the resource type and `/`. A TRN with a version, such as `:v2`, is refused. Write a `*` that is part of a name as `%2A`; every other character stands for itself.",
+      "type": "string"
+    }
+  }
+}

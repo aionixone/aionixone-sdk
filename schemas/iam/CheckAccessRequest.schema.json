@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/CheckAccessRequest.schema.json",
+  "title": "contracts.iam.CheckAccessRequest",
+  "type": "object",
+  "properties": {
+    "subject": {
+      "$ref": "#/$defs/contracts.authz.RuntimeServiceAccountTrn"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.CheckAccessItem"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "subject",
+    "items"
+  ],
+  "$defs": {
+    "contracts.authz.RuntimeServiceAccountTrn": {
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.iam.CheckAccessItem": {
+      "description": "One question of an access check: may the account run this operation on\nthis target?",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "description": "The operation, by name, such as `paramstore.param.value_read`.",
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "target": {
+          "description": "What the operation would act on.",
+          "$ref": "#/$defs/contracts.iam.CheckAccessTarget"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "target"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.iam.CheckAccessTarget": {
+      "description": "What an access check asks about: one resource, the resources a pattern\ncovers, the operation's own scope, or a target that is known only when the\nwork runs.",
+      "oneOf": [
+        {
+          "description": "One resource. A version qualifier is ignored: policies select stable\nidentities.",
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "kind": {
+              "type": "string",
+              "const": "exact"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn"
+          ]
+        },
+        {
+          "description": "A policy target pattern: `*`, or a resource prefix ending in `*`.",
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "scope"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "pattern"
+          ]
+        },
+        {
+          "description": "The operation's own scope, for an operation without a resource.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "operationScoped"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "A target only known at run time, with no scope chosen yet.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "unselected"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    }
+  }
+}

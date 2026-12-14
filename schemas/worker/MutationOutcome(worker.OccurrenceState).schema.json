@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/MutationOutcome(worker.OccurrenceState).schema.json",
+  "title": "contracts.worker.MutationOutcome<contracts.worker.OccurrenceState>",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceState"
+        },
+        "state_version": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "transition_id": {
+          "$ref": "#/$defs/contracts.worker.TransitionId"
+        },
+        "outcome": {
+          "type": "string",
+          "const": "applied"
+        }
+      },
+      "required": [
+        "outcome",
+        "state",
+        "state_version",
+        "occurred_at",
+        "transition_id"
+      ]
+    },
+    {
+      "description": "It was already so; nothing changed.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceState"
+        },
+        "state_version": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "outcome": {
+          "type": "string",
+          "const": "unchanged"
+        }
+      },
+      "required": [
+        "outcome",
+        "state",
+        "state_version"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "current_state": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceState"
+        },
+        "current_state_version": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "reason": {
+          "$ref": "#/$defs/contracts.worker.ConflictReason"
+        },
+        "outcome": {
+          "type": "string",
+          "const": "conflict"
+        }
+      },
+      "required": [
+        "outcome",
+        "current_state",
+        "current_state_version",
+        "reason"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "current_state": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceState"
+        },
+        "current_state_version": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "outcome": {
+          "type": "string",
+          "const": "invalidState"
+        }
+      },
+      "required": [
+        "outcome",
+        "current_state",
+        "current_state_version"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "const": "notFound"
+        }
+      },
+      "required": [
+        "outcome"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "const": "notOwner"
+        }
+      },
+      "required": [
+        "outcome"
+      ]
+    }
+  ],
+  "$defs": {
+    "contracts.worker.OccurrenceState": {
+      "type": "string",
+      "enum": [
+        "registering",
+        "ready",
+        "draining",
+        "drained",
+        "lost",
+        "disabled"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.worker.TransitionId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.ConflictReason": {
+      "description": "Why a change to a Worker occurrence, slot or activity was refused. Read\nthe item again and decide whether to retry.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "pool_binding_mismatch"
+          ]
+        },
+        {
+          "description": "The item changed since it was read: `expectedStateVersion` no longer\nmatches its `stateVersion`.",
+          "type": "string",
+          "const": "state_version_mismatch"
+        },
+        {
+          "description": "The occurrence's lease has run out.",
+          "type": "string",
+          "const": "lease_expired"
+        },
+        {
+          "description": "Something else changed the occurrence first while it was being made\nready.",
+          "type": "string",
+          "const": "activation_cas_failed"
+        },
+        {
+          "description": "Something else changed the occurrence first while it was being\ndrained.",
+          "type": "string",
+          "const": "drain_cas_failed"
+        },
+        {
+          "description": "It still has running work. Drain it, or force it to end.",
+          "type": "string",
+          "const": "live_activity_exists"
+        },
+        {
+          "description": "Something else changed the occurrence first while it was being ended.",
+          "type": "string",
+          "const": "terminal_cas_failed"
+        },
+        {
+          "description": "Something else changed the work first, or its lease has run out.",
+          "type": "string",
+          "const": "activity_cas_or_lease_failed"
+        },
+        {
+          "description": "Something else changed the slot first, or its occurrence is no longer\nready or its lease has run out.",
+          "type": "string",
+          "const": "slot_cas_or_parent_lease_failed"
+        },
+        {
+          "description": "Something else changed the slot first while it was being disabled.",
+          "type": "string",
+          "const": "slot_disable_cas_failed"
+        },
+        {
+          "description": "The process already has an occurrence of this Pool that has not ended.",
+          "type": "string",
+          "const": "live_occurrence_already_exists"
+        },
+        {
+          "description": "Another occurrence of this Pool that has not ended holds the same\n`exclusiveKey`, such as the host of a local workspace.",
+          "type": "string",
+          "const": "exclusive_placement_held"
+        },
+        {
+          "description": "The slot cannot take work now.",
+          "type": "string",
+          "const": "slot_unavailable"
+        }
+      ]
+    }
+  }
+}

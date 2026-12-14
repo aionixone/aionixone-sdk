@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/McpToolView.schema.json",
+  "title": "contracts.openact.McpToolView",
+  "description": "An MCP tool as a read returns it: what the tool list shows, plus what the\ntool accepts as it was last taken from the server.",
+  "type": "object",
+  "properties": {
+    "tool": {
+      "description": "The tool as the tool list shows it: its TRN, source and whether it can\nbe called.",
+      "$ref": "#/$defs/contracts.openact.McpToolListItem"
+    },
+    "contract": {
+      "description": "How to call the tool: its name, description and `inputSchema`, as the\nlast refresh of its MCP source took them from the server.",
+      "$ref": "#/$defs/contracts.core.ToolContractSpec"
+    },
+    "materializedAt": {
+      "description": "When the tool was last taken from the server.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "staleReason": {
+      "description": "Why the tool is stale, such as `tool no longer advertised by source`;\nabsent when it can be called.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "tool",
+    "contract"
+  ],
+  "$defs": {
+    "contracts.openact.McpToolListItem": {
+      "description": "An MCP tool as the tool list shows it.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The tool's TRN.",
+          "type": "string"
+        },
+        "sourceTrn": {
+          "description": "The TRN of the MCP source the tool came from.",
+          "type": "string"
+        },
+        "sourceName": {
+          "description": "The name of that source.",
+          "type": "string"
+        },
+        "toolName": {
+          "description": "The tool's name on the MCP server.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The tool's title, as the server gives it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "What the tool does, as the server describes it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "materializationState": {
+          "description": "Whether the tool can be called or is stale.",
+          "$ref": "#/$defs/contracts.openact.McpToolMaterializationState"
+        },
+        "updatedAt": {
+          "description": "When the tool was last changed.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "trn",
+        "sourceTrn",
+        "sourceName",
+        "toolName",
+        "materializationState",
+        "updatedAt"
+      ]
+    },
+    "contracts.openact.McpToolMaterializationState": {
+      "description": "Whether an MCP tool can be called. A tool turns stale when the server no\nlonger offers it, or when its source changed after the last refresh.",
+      "oneOf": [
+        {
+          "description": "The tool is current and can be called.",
+          "type": "string",
+          "const": "materialized"
+        },
+        {
+          "description": "The tool cannot be called until a refresh of its source brings it\nback.",
+          "type": "string",
+          "const": "stale"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ToolContractSpec": {
+      "description": "How to call one resource as a tool: the operation the call runs, the\ntool's name and description, and the input it accepts, as a JSON Schema.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inputSchema": true,
+        "executionBoundaryId": {
+          "$ref": "#/$defs/contracts.core.ExecutionBoundaryId"
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "name",
+        "inputSchema",
+        "executionBoundaryId"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.OperationUsing": {
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "description": "The TRN of the connection the call goes through. It names no version:\nthe connection is used as it is now.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "fileStorage": {
+          "description": "Where the files the call produces are stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.FileStorageTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.FileStorageTarget": {
+      "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The TRN of the bucket the files are stored in. It names no version.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "prefix": {
+          "description": "Where in the bucket the files go, such as `reports/daily/`: one or more\nparts, each ending in `/`; no part is `.` or `..`. Without it, files go\nat the top of the bucket.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:(?:[^/.]|\\.[^/.]|\\.\\.[^/])[^/]*/)+$"
+        },
+        "fileName": {
+          "description": "The file name to give the stored file, in place of any name the other\nsystem gives. It is not blank, has no `/`, and is not `.` or `..`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[^/]*[^\\s/.][^/]*|\\.{3,}|[.\\s]*\\s[.\\s]*\\.[.\\s]*|[.\\s]*\\.[.\\s]*\\s[.\\s]*)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.core.ExecutionBoundaryId": {
+      "description": "Where a run happens, and how far it is kept apart from the rest of the\ninstance.",
+      "oneOf": [
+        {
+          "description": "Inside the platform process that does the work.",
+          "type": "string",
+          "const": "in-process-v1"
+        },
+        {
+          "description": "In a separate process on the same machine, not isolated from it.",
+          "type": "string",
+          "const": "local-process-v1"
+        },
+        {
+          "description": "By a service the work calls out to.",
+          "type": "string",
+          "const": "remote-service-v1"
+        },
+        {
+          "description": "In its own sandbox, under the limits of its resource class.",
+          "type": "string",
+          "const": "isolated-process-v1"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubResourcePackageManagementResponse.schema.json",
+  "title": "contracts.aionixhub.AionixHubResourcePackageManagementResponse",
+  "description": "Which package manages a resource, if any, and what last wrote it.",
+  "type": "object",
+  "properties": {
+    "targetTrn": {
+      "description": "The resource's TRN.",
+      "type": "string"
+    },
+    "management": {
+      "description": "Absent when no package manages the resource, or when you may not\nread the package that does.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageManagement"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "acquiredOperationId": {
+      "description": "The ID of the deployment run that took the resource into its package.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "declaration": {
+      "description": "The package content that last wrote the resource.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageManagementDeclaration"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "restricted": {
+      "description": "`true` when a package manages the resource and you may not read that\npackage.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "targetTrn",
+    "restricted"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubPackageManagement": {
+      "description": "Which package manages a resource, and whether it has confirmed creating\nit.",
+      "type": "object",
+      "properties": {
+        "packageTrn": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageManagementState"
+        }
+      },
+      "required": [
+        "packageTrn",
+        "state"
+      ]
+    },
+    "contracts.aionixhub.AionixHubPackageManagementState": {
+      "description": "`reserved`: a deployment of the package is creating the resource, or the\nresult of creating it was lost and is not yet confirmed. `managed`: the\npackage confirmed creating the resource `resourceUid`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "reserved"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "resourceUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "state": {
+              "type": "string",
+              "const": "managed"
+            }
+          },
+          "required": [
+            "state",
+            "resourceUid"
+          ]
+        }
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.aionixhub.AionixHubPackageManagementDeclaration": {
+      "description": "The package content that last wrote a resource, and its release once a\nsuccessful deployment published it.",
+      "type": "object",
+      "properties": {
+        "descriptorRef": {
+          "description": "Digest of that content: the manifest, its parameter values and its\nresources as planned.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "releaseVersion": {
+          "description": "The release that published it; absent until a deployment of it\nsucceeds.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "descriptorRef"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    }
+  }
+}

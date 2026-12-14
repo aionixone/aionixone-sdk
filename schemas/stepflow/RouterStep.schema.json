@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/RouterStep.schema.json",
+  "title": "contracts.stepflow.RouterStep",
+  "description": "Chooses the next step: the first route whose condition is true, otherwise\nthe default.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.RouterRule"
+      }
+    },
+    "default": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.stepflow.RouterFallback"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "routes"
+  ],
+  "$defs": {
+    "contracts.stepflow.RouterRule": {
+      "type": "object",
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "end": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "condition"
+      ]
+    },
+    "contracts.stepflow.RouterFallback": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "end": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

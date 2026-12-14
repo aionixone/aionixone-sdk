@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/StartExternalIdentityLinkRequest.schema.json",
+  "title": "contracts.iam.StartExternalIdentityLinkRequest",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "$ref": "#/$defs/contracts.iam.IamIdentityProviderRef"
+    },
+    "returnTarget": {
+      "$ref": "#/$defs/contracts.authn.OidcReturnTargetId"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "returnTarget"
+  ],
+  "$defs": {
+    "contracts.iam.IamIdentityProviderRef": {
+      "type": "string"
+    },
+    "contracts.authn.OidcReturnTargetId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    }
+  }
+}

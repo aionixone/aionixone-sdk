@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/CreateDownloadSignedUrlResponse.schema.json",
+  "title": "contracts.objectstore.CreateDownloadSignedUrlResponse",
+  "description": "A download link.",
+  "type": "object",
+  "properties": {
+    "signedUrl": {
+      "description": "The link.",
+      "$ref": "#/$defs/contracts.objectstore.SignedUrlDescriptor"
+    }
+  },
+  "required": [
+    "signedUrl"
+  ],
+  "$defs": {
+    "contracts.objectstore.SignedUrlDescriptor": {
+      "description": "A signed link: anyone who has it can use it until it expires, without\nsigning in. It cannot be revoked.",
+      "type": "object",
+      "properties": {
+        "url": {
+          "description": "The link's path on the server, such as\n`/api/objectstore/signed-urls/object?token=…`; put the server's\naddress in front of it.",
+          "type": "string"
+        },
+        "token": {
+          "description": "The signed token the link carries. Treat it like a password.",
+          "type": "string"
+        },
+        "expiresAt": {
+          "description": "When the link stops working.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "url",
+        "token",
+        "expiresAt"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/providerhub/ResolveProviderChipsRequest.schema.json",
+  "title": "contracts.providerhub.ResolveProviderChipsRequest",
+  "description": "A request for the name and icon to show for several Providers.",
+  "type": "object",
+  "properties": {
+    "trns": {
+      "description": "The TRNs of the Providers.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "trns"
+  ]
+}

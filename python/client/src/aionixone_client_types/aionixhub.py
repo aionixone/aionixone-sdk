@@ -264,7 +264,7 @@ AionixHubOperationStep = TypedDict("AionixHubOperationStep", {
 
 type AionixHubOperationStepPhase = Literal["preflight", "observe", "forward", "verify"]
 
-type AionixHubOperationStepStatus = Literal["pending", "claimed", "running", "recovery_pending", "succeeded", "skipped", "failed", "blocked", "cancelled"]
+type AionixHubOperationStepStatus = Literal["succeeded", "skipped", "failed", "cancelled"] | Literal["pending"] | Literal["claimed"] | Literal["running"] | Literal["recovery_pending"] | Literal["blocked"]
 
 AionixHubOperationStreamEventChanges = TypedDict("AionixHubOperationStreamEventChanges", {
     "events": Required["list[AionixHubOperationTimelineEvent]"],
@@ -337,7 +337,7 @@ AionixHubPackageGraphNode = TypedDict("AionixHubPackageGraphNode", {
     "targetTrn": Required["str"],
 })
 
-type AionixHubPackageGraphOrigin = Literal["declared"] | Literal["removed"]
+type AionixHubPackageGraphOrigin = Literal["declared", "removed"]
 
 AionixHubPackageManagement = TypedDict("AionixHubPackageManagement", {
     "packageTrn": Required["str"],

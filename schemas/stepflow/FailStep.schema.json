@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/FailStep.schema.json",
+  "title": "contracts.stepflow.FailStep",
+  "description": "Ends the execution as failed, with an error name and a cause the caller\nand the execution history see.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "error": {
+      "description": "The error name: a literal or an expression, such as `{% input.errorCode %}`."
+    },
+    "cause": {
+      "description": "The cause message: a literal or an expression."
+    }
+  },
+  "additionalProperties": false
+}

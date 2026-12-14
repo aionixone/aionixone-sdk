@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(igniter.DeliveryView).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.igniter.DeliveryView>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.igniter.DeliveryView"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.igniter.DeliveryView": {
+      "description": "One event on its way from a trigger to the operation the trigger calls:\nwhere it came from, how far it has got, and what happened when it was\ndelivered.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The delivery's TRN, such as\n`trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID>`.",
+          "type": "string"
+        },
+        "triggerTrn": {
+          "description": "The trigger that made the delivery.",
+          "type": "string"
+        },
+        "source": {
+          "description": "What made the delivery.",
+          "$ref": "#/$defs/contracts.igniter.DeliverySource"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.igniter.DeliveryStatus"
+        },
+        "target": {
+          "description": "The operation the delivery calls, as the trigger named it when the\ndelivery was made. Later changes to the trigger do not change it.",
+          "$ref": "#/$defs/contracts.core.OperationReference"
+        },
+        "payload": {
+          "description": "The event the delivery carries, which the target's `condition` and\n`input` read as `event`. Absent when an item from the source could\nnot become a delivery; `error` then says why."
+        },
+        "targetReference": {
+          "description": "The TRN of the work the target started, such as a workflow\nexecution; present once the delivery is `delivered`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "Why the last attempt failed, or why its result is not known.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.igniter.DeliveryError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attemptCount": {
+          "description": "How many times delivery has been tried.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "admittedAt": {
+          "description": "When the delivery was made.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "nextAttemptAt": {
+          "description": "When the next attempt is due, while the delivery is `pending`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "automaticRetryDeadline": {
+          "description": "Until when Igniter tries again by itself after a failure that can be\nretried; by default one day after `admittedAt`.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "redriveDeadline": {
+          "description": "Until when a `dead_letter` delivery can be redriven; by default six\ndays after `admittedAt`.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "sourceDedupUntil": {
+          "description": "Until when another event with the same key, such as the same webhook\nevent `id` or the same polled item, counts as a repeat of this one\nand is not delivered again; by default eight days after\n`admittedAt`. Absent when the event had no such key.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retentionDueAt": {
+          "description": "When the record of this finished delivery is due to be deleted, as\nthe deployment's history retention sets; absent while the delivery\nhas not finished.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "settledAt": {
+          "description": "When the delivery reached a final status. A redrive clears it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolvedAt": {
+          "description": "When someone closed the delivery by hand: cancelled it, or\nacknowledged that its result is `unknown`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolutionReason": {
+          "description": "The reason given when the delivery was closed by hand.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "triggerTrn",
+        "source",
+        "status",
+        "target",
+        "attemptCount",
+        "admittedAt",
+        "automaticRetryDeadline",
+        "redriveDeadline"
+      ]
+    },
+    "contracts.igniter.DeliverySource": {
+      "description": "What made a delivery: the trigger's source (`cron`, `imap`, `polling` or\n`webhook`), or `manual` for a trigger run by hand.",
+      "type": "string",
+      "enum": [
+        "manual",
+        "cron",
+        "imap",
+        "polling",
+        "webhook"
+      ]
+    },
+    "contracts.igniter.DeliveryStatus": {
+      "description": "How far a delivery has got.",
+      "oneOf": [
+        {
+          "description": "Waiting for its first attempt, or for the next one after a failure\nthat can be retried.",
+          "type": "string",
+          "const": "pending"
+        },
+        {
+          "description": "Being delivered now.",
+          "type": "string",
+          "const": "claimed"
+        },
+        {
+          "description": "The target accepted the delivery, for example the workflow started;\n`targetReference` names what it started.",
+          "type": "string",
+          "const": "delivered"
+        },
+        {
+          "description": "The target's `condition` gave false for the event; nothing was\ncalled.",
+          "type": "string",
+          "const": "filtered"
+        },
+        {
+          "description": "Delivery failed and Igniter has stopped trying; nothing took effect.\nIt can be cancelled, or, when its event was kept, redriven until\n`redriveDeadline`.",
+          "type": "string",
+          "const": "dead_letter"
+        },
+        {
+          "description": "The call may have taken effect, but its result is not known. Check\nthe target, then acknowledge the delivery with what you found.",
+          "type": "string",
+          "const": "unknown"
+        },
+        {
+          "description": "Cancelled by hand before anything took effect.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "contracts.core.OperationReference": {
+      "description": "A call to one operation: which operation, the resource it acts on, and\nthe connection, credential or bucket the call uses.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.OperationUsing": {
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "description": "The TRN of the connection the call goes through. It names no version:\nthe connection is used as it is now.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "fileStorage": {
+          "description": "Where the files the call produces are stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.FileStorageTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.FileStorageTarget": {
+      "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The TRN of the bucket the files are stored in. It names no version.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "prefix": {
+          "description": "Where in the bucket the files go, such as `reports/daily/`: one or more\nparts, each ending in `/`; no part is `.` or `..`. Without it, files go\nat the top of the bucket.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:(?:[^/.]|\\.[^/.]|\\.\\.[^/])[^/]*/)+$"
+        },
+        "fileName": {
+          "description": "The file name to give the stored file, in place of any name the other\nsystem gives. It is not blank, has no `/`, and is not `.` or `..`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[^/]*[^\\s/.][^/]*|\\.{3,}|[.\\s]*\\s[.\\s]*\\.[.\\s]*|[.\\s]*\\.[.\\s]*\\s[.\\s]*)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.igniter.DeliveryError": {
+      "description": "Why a delivery failed, or why its result is not known.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The error code: the target's own code when the target reported one,\notherwise an Igniter code such as `Igniter_TriggerExecutionFailed`.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What went wrong.",
+          "type": "string"
+        },
+        "stage": {
+          "description": "Where it went wrong: `invoke` when calling the target failed or its\nresult is not known; `pipeline` when the delivery failed outside the\ncall, such as a `condition` or `input` expression that could not be\nworked out; `source.<kind>`, such as `source.imap`, when an item from\nthe source could not become a delivery.",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether trying again could succeed. Igniter tries again by itself\nuntil `automaticRetryDeadline`.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "stage",
+        "retryable"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/ExecuteFunctionRequest.schema.json",
+  "title": "contracts.aionixfn.ExecuteFunctionRequest",
+  "description": "A request to run a function and wait for its result. No invocation is\nrecorded; the run's logs can be read by its `executionId`.",
+  "type": "object",
+  "properties": {
+    "input": {
+      "description": "The input passed to the handler. When the function declares an\n`inputSchema`, the input must match it."
+    },
+    "timeoutMs": {
+      "description": "How long to wait, in milliseconds. The run stops at the earliest of\nthis, the function's own time limit, and the instance's limit for\nthese runs, which is 60 seconds unless configured otherwise.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "input"
+  ]
+}

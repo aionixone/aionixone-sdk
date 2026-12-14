@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/SkillResponse.schema.json",
+  "title": "contracts.agent.SkillResponse",
+  "type": "object",
+  "properties": {
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "trn": {
+      "type": "string"
+    },
+    "occurrence": {
+      "description": "The resource's UID and generation, from the same read as the\nresource. A caller that edits or deletes what it read sends this back\nas its precondition.",
+      "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+    },
+    "provider": {
+      "description": "The Provider `metadata.providerRef` names, with the name and icon to show\nfor it; absent when no Provider is named or it cannot be found.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.ProviderChip"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "currentVersionTrn": {
+      "description": "The version new Turns use; absent until the first version is published.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.declarative.VersionTrn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "updatedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "required": [
+    "metadata",
+    "trn",
+    "occurrence",
+    "createdAt",
+    "updatedAt"
+  ],
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    },
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

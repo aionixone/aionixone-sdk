@@ -335,7 +335,7 @@ WebhookBody = TypedDict("WebhookBody", {
     "format": Required["WebhookBodyFormat"],
 })
 
-type WebhookBodyFormat = Literal["json", "text", "binary"] | Literal["none"] | Literal["form"]
+type WebhookBodyFormat = Literal["none"] | Literal["json"] | Literal["text"] | Literal["binary"] | Literal["form"]
 
 type WebhookCallbackKind = Literal["observe", "create", "update", "delete"]
 

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/PreviewScheduleResponse.schema.json",
+  "title": "contracts.igniter.PreviewScheduleResponse",
+  "description": "The next times a schedule would run.",
+  "type": "object",
+  "properties": {
+    "after": {
+      "description": "The time the runs are listed after.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "timezone": {
+      "description": "The time zone the schedule is read in, such as `UTC`.",
+      "type": "string"
+    },
+    "occurrences": {
+      "description": "The times the schedule would run, in UTC, after `after`. Nothing is\ndelivered, and a run a trigger would skip, because it is disabled,\nan earlier run is still waiting or the run would start too late, is\nlisted all the same.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.Timestamp"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "after",
+    "timezone",
+    "occurrences"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/InterruptThreadResponse.schema.json",
+  "title": "contracts.agent.InterruptThreadResponse",
+  "description": "The interrupt was recorded; the Agent carries it out. If the thread\nrefuses it, its event stream says so with `control_rejected`.",
+  "type": "object",
+  "properties": {
+    "submissionId": {
+      "$ref": "#/$defs/contracts.core.SubmissionId"
+    }
+  },
+  "required": [
+    "submissionId"
+  ],
+  "$defs": {
+    "contracts.core.SubmissionId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/InterruptThreadRequest.schema.json",
+  "title": "contracts.agent.InterruptThreadRequest",
+  "description": "Which Turn to interrupt.",
+  "type": "object",
+  "properties": {
+    "turnTrn": {
+      "description": "The Turn you mean to interrupt. If another Turn is the one running\nor waiting, the interrupt is refused. Omit it to interrupt whichever\nTurn that is.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

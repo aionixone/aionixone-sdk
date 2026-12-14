@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/DurableInvocationStatusSnapshot.schema.json",
+  "title": "contracts.core.DurableInvocationStatusSnapshot",
+  "description": "Where an invocation is now: its status, and once it has ended, its output\nor error.",
+  "type": "object",
+  "properties": {
+    "handle": {
+      "description": "Which invocation this is.",
+      "$ref": "#/$defs/contracts.core.DurableInvocationHandle"
+    },
+    "status": {
+      "description": "Where the invocation is.",
+      "$ref": "#/$defs/contracts.core.DurableInvocationStatus"
+    },
+    "attempt": {
+      "description": "How many times a worker has picked the invocation up: `0` while it\nwaits for its first run.",
+      "type": "integer",
+      "format": "int32"
+    },
+    "resultAvailableUntil": {
+      "description": "When the invocation stops being kept; after that it can no longer be\nread. Absent while it is queued or running.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "output": {
+      "description": "What the invocation returned; present when it succeeded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.DurableInvocationPayloadRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "description": "Why the invocation did not succeed; present when it failed, was\ncancelled or timed out.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.DurableInvocationPayloadRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cancelRequestedBy": {
+      "description": "Who asked to cancel the invocation.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cancelReason": {
+      "description": "The reason recorded with the cancel request.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cancelRequestedAt": {
+      "description": "When the invocation was asked to cancel.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "updatedAt": {
+      "description": "When the invocation last changed.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "completedAt": {
+      "description": "When the invocation ended; absent while it is queued or running.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "handle",
+    "status",
+    "attempt",
+    "updatedAt"
+  ],
+  "$defs": {
+    "contracts.core.DurableInvocationHandle": {
+      "description": "Which invocation was started: the invocation itself, what it runs, and\nwhen it was accepted. Use it to read the invocation's status or cancel it.",
+      "type": "object",
+      "properties": {
+        "execution": {
+          "description": "The invocation: the parts of its TRN, and its UID.",
+          "$ref": "#/$defs/contracts.authn.ExactResourceOccurrence"
+        },
+        "targetTrn": {
+          "description": "The TRN of what the invocation runs, such as a function or an action.",
+          "type": "string"
+        },
+        "operation": {
+          "description": "How the invocation was started: `submit`.",
+          "type": "string"
+        },
+        "createdAt": {
+          "description": "When the invocation was accepted.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "execution",
+        "targetTrn",
+        "operation",
+        "createdAt"
+      ]
+    },
+    "contracts.authn.ExactResourceOccurrence": {
+      "description": "One resource exactly: the parts of its TRN, and its UID and generation,\nso it is never taken for a resource deleted and created again under the\nsame name.",
+      "type": "object",
+      "properties": {
+        "resource": {
+          "description": "The parts of the resource's TRN.",
+          "$ref": "#/$defs/contracts.core.TenantResourceComponents"
+        },
+        "occurrence": {
+          "description": "The resource's UID and generation.",
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "occurrence"
+      ]
+    },
+    "contracts.core.TenantResourceComponents": {
+      "description": "The TRN of an organization's resource, given as its parts: tenant ID,\nservice, kind of resource, name and, for one version, the version.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "description": "The organization's tenant ID, such as `test0001`.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string"
+        },
+        "localIdentity": {
+          "description": "The resource's name, such as `orders/currency`; absent when the\nresource is the organization itself, as in\n`trn:iam:tenant:test0001:tenant`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualifier": {
+          "description": "The version, such as `v3`, when the TRN names one version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tenantId",
+        "service",
+        "resourceType"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.DurableInvocationStatus": {
+      "description": "Where an invocation is: waiting (`queued`), running (`running`), or ended\nas `succeeded`, `failed`, `cancelled` or `timed_out`.",
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "timed_out"
+      ]
+    },
+    "contracts.core.DurableInvocationPayloadRef": {
+      "description": "A value an invocation took or gave, such as its input, output or error:\nthe value itself, or, when it is not kept, its size and hash.",
+      "type": "object",
+      "properties": {
+        "storageKind": {
+          "description": "Whether the value is here (`inline`) or not kept (`purged` or\n`redacted`).",
+          "$ref": "#/$defs/contracts.core.DurableInvocationPayloadStorageKind"
+        },
+        "inlineJson": {
+          "description": "The value; present only when `storageKind` is `inline`. It can be\nJSON `null`."
+        },
+        "sizeBytes": {
+          "description": "The value's size as JSON, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "digest": {
+          "description": "A SHA-256 hash of the value, written `sha256:v1:<hex>`.",
+          "type": "string"
+        },
+        "redactionReason": {
+          "description": "Why the value is not kept; present only when `storageKind` is\n`redacted`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "storageKind",
+        "sizeBytes",
+        "digest"
+      ]
+    },
+    "contracts.core.DurableInvocationPayloadStorageKind": {
+      "description": "Whether an invocation's value is here (`inline`) or not kept (`purged` or\n`redacted`).",
+      "type": "string",
+      "enum": [
+        "inline",
+        "purged",
+        "redacted"
+      ]
+    }
+  }
+}

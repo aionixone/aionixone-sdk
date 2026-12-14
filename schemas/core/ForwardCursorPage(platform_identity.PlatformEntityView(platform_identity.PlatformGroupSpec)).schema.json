@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/ForwardCursorPage(platform_identity.PlatformEntityView(platform_identity.PlatformGroupSpec)).schema.json",
+  "title": "contracts.core.ForwardCursorPage<contracts.platform_identity.PlatformEntityView<contracts.platform_identity.PlatformGroupSpec>>",
+  "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.platform_identity.PlatformEntityView%3Ccontracts.platform_identity.PlatformGroupSpec%3E"
+      }
+    },
+    "nextCursor": {
+      "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hasMore": {
+      "description": "Whether there may be more rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.platform_identity.PlatformEntityView<contracts.platform_identity.PlatformGroupSpec>": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "occurrence": {
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "spec": {
+          "$ref": "#/$defs/contracts.platform_identity.PlatformGroupSpec"
+        },
+        "stateRevision": {
+          "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "occurrence",
+        "spec",
+        "stateRevision"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.platform_identity.PlatformGroupSpec": {
+      "description": "What an instance management access group declares: its members. A role\nbinding that names the group gives its role to each of them.",
+      "type": "object",
+      "properties": {
+        "members": {
+          "description": "The members' usernames, up to 1024.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.UserId"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "members"
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    }
+  }
+}

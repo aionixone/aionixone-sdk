@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(aionixhub.AionixHubPackageResponse).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.aionixhub.AionixHubPackageResponse>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageResponse"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubPackageResponse": {
+      "description": "A saved package: the manifest last saved on it, the values a deployment\nof it asks for, the release last deployed and its newest deployment.",
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "description": "The manifest last saved on the package.",
+          "$ref": "#/$defs/contracts.aionixhub.PackageManifest"
+        },
+        "parameterInput": {
+          "description": "The values a deployment of this manifest asks for.",
+          "$ref": "#/$defs/contracts.aionixhub.PackageParameterInputContract"
+        },
+        "deployedReleaseVersion": {
+          "description": "The release the last successful deployment published; absent until\none succeeds. It stays when older deployments are no longer kept.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latestDeployment": {
+          "description": "The package's newest deployment, as its deployment list shows it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubPlanListItem"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trn": {
+          "description": "The package's TRN, such as\n`trn:aionixhub:tenant:test0001:package/orders/checkout`.",
+          "type": "string"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "manifest",
+        "parameterInput",
+        "trn",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "contracts.aionixhub.PackageManifest": {
+      "description": "A package manifest: the package's name and release version, the values\na deployment asks for, and the resources the package declares.",
+      "type": "object",
+      "properties": {
+        "manifestVersion": {
+          "$ref": "#/$defs/contracts.aionixhub.PackageManifestVersion"
+        },
+        "name": {
+          "description": "The package's name, the same for all its releases.",
+          "$ref": "#/$defs/contracts.aionixhub.PackageName"
+        },
+        "releaseVersion": {
+          "description": "The version of this content; a successful deployment publishes it as\na release.",
+          "$ref": "#/$defs/contracts.aionixhub.ReleaseVersion"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.PackageLicense"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "description": "What the package is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Text keys with text values; a package list can filter on them.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "annotations": {
+          "description": "Text keys with text values.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "parameterSchema": {
+          "description": "JSON Schema of what a deployment must be given, one property per\nparameter. A property with `x-aionix-secret: true` is a secret\nparameter."
+        },
+        "mappings": {
+          "description": "Named values that expressions read as `mappings.<name>`.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "resources": {
+          "description": "The resources the package declares, by key.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.aionixhub.PackageResource"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "manifestVersion",
+        "name",
+        "releaseVersion",
+        "resources"
+      ]
+    },
+    "contracts.aionixhub.PackageManifestVersion": {
+      "description": "The manifest format: `aionixone.package/v1`.",
+      "type": "string",
+      "enum": [
+        "aionixone.package/v1"
+      ]
+    },
+    "contracts.aionixhub.PackageName": {
+      "description": "A package's name, such as `orders/checkout`: segments joined by `/`, each a lowercase letter followed by lowercase letters, digits or `-` (`^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*$`). At most 255 bytes.",
+      "type": "string"
+    },
+    "contracts.aionixhub.ReleaseVersion": {
+      "description": "A release version, such as `1.2.0`: a letter or digit, then up to 127 letters, digits, `.`, `_`, `+` or `-` (`^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$`).",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageLicense": {
+      "description": "SPDX license expression for the package content, at most 255 bytes:\nidentifiers from the SPDX license list combined with `AND`, `OR` and\n`WITH`, and `LicenseRef-<name>` for other terms. Identifiers match in any\ncase and operators may be all lowercase; the expression is kept in the\nlist's spelling with uppercase operators.",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageResource": {
+      "description": "One resource a package declares. Any value in its `metadata` and `spec`\nmay be an expression.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "`v1`.",
+          "$ref": "#/$defs/contracts.declarative.ApiVersion"
+        },
+        "service": {
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "resourceType": {
+          "description": "The resource's type within its service, such as `workflow`.",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "The resource's metadata; it must hold `name`. Any value may be an expression; `name` is evaluated before `refs` can be read. Once evaluated, the values must be valid resource metadata.",
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": true
+        },
+        "spec": {
+          "description": "The type's fields."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec"
+      ]
+    },
+    "contracts.declarative.ApiVersion": {
+      "description": "The version of the declaration format. `v1` is the only one.",
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.aionixhub.PackageParameterInputContract": {
+      "title": "AionixHubPackageParameterInputContract",
+      "description": "The values a deployment of a manifest asks for: its ordinary parameters\nas one JSON Schema, and each secret parameter on its own. A client\ncollects each secret value separately and seals it once for each\nresource that reads it.",
+      "type": "object",
+      "properties": {
+        "ordinaryParameterSchema": {
+          "description": "JSON Schema of the ordinary parameters; it has no secret parameters."
+        },
+        "secretParameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.PackageSecretParameterInput"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ordinaryParameterSchema"
+      ]
+    },
+    "contracts.aionixhub.PackageSecretParameterInput": {
+      "title": "AionixHubPackageSecretParameterInput",
+      "description": "One secret parameter a deployment asks for, and the resources that read\nits value.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "The parameter's key in `parameterSchema`.",
+          "$ref": "#/$defs/contracts.aionixhub.SecretParameterKey"
+        },
+        "inputSchema": {
+          "description": "The JSON Schema its value must satisfy."
+        },
+        "targetResourceKeys": {
+          "description": "The resources, by key, that read the value. Each takes the value\nsealed for it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.LocalResourceKey"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "inputSchema",
+        "targetResourceKeys"
+      ]
+    },
+    "contracts.aionixhub.SecretParameterKey": {
+      "description": "The key of a secret parameter, which a resource reads as the whole value `$expr parameters.<key>`: a letter or `_`, then up to 127 letters, digits or `_` (`^[A-Za-z_][A-Za-z0-9_]{0,127}$`).",
+      "type": "string"
+    },
+    "contracts.aionixhub.LocalResourceKey": {
+      "description": "The key of a resource in a package manifest, such as `summary`: a lowercase letter, then up to 63 lowercase letters, digits or `_` (`^[a-z][a-z0-9_]{0,63}$`). Plans and errors name the resource by it.",
+      "type": "string"
+    },
+    "contracts.aionixhub.AionixHubPlanListItem": {
+      "description": "One deployment in a package's deployment list.",
+      "type": "object",
+      "properties": {
+        "basedOn": {
+          "description": "The plan this one was planned again from; absent for a plan made from\nthe package's manifest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trn": {
+          "description": "The deployment's TRN.",
+          "type": "string"
+        },
+        "planId": {
+          "type": "string"
+        },
+        "operationId": {
+          "description": "The ID of the run that started this plan; absent until it starts.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "number": {
+          "description": "The deployment's number within its package: #1, #2, ...",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "action": {
+          "description": "`apply` to deploy the package, `delete` to remove it.",
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationAction"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubDeploymentStatus"
+        },
+        "previousReleaseVersion": {
+          "description": "The release deployed when this plan was made.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "releaseVersion": {
+          "description": "The release this deployment publishes when it succeeds.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "destructive": {
+          "description": "`true` when a step deletes a resource.",
+          "type": "boolean"
+        },
+        "summary": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubPlanSummary"
+        },
+        "stepCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "completedStepCount": {
+          "description": "Steps that have completed; zero before the deployment starts.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "startedAt": {
+          "description": "When the deployment started; absent before it starts.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endedAt": {
+          "description": "When the deployment ended; absent until it ends.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "createdBy": {
+          "description": "Who made the plan.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trn",
+        "planId",
+        "number",
+        "action",
+        "status",
+        "destructive",
+        "summary",
+        "stepCount",
+        "completedStepCount",
+        "createdAt",
+        "createdBy"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationAction": {
+      "description": "Whether an operation writes (`apply`) or deletes (`delete`). A package's\n`delete` removes every resource the package manages, then the package.",
+      "type": "string",
+      "enum": [
+        "apply",
+        "delete"
+      ]
+    },
+    "contracts.aionixhub.AionixHubDeploymentStatus": {
+      "description": "Where a deployment stands: `pending` (planned and waiting to start),\n`no_changes` (nothing to change), `running`, `cancelling`, or finished as\n`succeeded`, `failed` or `cancelled`.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "no_changes",
+        "running",
+        "cancelling",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "contracts.aionixhub.AionixHubPlanSummary": {
+      "description": "How many resources a deployment creates, updates, deletes and leaves\nunchanged.",
+      "type": "object",
+      "properties": {
+        "createCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "updateCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "deleteCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "unchangedCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "createCount",
+        "updateCount",
+        "deleteCount",
+        "unchangedCount"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

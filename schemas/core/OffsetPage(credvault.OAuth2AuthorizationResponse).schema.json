@@ -1,0 +1,549 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(credvault.OAuth2AuthorizationResponse).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.credvault.OAuth2AuthorizationResponse>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationResponse"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.credvault.OAuth2AuthorizationResponse": {
+      "title": "Resource",
+      "description": "An OAuth2Authorization as reads and lists return it: its declaration,\nwhere it stands, and which provider account signed in. Tokens are never\nincluded.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "The version of the declaration format: `v1`.",
+          "type": "string",
+          "const": "v1"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "type": "string",
+          "const": "credvault"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string",
+          "const": "oauth2-authorization"
+        },
+        "metadata": {
+          "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+        },
+        "spec": {
+          "$ref": "#/$defs/contracts.declarative.OAuth2AuthorizationSpec"
+        },
+        "trn": {
+          "description": "The authorization's TRN.",
+          "type": "string"
+        },
+        "occurrence": {
+          "description": "The resource's UID and generation, from the same read as the\nresource. A caller that edits or deletes what it read sends this back\nas its precondition.",
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "provider": {
+          "description": "The Provider `metadata.providerRef` names, with the name and icon to show\nfor it; absent when no Provider is named or it cannot be found.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ProviderChip"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observation": {
+          "description": "Where the authorization stands: its phase and conditions.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationObservation"
+        },
+        "providerSubject": {
+          "description": "The provider account that signed in; absent before the first sign-in,\nor when the OAuth2Client has no identity source.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.credvault.ProviderSubject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "providerAccountLabel": {
+          "description": "A display name for that account, such as a login or an email, read\nwith the OAuth2Client's `labelPointer`; absent when there is none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "grantedScopes": {
+          "description": "The scopes the provider granted. Absent when the provider did not\nsay, which is not the same as granting none.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "tokenExpiresAt": {
+          "description": "When the current access token expires; absent when the provider gave\nno expiry.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastRefreshedAt": {
+          "description": "When tokens were last obtained, by a sign-in or a refresh.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastRefreshErrorCode": {
+          "description": "The error code of the last failed refresh, such as\n`oauth2.invalid_grant`; cleared when a refresh or sign-in succeeds.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "description": "When the authorization was created.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "updatedAt": {
+          "description": "When the authorization was last changed.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec",
+        "trn",
+        "occurrence",
+        "observation",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.OAuth2AuthorizationSpec": {
+      "title": "CredVaultOAuth2AuthorizationSpec",
+      "description": "One account connection made through an OAuth2Client: which client to use,\nwhich scopes to ask for, and whether later sign-ins must use the same\nprovider account.\n\nYou declare it first; a user then signs in through a browser or with a\ndevice code. The provider account and the tokens come from that sign-in\nand are never written here.",
+      "type": "object",
+      "properties": {
+        "clientRef": {
+          "description": "The TRN of the OAuth2Client used to sign in and to refresh tokens, in\nthe same tenant. It cannot be changed after the authorization is\ncreated.",
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "requestedScopes": {
+          "description": "The scopes to ask the provider for, one scope per entry, such as\n`read:user`. An OIDC client needs `openid` among them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accountBinding": {
+          "description": "Whether every later sign-in must use the same provider account as the\nfirst one. It cannot be changed after the authorization is created.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AccountBinding"
+        },
+        "expectedProviderSubject": {
+          "description": "The provider account the next sign-in must use. A sign-in with\nanother account is turned down. Allowed only with `accountBinding:\nsameAccount`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.credvault.ProviderSubject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "clientRef",
+        "requestedScopes",
+        "accountBinding"
+      ]
+    },
+    "contracts.credvault.OAuth2AccountBinding": {
+      "description": "Whether an OAuth2Authorization stays tied to one provider account. It\ncannot be changed after the authorization is created.",
+      "oneOf": [
+        {
+          "description": "Any account may sign in each time.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Every sign-in after the first must use the same provider account;\nswitching accounts takes the separate subject-replace operation. The\nOAuth2Client needs an identity source to tell accounts apart.",
+          "type": "string",
+          "const": "sameAccount"
+        }
+      ]
+    },
+    "contracts.credvault.ProviderSubject": {
+      "description": "An account at the provider, as the provider identifies it. It is not an\nAionixOne user.",
+      "type": "object",
+      "properties": {
+        "authority": {
+          "description": "Who issued the account ID: the OIDC issuer URL, or for plain OAuth2 the\n`authority` the OAuth2Client's identity source names, such as\n`https://api.github.com`.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "The account's ID at the provider, such as `12345678`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "authority",
+        "subject"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    },
+    "contracts.credvault.OAuth2AuthorizationObservation": {
+      "description": "Where an OAuth2Authorization stands right now, worked out each time it is\nread: its phase, whether it is ready to use, and whether token refresh is\nworking.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "description": "Its overall state.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationPhase"
+        },
+        "ready": {
+          "description": "Whether it holds an access token that can be used: `true` with reason\n`AccessTokenUsable` when `phase` is `active`, otherwise `false` with\nthe reason for the phase.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationCondition"
+        },
+        "refreshHealthy": {
+          "description": "Whether automatic token refresh is working: `true`\n(`RefreshHealthy`); `false` (`RefreshBackoff`,\n`ReauthorizationRequired` or `RefreshTerminal`); or `unknown`\n(`AuthorizationMaterialMissing`) before anyone has signed in.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationCondition"
+        },
+        "retryAfterAt": {
+          "description": "When the next refresh attempt is due, while the access token is\nexpired and a refresh is pending or waiting to retry.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "providerRevocation": {
+          "description": "What the provider did with the tokens when this authorization was\nrevoked. Absent when it is not revoked, and also when CredVault\nstopped after revoking it but before it recorded the provider's\nanswer; then the provider's outcome is unknown.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.credvault.OAuth2ProviderRevocation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "ready",
+        "refreshHealthy"
+      ]
+    },
+    "contracts.credvault.OAuth2AuthorizationPhase": {
+      "description": "Where an OAuth2Authorization stands, worked out each time it is read from\nits tokens, its refresh state and its OAuth2Client.",
+      "oneOf": [
+        {
+          "description": "A user must sign in: it holds no tokens yet, the provider asked for a\nnew sign-in, or the OAuth2Client's sign-in settings changed.",
+          "type": "string",
+          "const": "authorizationRequired"
+        },
+        {
+          "description": "It holds an access token that has not expired.",
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "description": "The access token has expired and a refresh is pending or waiting to\nretry; `retryAfterAt` says when.",
+          "type": "string",
+          "const": "expired"
+        },
+        {
+          "description": "It was revoked and cannot be used. A new sign-in makes it usable\nagain.",
+          "type": "string",
+          "const": "revoked"
+        },
+        {
+          "description": "It cannot be used until someone fixes it: its OAuth2Client is gone, its\naccount binding has no provider account, or refresh failed for good.",
+          "type": "string",
+          "const": "error"
+        }
+      ]
+    },
+    "contracts.credvault.OAuth2AuthorizationCondition": {
+      "description": "One condition of an OAuth2Authorization, such as whether it is ready to\nuse, with a short reason code that says why.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "Whether the condition holds.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationConditionState"
+        },
+        "reason": {
+          "description": "Why, as a reason code such as `AccessTokenUsable`, `RefreshBackoff` or\n`AuthorizationMaterialMissing`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason"
+      ]
+    },
+    "contracts.credvault.OAuth2AuthorizationConditionState": {
+      "description": "Whether a condition of an OAuth2Authorization holds: `true`, `false`, or\n`unknown` when it cannot be told yet.",
+      "type": "string",
+      "enum": [
+        "true",
+        "false",
+        "unknown"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.credvault.OAuth2ProviderRevocation": {
+      "description": "What the provider did when an OAuth2Authorization was revoked. CredVault\nrevokes it on its side first, then sends its refresh token and then its\naccess token to the provider's revocation endpoint (RFC 7009).",
+      "oneOf": [
+        {
+          "description": "The provider revoked every token the OAuth2Authorization held.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "revoked"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "At least one token was not revoked by the provider; it stays valid\nthere until it expires.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "description": "Why the provider did not revoke it.",
+              "$ref": "#/$defs/contracts.credvault.OAuth2ProviderRevocationFailure"
+            },
+            "outcome": {
+              "type": "string",
+              "const": "providerFailed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "outcome",
+            "category"
+          ]
+        },
+        {
+          "description": "The OAuth2Client has no revocation endpoint, so the provider was not\ntold; its tokens stay valid there until they expire.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "noEndpoint"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The OAuth2Authorization held no tokens when it was revoked.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "noTokens"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.credvault.OAuth2ProviderRevocationFailure": {
+      "description": "Why the provider did not revoke a token. With several failures, the first\none is kept.",
+      "oneOf": [
+        {
+          "description": "The revocation endpoint answered with an error.",
+          "type": "string",
+          "const": "rejected"
+        },
+        {
+          "description": "The provider could not be reached in time.",
+          "type": "string",
+          "const": "unreachable"
+        },
+        {
+          "description": "The OAuth2Client's settings, its client secret or the outbound network\npolicy kept the request from being sent.",
+          "type": "string",
+          "const": "configuration"
+        },
+        {
+          "description": "CredVault itself failed to prepare the request, so the provider was\nnot told.",
+          "type": "string",
+          "const": "platform"
+        }
+      ]
+    }
+  }
+}

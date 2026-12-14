@@ -1,0 +1,477 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubDeploymentPlanRequest.schema.json",
+  "title": "contracts.aionixhub.AionixHubDeploymentPlanRequest",
+  "description": "Plan a deployment of the package as last saved: the server renders the\nmanifest, compares each resource with what exists and saves the ordered\nsteps as a new deployment. No resource changes until it starts.",
+  "type": "object",
+  "properties": {
+    "basedOn": {
+      "description": "Plan again from an earlier deployment of this package, by plan ID:\nits manifest, parameter values and secret parameters. It must be\nsaved and not started, or have failed or been cancelled.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parameterValues": {
+      "description": "Values for the manifest's ordinary parameters. Secret parameters are\nnever given here.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "suppliedInputs": {
+      "description": "The resources, by key, that take a secret parameter's value. The\nvalues themselves are sent only when the deployment starts.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/contracts.aionixhub.LocalResourceKey"
+      }
+    },
+    "sidebands": {
+      "description": "Content the resources take from the package's files, keyed by resource\nkey, as the client prepared it. Never a secret value.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/contracts.aionixhub.PackageResourceSideband"
+      }
+    },
+    "renderedDigest": {
+      "description": "Digest of the resources as the client rendered them from the\nmanifest; the server checks it against its own rendering. Required\nwith `sidebands`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.aionixhub.LocalResourceKey": {
+      "description": "The key of a resource in a package manifest, such as `summary`: a lowercase letter, then up to 63 lowercase letters, digits or `_` (`^[a-z][a-z0-9_]{0,63}$`). Plans and errors name the resource by it.",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageResourceSideband": {
+      "description": "Content one resource of a deployment takes from the package's files, as\nthe client prepared it. The server renders the manifest itself, and\ncompares the result and this content with the resource as it exists. A\nsecret value is never sent this way: it goes with the start, in\n`material`.",
+      "type": "object",
+      "properties": {
+        "sourceInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubEdgeResourceSourceInput"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.aionixhub.AionixHubEdgeResourceSourceInput": {
+      "title": "AionixHubEdgeResourceSourceInput",
+      "description": "Content a resource takes from its files, as the client prepared it from\nthe package folder: a function's or layer's code (`functionMaterial`), an\nAgent skill package (`skillPackage`), a Provider's icon (`providerIcon`),\na secret value sealed for the resource (`sealedSecret`), or a prompt's or\nworkflow's definition (`inlineDefinition`).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "functionMaterial": {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubAionixFnMaterialSourceInput"
+            }
+          },
+          "required": [
+            "functionMaterial"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "skillPackage": {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubAgentSkillPackageSourceInput"
+            }
+          },
+          "required": [
+            "skillPackage"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "providerIcon": {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubProviderIconSourceInput"
+            }
+          },
+          "required": [
+            "providerIcon"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sealedSecret": {
+              "$ref": "#/$defs/contracts.credvault.SealedIngressMaterial"
+            }
+          },
+          "required": [
+            "sealedSecret"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "inlineDefinition": {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubInlineDefinitionSourceInput"
+            }
+          },
+          "required": [
+            "inlineDefinition"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.aionixhub.AionixHubAionixFnMaterialSourceInput": {
+      "title": "AionixHubAionixFnMaterialSourceInput",
+      "description": "A function's or a layer's code as the client prepared it: the digests\nand size of the bundle sent as a file with the request, or uploaded\nahead.",
+      "type": "object",
+      "properties": {
+        "materialDigest": {
+          "description": "Digest of the bundle sent, which shows it arrived whole.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "materialSizeBytes": {
+          "description": "The bundle's size in bytes, within AionixFn's limit for code. The\nserver reads no more than this.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sourceDigest": {
+          "description": "The digest AionixFn compares to tell whether the code changed: of a\nfunction's source package, or of a layer's package.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "materialDigest",
+        "materialSizeBytes",
+        "sourceDigest"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.aionixhub.AionixHubAgentSkillPackageSourceInput": {
+      "title": "AionixHubAgentSkillPackageSourceInput",
+      "description": "An Agent skill package as the client prepared it from its folder: its\ndigests, size and file list. The package itself is sent as a file with\nthe request, or uploaded ahead.",
+      "type": "object",
+      "properties": {
+        "package": {
+          "$ref": "#/$defs/contracts.agent.PreparedSkillPackageDescriptor"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "package"
+      ]
+    },
+    "contracts.agent.PreparedSkillPackageDescriptor": {
+      "description": "A skill package as the client prepared it from its folder: the bundle\nto send, and what it holds.",
+      "type": "object",
+      "properties": {
+        "artifactDigest": {
+          "description": "Digest of the bundle, a ZIP file of the package's files.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "manifestDigest": {
+          "description": "Digest of `manifest`.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "mediaType": {
+          "description": "The bundle's media type: `application/vnd.aionix.skill.bundle+zip`.",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "description": "The bundle's size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "manifest": {
+          "$ref": "#/$defs/contracts.agent.SkillPackageManifest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "artifactDigest",
+        "manifestDigest",
+        "mediaType",
+        "sizeBytes",
+        "manifest"
+      ]
+    },
+    "contracts.agent.SkillPackageManifest": {
+      "description": "What a skill package holds: the frontmatter of its `SKILL.md`, and every\nfile with its digest.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "description": "The manifest format: `v1`.",
+          "$ref": "#/$defs/contracts.agent.SkillPackageManifestVersion"
+        },
+        "properties": {
+          "description": "The frontmatter of the package's `SKILL.md`.",
+          "$ref": "#/$defs/contracts.agent.AgentSkillProperties"
+        },
+        "skillMdDigest": {
+          "description": "Digest of the package's `SKILL.md`.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "files": {
+          "description": "Every file of the package, `SKILL.md` included.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.SkillPackageFileManifestEntry"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "properties",
+        "skillMdDigest",
+        "files"
+      ]
+    },
+    "contracts.agent.SkillPackageManifestVersion": {
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "contracts.agent.AgentSkillProperties": {
+      "description": "The frontmatter of a skill's `SKILL.md`: its name and description, and\nan optional license, compatibility note and metadata.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The skill's name: lowercase letters and digits in parts joined by\nsingle `-`, at most 64 characters.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the skill does; at most 1,024 characters.",
+          "type": "string"
+        },
+        "license": {
+          "description": "The terms the skill is offered under.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compatibility": {
+          "description": "What the skill needs to work; at most 500 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "description": "Further keys with text values.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "contracts.agent.SkillPackageFileManifestEntry": {
+      "description": "One file of a skill package.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The file's path inside the package, with `/` between segments, such\nas `references/guide.md`.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "Digest of the file's content.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "contentKind": {
+          "description": "`text` when the file is UTF-8 text, otherwise `binary`.",
+          "$ref": "#/$defs/contracts.agent.SkillPackageContentKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest",
+        "sizeBytes",
+        "contentKind"
+      ]
+    },
+    "contracts.agent.SkillPackageContentKind": {
+      "type": "string",
+      "enum": [
+        "text",
+        "binary"
+      ]
+    },
+    "contracts.aionixhub.AionixHubProviderIconSourceInput": {
+      "title": "AionixHubProviderIconSourceInput",
+      "description": "A change to a Provider's icon: keep it, remove it or replace it. A\nreplacement icon is sent as a file with the request.",
+      "type": "object",
+      "properties": {
+        "iconMutation": {
+          "$ref": "#/$defs/contracts.providerhub.ProviderIconMutation"
+        },
+        "contentIdentity": {
+          "description": "Digest of the replacement icon, which the Provider compares to tell\nwhether the icon changed. Present only when the icon is replaced.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "iconContent": {
+          "description": "The replacement icon's bytes, which the server takes from the file\nsent with the request.",
+          "type": "string",
+          "format": "binary"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "iconMutation"
+      ]
+    },
+    "contracts.providerhub.ProviderIconMutation": {
+      "description": "What a Provider write does to the Provider's icon: keep it, remove it, or\nreplace it with the image sent with the write as `iconContent`.",
+      "oneOf": [
+        {
+          "description": "Keep the current icon.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "keep"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Remove the current icon, if there is one.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "remove"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Replace the icon with the image in `iconContent`, an SVG, PNG, JPEG or\nWebP file of at most 10 MiB. A PNG, JPEG or WebP image is cut to a\nsquare and scaled to a 128 by 128 pixel PNG; an SVG is kept as a\nsimplified SVG and takes no `crop`.",
+          "type": "object",
+          "properties": {
+            "contentType": {
+              "description": "The image's type: `image/svg+xml`, `image/png`, `image/jpeg` or\n`image/webp`. It must match the file.",
+              "type": "string"
+            },
+            "crop": {
+              "description": "The square to cut from a PNG, JPEG or WebP image. Without it, the\nlargest square in the middle of the image is used.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.providerhub.ProviderIconCrop"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mode": {
+              "type": "string",
+              "const": "replace"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "contentType"
+          ]
+        }
+      ]
+    },
+    "contracts.providerhub.ProviderIconCrop": {
+      "description": "A square to cut from a PNG, JPEG or WebP image before it is scaled to the\n128 by 128 pixel icon. Pixels count from the top-left corner of the image\nas it is shown, after any EXIF rotation; the square must lie inside the\nimage.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The square's left edge, in pixels from the image's left edge.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "y": {
+          "description": "The square's top edge, in pixels from the image's top edge.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "size": {
+          "description": "The square's side, in pixels; more than 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "size"
+      ]
+    },
+    "contracts.credvault.SealedIngressMaterial": {
+      "title": "CredVaultSealedIngressMaterial",
+      "description": "A secret value sealed for one credential or OAuth2Client. Only CredVault\ncan open it, and only for that resource, so it is safe to carry in a\ndeployment.",
+      "type": "object",
+      "properties": {
+        "ciphertext": {
+          "description": "The sealed value.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ciphertext"
+      ]
+    },
+    "contracts.aionixhub.AionixHubInlineDefinitionSourceInput": {
+      "title": "AionixHubInlineDefinitionSourceInput",
+      "description": "A definition read from its package file as JSON: an Agent prompt's\ndefinition or a Stepflow workflow's. The resource's service checks it\nagain when it is written.",
+      "type": "object",
+      "properties": {
+        "definition": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "definition"
+      ]
+    }
+  }
+}

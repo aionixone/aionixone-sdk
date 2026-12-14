@@ -1,0 +1,675 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/TriggerAccessRequirementsRequest.schema.json",
+  "title": "contracts.igniter.TriggerAccessRequirementsRequest",
+  "description": "Which trigger to list the needed permissions of: the saved one, or the\nunsaved `content` you give.",
+  "type": "object",
+  "properties": {
+    "content": {
+      "description": "An unsaved source and target to check; leave it out to get what the\nsaved trigger needs.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.igniter.TriggerAccessContent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.igniter.TriggerAccessContent": {
+      "description": "A trigger's source and target as you would declare them, to see the\npermissions it would need before you save it. Whether it is enabled does\nnot change what it needs.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "description": "The operation each event would be delivered to.",
+          "$ref": "#/$defs/contracts.declarative.DispatchTarget"
+        }
+      },
+      "unevaluatedProperties": false,
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "cron"
+            },
+            "source": {
+              "$ref": "#/$defs/contracts.igniter.CronSourceConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "source"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "imap"
+            },
+            "source": {
+              "$ref": "#/$defs/contracts.igniter.ImapSourceConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "source"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "polling"
+            },
+            "source": {
+              "$ref": "#/$defs/contracts.igniter.PollingSourceConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "source"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "webhook"
+            },
+            "source": {
+              "$ref": "#/$defs/contracts.igniter.WebhookTriggerSource"
+            }
+          },
+          "required": [
+            "variant",
+            "source"
+          ]
+        }
+      ],
+      "required": [
+        "target"
+      ]
+    },
+    "contracts.igniter.CronSourceConfig": {
+      "description": "The settings of a `cron` trigger: the schedule it runs on, and whether a\nrun may start while an earlier run has not been delivered yet.",
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "description": "A cron expression with five fields (`min hour day month weekday`),\nor six with seconds first (`sec min hour day month weekday`), or a\nshorthand such as `@hourly`. A five-field schedule is saved with `0`\nadded for the seconds.",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "The IANA time zone the schedule is read in, such as `Asia/Tokyo`.\nDefaults to `UTC`.",
+          "type": "string",
+          "default": "UTC"
+        },
+        "startingDeadlineSeconds": {
+          "description": "How many seconds late a run may still start. A run that cannot start\nwithin this time is skipped, never run late. Defaults to 60.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 60
+        },
+        "concurrencyPolicy": {
+          "description": "Whether a run starts while an earlier run has not been delivered yet.\nDefaults to `forbid`.",
+          "$ref": "#/$defs/contracts.igniter.CronConcurrencyPolicy",
+          "default": "forbid"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schedule"
+      ]
+    },
+    "contracts.igniter.CronConcurrencyPolicy": {
+      "description": "Whether a run of a `cron` trigger waits for earlier runs to be delivered.\nA run counts as delivered once its target accepts it, such as when the\nworkflow it starts has started, not when that work finishes.",
+      "oneOf": [
+        {
+          "description": "Skip a run while the delivery of an earlier run is still waiting or\nbeing made.",
+          "type": "string",
+          "const": "forbid"
+        },
+        {
+          "description": "Start every run, whether or not earlier runs have been delivered.",
+          "type": "string",
+          "const": "allow"
+        }
+      ]
+    },
+    "contracts.igniter.ImapSourceConfig": {
+      "description": "The settings of an `imap` trigger: check one mailbox at regular\nintervals and deliver each new message once.\n\n```yaml\nsource:\n  host: imap.example.com\n  mailbox: INBOX\n  credentialRef: trn:credvault:tenant:test0001:credential/support/mailbox\n  login:\n    username: \"{% auth.username %}\"\n    password: \"{% auth.password %}\"\n  pollIntervalSeconds: 60\n  start: { mode: now }\n  postProcess: none\n  filter:\n    from: \"*@vendor.example\"\n```",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "The host name of the IMAP server.",
+          "type": "string"
+        },
+        "port": {
+          "description": "Defaults to 993.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535,
+          "default": 993
+        },
+        "tls": {
+          "description": "Whether the connection uses TLS from the start. Defaults to `true`;\nturn it off only for a local test server.",
+          "type": "boolean",
+          "default": true
+        },
+        "mailbox": {
+          "description": "The mailbox to read. Defaults to `INBOX`.",
+          "type": "string",
+          "default": "INBOX"
+        },
+        "credentialRef": {
+          "description": "The credential `login` reads at `auth`. The trigger's service account\nmust be allowed to use it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "login": {
+          "description": "The user name and password the trigger signs in with.",
+          "$ref": "#/$defs/contracts.igniter.ImapLogin"
+        },
+        "pollIntervalSeconds": {
+          "description": "How often the mailbox is checked, in seconds, from 30 to 3600.\nDefaults to 60.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 60
+        },
+        "start": {
+          "description": "Which messages are delivered first. Defaults to `now`.",
+          "$ref": "#/$defs/contracts.igniter.ImapStart",
+          "default": {
+            "mode": "now"
+          }
+        },
+        "postProcess": {
+          "description": "What is done to a message in the mailbox once the trigger has taken\nit in. Defaults to `none`.",
+          "$ref": "#/$defs/contracts.igniter.ImapPostProcess",
+          "default": "none"
+        },
+        "filter": {
+          "description": "Which messages are delivered; without it, every new message is.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.igniter.ImapFilterConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "login"
+      ]
+    },
+    "contracts.igniter.ImapLogin": {
+      "description": "The user name and password an `imap` trigger signs in with. Each is\nwritten as is, or as a `{% ... %}` expression over `auth`, the\ncredential `credentialRef` names, such as `{% auth.password %}`.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "username",
+        "password"
+      ]
+    },
+    "contracts.igniter.ImapStart": {
+      "description": "Which messages an `imap` trigger delivers first: on its first check, and\nagain when the server renumbers the mailbox (its UIDVALIDITY changes).",
+      "oneOf": [
+        {
+          "description": "Messages already in the mailbox are not delivered; only mail that\narrives afterwards is.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "now"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Deliver the messages the server received on or after `date`\n(`YYYY-MM-DD`). When the server renumbers the mailbox, messages\nalready delivered may be delivered again.",
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "const": "since"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "date"
+          ]
+        }
+      ]
+    },
+    "contracts.igniter.ImapPostProcess": {
+      "description": "What an `imap` trigger does to a message in the mailbox once it has taken\nit in.",
+      "oneOf": [
+        {
+          "description": "Leave the message as it is.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Mark the message read (`\\Seen`), which every mail client of the\nmailbox sees.",
+          "type": "string",
+          "const": "markSeen"
+        }
+      ]
+    },
+    "contracts.igniter.ImapFilterConfig": {
+      "description": "Which messages an `imap` trigger delivers. A message that does not match\nis skipped: it is not delivered, now or later.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Sender address pattern; `*` matches any run of characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "description": "Decoded subject pattern; `*` matches any run of characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.igniter.PollingSourceConfig": {
+      "description": "The settings of a `polling` trigger: on a schedule, call an operation\nthat lists items from another system, and deliver each new item once.\nEach item needs an ID and a cursor, a time or number that only goes up;\nthe trigger saves the cursor of the last item it took in and the next\npoll goes on from there.",
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "description": "A cron expression with five fields (`min hour day month weekday`),\nor six with seconds first (`sec min hour day month weekday`), or a\nshorthand such as `@hourly`. A five-field schedule is saved with `0`\nadded for the seconds.",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "The IANA time zone the schedule is read in, such as `Asia/Tokyo`.\nDefaults to `UTC`.",
+          "type": "string",
+          "default": "UTC"
+        },
+        "startingDeadlineSeconds": {
+          "description": "How many seconds late a run may still start. A run that cannot start\nwithin this time is skipped, never run late. Defaults to 60.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 60
+        },
+        "poll": {
+          "description": "The call that reads one page of items. Across all its pages it must\nreturn the items in ascending order of `itemCursor`, then `itemId`.",
+          "$ref": "#/$defs/contracts.igniter.PollingSourcePollConfig"
+        },
+        "items": {
+          "description": "A `{% ... %}` expression over `response` that gives the array of\nitems in one page.",
+          "type": "string"
+        },
+        "itemId": {
+          "description": "A `{% ... %}` expression over `item` that gives the item's ID, which\nmust not change.",
+          "type": "string"
+        },
+        "itemVersion": {
+          "description": "A `{% ... %}` expression over `item` that gives the item's version.\nSet it to deliver an item again when its version changes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "itemCursor": {
+          "description": "A `{% ... %}` expression over `item` that gives the item's cursor, of\nthe kind `cursor.kind` names.",
+          "type": "string"
+        },
+        "cursor": {
+          "description": "What kind of value `itemCursor` gives, and how far back each poll\nreads again.",
+          "$ref": "#/$defs/contracts.igniter.PollingCursorConfig",
+          "default": {
+            "kind": "time",
+            "lookbackSeconds": 300
+          }
+        },
+        "nextPage": {
+          "description": "A `{% ... %}` expression over `page` and `response` that gives an\nobject with what the next call needs to read the next page, or `null`\non the last page. The next call reads it at `page`. Without it each\npoll reads one page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "maxPages": {
+          "description": "The most pages one poll reads, from 1 to 100. Defaults to 10.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 10
+        },
+        "maxItemsPerPoll": {
+          "description": "The most new items one poll takes in, from 1 to 1000. Defaults to\n100. Items read again through `cursor.lookbackSeconds` do not count.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 100
+        },
+        "start": {
+          "description": "Where the first poll starts, before any cursor is saved.",
+          "$ref": "#/$defs/contracts.igniter.PollingStart"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schedule",
+        "poll",
+        "items",
+        "itemId",
+        "itemCursor",
+        "start"
+      ]
+    },
+    "contracts.igniter.PollingSourcePollConfig": {
+      "description": "The call a `polling` trigger makes to read one page of items, such as\nrunning an OpenAct action or a function, with its input and time limit.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeoutSeconds": {
+          "description": "How many seconds one call may take. Without it the deployment's\ndefault is used; it cannot be longer than the deployment's time limit\nfor one poll.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "input": {
+          "description": "The input of the call: JSON in which `{% ... %}` expressions read\n`mode` (`scan`, or `baseline` for the one call `start: now` makes),\n`cursor` (`from`, where this poll reads from; `committed`, the last\ncursor saved; `eventId`, the ID of the last item saved; `null` for\n`baseline`), `page` (`null` on the first page, then what `nextPage`\ngave), `trigger` and `execution`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.OperationUsing": {
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "description": "The TRN of the connection the call goes through. It names no version:\nthe connection is used as it is now.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "fileStorage": {
+          "description": "Where the files the call produces are stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.FileStorageTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.FileStorageTarget": {
+      "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The TRN of the bucket the files are stored in. It names no version.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "prefix": {
+          "description": "Where in the bucket the files go, such as `reports/daily/`: one or more\nparts, each ending in `/`; no part is `.` or `..`. Without it, files go\nat the top of the bucket.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:(?:[^/.]|\\.[^/.]|\\.\\.[^/])[^/]*/)+$"
+        },
+        "fileName": {
+          "description": "The file name to give the stored file, in place of any name the other\nsystem gives. It is not blank, has no `/`, and is not `.` or `..`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[^/]*[^\\s/.][^/]*|\\.{3,}|[.\\s]*\\s[.\\s]*\\.[.\\s]*|[.\\s]*\\.[.\\s]*\\s[.\\s]*)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.igniter.PollingCursorConfig": {
+      "description": "What kind of value item cursors are, and how far back each poll reads\nagain.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Defaults to `time`.",
+          "$ref": "#/$defs/contracts.igniter.PollingCursorKind",
+          "default": "time"
+        },
+        "lookbackSeconds": {
+          "description": "For a `time` cursor, how many seconds before the saved cursor each\npoll reads from, at most 86400 (default 300). Items read again are\nnot delivered twice. A `sequence` cursor must set it to 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 300
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.igniter.PollingCursorKind": {
+      "description": "The kind of value an item's cursor is.",
+      "oneOf": [
+        {
+          "description": "RFC 3339 timestamps. Each poll reads again `lookbackSeconds` before\nthe saved cursor, so an item that shows up late is still delivered.",
+          "type": "string",
+          "const": "time"
+        },
+        {
+          "description": "Integers. The source must never add an item below a cursor already\nsaved.",
+          "type": "string",
+          "const": "sequence"
+        }
+      ]
+    },
+    "contracts.igniter.PollingStart": {
+      "description": "Where a `polling` trigger starts before it has saved a cursor.",
+      "oneOf": [
+        {
+          "description": "Deliver only items that come after the first poll. The first poll\ncalls the operation once with `mode` set to `baseline` and saves the\ncursor `highWatermark` gives; items that already exist are not\ndelivered.",
+          "type": "object",
+          "properties": {
+            "highWatermark": {
+              "description": "A `{% ... %}` expression over `response` that gives the cursor\nof the newest item.",
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "const": "now"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "highWatermark"
+          ]
+        },
+        {
+          "description": "Deliver every item after a cursor.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "description": "The cursor to start after."
+            },
+            "mode": {
+              "type": "string",
+              "const": "all"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "from"
+          ]
+        }
+      ]
+    },
+    "contracts.igniter.WebhookTriggerSource": {
+      "description": "The settings of a `webhook` trigger: the webhook source that says how\nrequests are checked and read, this trigger's input to it, the\ncredential that checks requests, and the account its subscription calls\nuse.\n\n```yaml\nsource:\n  sourceRef: trn:igniter:tenant:test0001:webhook-source/support/github-events\n  input:\n    repository: example/orders\n  credentialRef: trn:credvault:tenant:test0001:credential/support/github-webhook-secret\n  using:\n    connectionRef: trn:openact:tenant:test0001:connection/support/github\n    credentialRef: trn:credvault:tenant:test0001:credential/support/github-token\n```",
+      "type": "object",
+      "properties": {
+        "sourceRef": {
+          "description": "The webhook source, named by its TRN without a version. Each request\nis handled by the source as it is when the request arrives.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "input": {
+          "description": "This trigger's values for the source's `inputSchema`, such as which\nrepository to listen to. Defaults to `{}`.",
+          "default": {}
+        },
+        "credentialRef": {
+          "description": "The credential the source's verification reads at `auth`, such as\nthe secret requests are signed with.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection and credential the source's subscription calls use\nfor this trigger. A source names none, so that each trigger can use\nits own account.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sourceRef"
+      ]
+    },
+    "contracts.declarative.DispatchTarget": {
+      "description": "The operation a trigger calls with each event, when to call it, and the\ninput it is called with.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "condition": {
+          "description": "A `{% ... %}` expression over `event`, `trigger` and `execution` that\ngives `true` or `false`. When it is `false` nothing is called and the\ndelivery ends as `filtered`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input": {
+          "description": "The input the operation is called with: JSON in which `{% ... %}`\nexpressions read `event`, `trigger` and `execution`. Without it the\noperation is called with `null`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId"
+      ]
+    }
+  }
+}

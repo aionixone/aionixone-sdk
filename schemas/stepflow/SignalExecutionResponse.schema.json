@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/SignalExecutionResponse.schema.json",
+  "title": "contracts.stepflow.SignalExecutionResponse",
+  "description": "The signal an execution accepted.",
+  "type": "object",
+  "properties": {
+    "runTrn": {
+      "description": "The TRN of the signalled execution.",
+      "type": "string"
+    },
+    "acceptedEventId": {
+      "description": "The ID of the history event that records the signal\n(`signal_wait.satisfied`).",
+      "$ref": "#/$defs/contracts.stepflow.EventId"
+    }
+  },
+  "required": [
+    "runTrn",
+    "acceptedEventId"
+  ],
+  "$defs": {
+    "contracts.stepflow.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

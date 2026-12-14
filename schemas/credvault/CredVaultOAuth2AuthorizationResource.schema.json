@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/CredVaultOAuth2AuthorizationResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "credvault"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "oauth2-authorization"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.OAuth2AuthorizationSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.OAuth2AuthorizationSpec": {
+      "title": "CredVaultOAuth2AuthorizationSpec",
+      "description": "One account connection made through an OAuth2Client: which client to use,\nwhich scopes to ask for, and whether later sign-ins must use the same\nprovider account.\n\nYou declare it first; a user then signs in through a browser or with a\ndevice code. The provider account and the tokens come from that sign-in\nand are never written here.",
+      "type": "object",
+      "properties": {
+        "clientRef": {
+          "description": "The TRN of the OAuth2Client used to sign in and to refresh tokens, in\nthe same tenant. It cannot be changed after the authorization is\ncreated.",
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "requestedScopes": {
+          "description": "The scopes to ask the provider for, one scope per entry, such as\n`read:user`. An OIDC client needs `openid` among them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accountBinding": {
+          "description": "Whether every later sign-in must use the same provider account as the\nfirst one. It cannot be changed after the authorization is created.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AccountBinding"
+        },
+        "expectedProviderSubject": {
+          "description": "The provider account the next sign-in must use. A sign-in with\nanother account is turned down. Allowed only with `accountBinding:\nsameAccount`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.credvault.ProviderSubject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "clientRef",
+        "requestedScopes",
+        "accountBinding"
+      ]
+    },
+    "contracts.credvault.OAuth2AccountBinding": {
+      "description": "Whether an OAuth2Authorization stays tied to one provider account. It\ncannot be changed after the authorization is created.",
+      "oneOf": [
+        {
+          "description": "Any account may sign in each time.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Every sign-in after the first must use the same provider account;\nswitching accounts takes the separate subject-replace operation. The\nOAuth2Client needs an identity source to tell accounts apart.",
+          "type": "string",
+          "const": "sameAccount"
+        }
+      ]
+    },
+    "contracts.credvault.ProviderSubject": {
+      "description": "An account at the provider, as the provider identifies it. It is not an\nAionixOne user.",
+      "type": "object",
+      "properties": {
+        "authority": {
+          "description": "Who issued the account ID: the OIDC issuer URL, or for plain OAuth2 the\n`authority` the OAuth2Client's identity source names, such as\n`https://api.github.com`.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "The account's ID at the provider, such as `12345678`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "authority",
+        "subject"
+      ]
+    }
+  }
+}

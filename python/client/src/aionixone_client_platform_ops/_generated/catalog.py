@@ -211,7 +211,7 @@ PLATFORM_OPS_OBSERVABILITY_BASIC_ERROR_SUMMARY_READ = OperationFacts(
     parameters=(
         ParameterFacts(location="query", wire_name="windowMinutes", required=False, type_id="contracts.core.UInt32"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Observability_BasicWindowOutOfRange"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Observability_BasicWindowOutOfRange", "Internal_Timeout"),
 )
 
 PLATFORM_OPS_OBSERVABILITY_ERROR_SUMMARY_READ = OperationFacts(
@@ -249,7 +249,43 @@ PLATFORM_OPS_OBSERVABILITY_EVENT_QUERY = OperationFacts(
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
+)
+
+PLATFORM_OPS_OBSERVABILITY_LOG_AGGREGATE = OperationFacts(
+    operation_id="platform-ops.observability.log_aggregate",
+    sdk_method=("platform_ops", "observability", "log_aggregate"),
+    method="POST",
+    service_base_path="",
+    path_template="/api/observability/logs/aggregate",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
+)
+
+PLATFORM_OPS_OBSERVABILITY_LOG_GROUP_QUERY = OperationFacts(
+    operation_id="platform-ops.observability.log_group_query",
+    sdk_method=("platform_ops", "observability", "log_group_query"),
+    method="POST",
+    service_base_path="",
+    path_template="/api/observability/logs/groups/query",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
 )
 
 PLATFORM_OPS_OBSERVABILITY_LOG_QUERY = OperationFacts(
@@ -267,7 +303,25 @@ PLATFORM_OPS_OBSERVABILITY_LOG_QUERY = OperationFacts(
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
+)
+
+PLATFORM_OPS_OBSERVABILITY_LOG_TAIL = OperationFacts(
+    operation_id="platform-ops.observability.log_tail",
+    sdk_method=("platform_ops", "observability", "log_tail"),
+    method="POST",
+    service_base_path="",
+    path_template="/api/observability/logs/tail",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"),
 )
 
 PLATFORM_OPS_OBSERVABILITY_METRICS_SUMMARY_QUERY = OperationFacts(
@@ -395,7 +449,10 @@ OPERATIONS = (
     PLATFORM_OPS_OBSERVABILITY_BASIC_ERROR_SUMMARY_READ,
     PLATFORM_OPS_OBSERVABILITY_ERROR_SUMMARY_READ,
     PLATFORM_OPS_OBSERVABILITY_EVENT_QUERY,
+    PLATFORM_OPS_OBSERVABILITY_LOG_AGGREGATE,
+    PLATFORM_OPS_OBSERVABILITY_LOG_GROUP_QUERY,
     PLATFORM_OPS_OBSERVABILITY_LOG_QUERY,
+    PLATFORM_OPS_OBSERVABILITY_LOG_TAIL,
     PLATFORM_OPS_OBSERVABILITY_METRICS_SUMMARY_QUERY,
     PLATFORM_OPS_OBSERVABILITY_PURGE,
     PLATFORM_OPS_OBSERVABILITY_TOP_ERROR_CODE_LIST,

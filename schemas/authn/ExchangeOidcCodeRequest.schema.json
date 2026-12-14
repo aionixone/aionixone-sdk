@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/authn/ExchangeOidcCodeRequest.schema.json",
+  "title": "contracts.authn.ExchangeOidcCodeRequest",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "authorizationCode": {
+          "$ref": "#/$defs/contracts.authn.OidcAuthorizationCode"
+        },
+        "presentation": {
+          "type": "string",
+          "const": "browser_cookie"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "presentation",
+        "authorizationCode"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "authorizationCode": {
+          "$ref": "#/$defs/contracts.authn.OidcAuthorizationCode"
+        },
+        "pkceVerifier": {
+          "$ref": "#/$defs/contracts.authn.OidcPkceVerifier"
+        },
+        "presentation": {
+          "type": "string",
+          "const": "cli_loopback"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "presentation",
+        "authorizationCode",
+        "pkceVerifier"
+      ]
+    }
+  ],
+  "$defs": {
+    "contracts.authn.OidcAuthorizationCode": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "contracts.authn.OidcPkceVerifier": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._~-]+$"
+    }
+  }
+}

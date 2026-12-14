@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/WorkflowVersionResponse.schema.json",
+  "title": "contracts.stepflow.WorkflowVersionResponse",
+  "description": "One version of a workflow: its definition, input schema and execution\nmode, which never change.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version's TRN, such as `…:v3`.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "workflowTrn": {
+      "description": "The TRN of the resource this is a version of.",
+      "type": "string"
+    },
+    "publishedAt": {
+      "description": "When the version was published.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "definitionDigest": {
+      "description": "A digest of the version's definition.",
+      "type": "string"
+    },
+    "executionSemanticsVersion": {
+      "type": "string"
+    },
+    "artifactFormatVersion": {
+      "type": "string"
+    },
+    "executionMode": {
+      "description": "How the workflow runs: `durable` or `express`.",
+      "$ref": "#/$defs/contracts.operation.StepflowExecutionMode"
+    },
+    "inputSchema": {
+      "description": "The schema every execution's input is checked against when it\nstarts."
+    },
+    "normalizedDefinitionJson": {
+      "description": "The version's definition, as JSON."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "workflowTrn",
+    "publishedAt",
+    "definitionDigest",
+    "executionSemanticsVersion",
+    "artifactFormatVersion",
+    "executionMode",
+    "normalizedDefinitionJson"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.operation.StepflowExecutionMode": {
+      "description": "How a workflow runs. A `durable` run is recorded, with its steps and\nevents, so it can wait for a signal or for a call that goes on working,\nand can be read back later. An `express` run answers its caller with the\nresult within 300 seconds, and nothing of it is kept afterwards.",
+      "type": "string",
+      "enum": [
+        "durable",
+        "express"
+      ]
+    }
+  }
+}

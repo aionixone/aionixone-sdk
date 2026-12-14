@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(objectstore.ObjectListEntry).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.objectstore.ObjectListEntry>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.objectstore.ObjectListEntry"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.objectstore.ObjectListEntry": {
+      "description": "One entry of an object list: an object, or, when the list has a\n`delimiter`, a common prefix that stands for the objects under it.",
+      "oneOf": [
+        {
+          "description": "An object.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "object"
+            },
+            "value": {
+              "$ref": "#/$defs/contracts.objectstore.ObjectSummary"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A group of objects whose keys continue past the list's `prefix` up to\nthe next `delimiter`, listed once.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "commonPrefix"
+            },
+            "value": {
+              "$ref": "#/$defs/contracts.objectstore.ObjectCommonPrefix"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    },
+    "contracts.objectstore.ObjectSummary": {
+      "description": "One object in a list of a bucket's objects.",
+      "type": "object",
+      "properties": {
+        "objectTrn": {
+          "description": "The object's TRN.",
+          "type": "string"
+        },
+        "bucketTrn": {
+          "description": "The TRN of the bucket that holds it.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The object's key in the bucket.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Names this write of the object; every write to the key changes it.",
+          "type": "string"
+        },
+        "expiresAt": {
+          "description": "When the object is deleted, as its bucket's expiry rules set it when it\nwas stored; absent when it is kept until it is deleted.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size": {
+          "description": "The size in bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "contentType": {
+          "description": "The content type, such as `text/csv`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "etag": {
+          "description": "Identifies the content, such as `sha256:ba94…`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "description": "When the object was first stored at this key; writing it again does\nnot change this.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updatedAt": {
+          "description": "When the object was last written, its metadata included.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "objectTrn",
+        "bucketTrn",
+        "key",
+        "version"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.objectstore.ObjectCommonPrefix": {
+      "description": "Keys of a list that share a start up to the delimiter, listed once.",
+      "type": "object",
+      "properties": {
+        "bucketTrn": {
+          "description": "The TRN of the bucket.",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "The shared start of the keys, ending with the delimiter, such as\n`daily/`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bucketTrn",
+        "prefix"
+      ]
+    }
+  }
+}

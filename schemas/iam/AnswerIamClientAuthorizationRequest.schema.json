@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/AnswerIamClientAuthorizationRequest.schema.json",
+  "title": "contracts.iam.AnswerIamClientAuthorizationRequest",
+  "description": "The User's answer to one attempt.\n\nAllowing names the occurrence of the resource the User saw when deciding,\nso an authorization never extends to a resource created later under the\nsame name.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "decision": {
+          "type": "string",
+          "const": "allow"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "resourceUid"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "const": "deny"
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    }
+  }
+}

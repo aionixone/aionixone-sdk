@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/UpdateIamTenantDisplayNameRequest.schema.json",
+  "title": "contracts.iam.UpdateIamTenantDisplayNameRequest",
+  "description": "Replacement label for the Tenant metadata command. The name is set\ndirectly; unrelated IAM changes never stand in its way.",
+  "type": "object",
+  "properties": {
+    "displayName": {
+      "$ref": "#/$defs/contracts.core.IamTenantDisplayName"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "displayName"
+  ],
+  "$defs": {
+    "contracts.core.IamTenantDisplayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

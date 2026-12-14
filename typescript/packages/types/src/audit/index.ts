@@ -207,7 +207,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixfn.function.version_deleted",
     "sourceOperation": "aionixfn.function.version_delete",
-    "activity": "Delete Function version",
+    "activity": "Delete a version of a function; the current version cannot be deleted",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -224,7 +224,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixfn.function.version_restored",
     "sourceOperation": "aionixfn.function.version_set_current",
-    "activity": "Set the current Function version",
+    "activity": "Set the current version of a function",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -241,7 +241,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixfn.layer.version_deleted",
     "sourceOperation": "aionixfn.layer.version_delete",
-    "activity": "Delete one immutable AionixFn Layer version",
+    "activity": "Delete a version of a Layer; the current version cannot be deleted",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -258,7 +258,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixfn.layer.version_restored",
     "sourceOperation": "aionixfn.layer.version_set_current",
-    "activity": "Set the current Layer version",
+    "activity": "Set the current version of a Layer",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -275,7 +275,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixhub.operation.admitted",
     "sourceOperation": "aionixhub.package.operation_cancel",
-    "activity": "Cancel package operation",
+    "activity": "Ask a running deployment to stop",
     "successResultLabel": "Accepted",
     "sourceDomain": {
       "family": "service",
@@ -292,7 +292,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixhub.operation.admitted",
     "sourceOperation": "aionixhub.package.operation_start",
-    "activity": "Start package operation",
+    "activity": "Start a saved deployment plan; its steps run in order",
     "successResultLabel": "Accepted",
     "sourceDomain": {
       "family": "service",
@@ -309,7 +309,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixhub.operation.admitted",
     "sourceOperation": "aionixhub.resource.apply",
-    "activity": "Apply resource",
+    "activity": "Create or update one resource on its own, outside any package",
     "successResultLabel": "Accepted",
     "sourceDomain": {
       "family": "service",
@@ -326,7 +326,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixhub.operation.admitted",
     "sourceOperation": "aionixhub.resource.delete",
-    "activity": "Delete resource",
+    "activity": "Delete one resource on its own, outside any package",
     "successResultLabel": "Accepted",
     "sourceDomain": {
       "family": "service",
@@ -343,7 +343,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixhub.operation.admitted",
     "sourceOperation": "aionixhub.resource.operation_cancel",
-    "activity": "Cancel resource operation",
+    "activity": "Ask a running resource operation to stop",
     "successResultLabel": "Accepted",
     "sourceDomain": {
       "family": "service",
@@ -360,7 +360,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixhub.package.desired_state_changed",
     "sourceOperation": "aionixhub.package.create",
-    "activity": "Create package",
+    "activity": "Create a package from a manifest, so that deployments can be planned from it",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -377,7 +377,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "aionixhub.package.desired_state_changed",
     "sourceOperation": "aionixhub.package.update",
-    "activity": "Update package",
+    "activity": "Replace a package's manifest; deployments planned after it use the new one",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -411,7 +411,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.credential.secret_access_failed",
     "sourceOperation": "credvault.credential.reveal",
-    "activity": "Reveal credential",
+    "activity": "Read the secret value of a credential version",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -428,7 +428,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.credential.secret_access_granted",
     "sourceOperation": "credvault.credential.reveal",
-    "activity": "Reveal credential",
+    "activity": "Read the secret value of a credential version",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -479,7 +479,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-authorization.authorized",
     "sourceOperation": "credvault.oauth2-authorization.authorize",
-    "activity": "Authorize OAuth connection",
+    "activity": "Start a browser sign-in for an OAuth2Authorization",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -496,7 +496,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-authorization.authorized",
     "sourceOperation": "credvault.oauth2-authorization.device_flow_start",
-    "activity": "Start OAuth device authorization",
+    "activity": "Start a device-code sign-in for an OAuth2Authorization",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -513,7 +513,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-authorization.material_access_failed",
     "sourceOperation": "credvault.oauth2-authorization.material_resolve",
-    "activity": "Resolve sensitive token material for one exact OAuth2Authorization",
+    "activity": "Read the tokens an OAuth2Authorization holds",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -530,7 +530,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-authorization.material_access_granted",
     "sourceOperation": "credvault.oauth2-authorization.material_resolve",
-    "activity": "Resolve sensitive token material for one exact OAuth2Authorization",
+    "activity": "Read the tokens an OAuth2Authorization holds",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -547,7 +547,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-authorization.revoked",
     "sourceOperation": "credvault.oauth2-authorization.revoke",
-    "activity": "Revoke OAuth authorization",
+    "activity": "Revoke an OAuth2Authorization and, where the provider supports it, its tokens",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -564,7 +564,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-authorization.subject_replaced",
     "sourceOperation": "credvault.oauth2-authorization.subject_replace",
-    "activity": "Replace OAuth subject",
+    "activity": "Start a browser sign-in that moves an OAuth2Authorization to another provider account",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -581,7 +581,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-client.secret_access_failed",
     "sourceOperation": "credvault.oauth2-client.client_secret_reveal",
-    "activity": "Reveal one OAuth2Client client secret",
+    "activity": "Read the client secret of an OAuth2Client",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -598,7 +598,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "credvault.oauth2-client.secret_access_granted",
     "sourceOperation": "credvault.oauth2-client.client_secret_reveal",
-    "activity": "Reveal one OAuth2Client client secret",
+    "activity": "Read the client secret of an OAuth2Client",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -734,7 +734,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "iam.tenant.iam_committed",
     "sourceOperation": "iam.user.client_authorization_answer",
-    "activity": "Allow or deny an outside client's authorization request as the authenticated User who took it up",
+    "activity": "Allow or deny an outside client's authorization request you took up",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -785,7 +785,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "iam.tenant.iam_committed",
     "sourceOperation": "iam.user.current_client_authorization_revoke",
-    "activity": "End one client authorization of the authenticated User and every credential issued under it",
+    "activity": "End one client authorization you gave, and every credential issued under it",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -921,7 +921,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "license.entitlement.change_requested",
     "sourceOperation": "license.entitlement.activate",
-    "activity": "Exchange one Vendor activation secret for this deployment's online lease",
+    "activity": "Activate this instance's License with a one-time activation secret from the Vendor Portal",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "platform",
@@ -938,7 +938,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "license.entitlement.change_requested",
     "sourceOperation": "license.entitlement.install",
-    "activity": "Install one Vendor-signed offline lease for this deployment",
+    "activity": "Install an offline lease, the License file the Vendor issued for this deployment",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "platform",
@@ -955,7 +955,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "license.entitlement.change_requested",
     "sourceOperation": "license.entitlement.renew",
-    "activity": "Renew this deployment's online lease now",
+    "activity": "Renew this instance's License now, without waiting for its automatic renewal",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "platform",
@@ -989,7 +989,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "objectstore.object.signed_url_issued",
     "sourceOperation": "objectstore.object.signed_download_url_create",
-    "activity": "Create objectstore download signed URL",
+    "activity": "Make a link that downloads one object without signing in.",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -1006,7 +1006,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "objectstore.object.signed_url_issued",
     "sourceOperation": "objectstore.object.signed_download_url_create_many",
-    "activity": "Create objectstore batch download signed URLs",
+    "activity": "Make download links for several objects of a bucket at once.",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -1023,7 +1023,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "objectstore.object.signed_url_issued",
     "sourceOperation": "objectstore.object.signed_upload_url_create",
-    "activity": "Create objectstore upload signed URL",
+    "activity": "Make a link that uploads to one key without signing in.",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -1363,7 +1363,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "platform-identity.account.committed",
     "sourceOperation": "platform-identity.user.external_identity_link",
-    "activity": "Start an OIDC link attempt that binds an external identity to one platform user",
+    "activity": "Start linking a platform user to their account at an identity provider",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "platform",
@@ -1431,7 +1431,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "platform-ops.audit-evidence.read",
     "sourceOperation": "platform-ops.audit-evidence.event_payload_read",
-    "activity": "Read audit payload",
+    "activity": "Read the payload recorded with one audit event, unless retention has removed it",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -1448,7 +1448,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "platform-ops.audit-export.controlled",
     "sourceOperation": "platform-ops.audit-export.create",
-    "activity": "Create audit export",
+    "activity": "Start an export of the audit events a selector matches; download it once it completes",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -1465,7 +1465,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "platform-ops.audit-export.downloaded",
     "sourceOperation": "platform-ops.audit-export.download",
-    "activity": "Download audit export",
+    "activity": "Download the file of a completed audit export",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -1482,7 +1482,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "platform-ops.audit-integrity.verified",
     "sourceOperation": "platform-ops.audit-integrity.verify",
-    "activity": "Verify audit integrity",
+    "activity": "Check that the audit events between two sequence numbers are unchanged since they were recorded",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",
@@ -1533,7 +1533,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "worker.occurrence.disabled",
     "sourceOperation": "worker.occurrence.disable",
-    "activity": "Disable Worker",
+    "activity": "End an occurrence now; refused while it has running work.",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "platform",
@@ -1550,7 +1550,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "worker.occurrence.drain_requested",
     "sourceOperation": "worker.occurrence.drain",
-    "activity": "Drain Worker",
+    "activity": "Stop an occurrence taking new work; it ends once its running work finishes.",
     "successResultLabel": "Requested",
     "sourceDomain": {
       "family": "platform",
@@ -1567,7 +1567,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "worker.occurrence.force_fenced",
     "sourceOperation": "worker.occurrence.force_fence",
-    "activity": "Force-fence Worker",
+    "activity": "End an occurrence now, and its running work with it.",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "platform",
@@ -1584,7 +1584,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "worker.slot.disabled",
     "sourceOperation": "worker.slot.disable",
-    "activity": "Disable Worker slot",
+    "activity": "End a slot now; refused while it has running work.",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "platform",
@@ -1601,7 +1601,7 @@ export const AUDIT_ACTIVITY_CATALOG = [
   {
     "eventType": "worker.slot.drain_requested",
     "sourceOperation": "worker.slot.drain",
-    "activity": "Drain Worker slot",
+    "activity": "Stop a slot taking new work; it ends once its running work finishes.",
     "successResultLabel": "Requested",
     "sourceDomain": {
       "family": "platform",

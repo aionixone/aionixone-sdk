@@ -1,0 +1,1486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/ViewPage(agent.ThreadTurn).schema.json",
+  "title": "contracts.core.ViewPage<contracts.agent.ThreadTurn>",
+  "description": "One page of a view, with its items in the view's order whichever way it\nwas read.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The items.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.agent.ThreadTurn"
+      }
+    },
+    "pageInfo": {
+      "description": "Where the page starts and ends.",
+      "$ref": "#/$defs/contracts.core.ViewPageInfo"
+    }
+  },
+  "required": [
+    "items",
+    "pageInfo"
+  ],
+  "$defs": {
+    "contracts.agent.ThreadTurn": {
+      "description": "One Turn of a thread: its status, what it ran with, when it started and\nended, the tokens it used and, as the query asks, its items.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.agent.ThreadTurnStatus"
+        },
+        "errorCode": {
+          "description": "The registered code of the failure that ended a Failed Turn.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.AgentTurnRuntimeFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preview": {
+          "description": "A short text from the Turn's latest item that has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tokenUsage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.LanguageModelUsage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.ThreadItem"
+          }
+        }
+      },
+      "required": [
+        "trn",
+        "status"
+      ]
+    },
+    "contracts.agent.ThreadTurnStatus": {
+      "description": "Where a Turn stands: `pending` while it waits to start or to continue,\n`running`, waiting for a person to approve a tool call or to answer a\nquestion, or how it ended: `completed`, `failed`, `interrupted` (which\nincludes cancelled) or `shutdown` when the thread was shut down.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "waiting_for_approval",
+        "waiting_for_user_input",
+        "completed",
+        "failed",
+        "interrupted",
+        "shutdown"
+      ]
+    },
+    "contracts.agent.AgentTurnRuntimeFacts": {
+      "description": "What one Turn ran with: the Profile, Prompt and Skill versions, the\nlanguage model and the context budgets, fixed when the Turn was accepted.",
+      "type": "object",
+      "properties": {
+        "contextBudget": {
+          "$ref": "#/$defs/contracts.agent.ContextBudget"
+        },
+        "artifactDigest": {
+          "description": "Digest of the whole configuration the Turn ran with; absent when that\nconfiguration is not kept.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.DigestRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "languageModel": {
+          "$ref": "#/$defs/contracts.core.LanguageModelTarget"
+        },
+        "profile": {
+          "$ref": "#/$defs/contracts.agent.AgentTurnUsedOccurrence"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.AgentTurnUsedPublishedResource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "skills": {
+          "description": "The Skills the Turn could load, in the Profile's order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.agent.AgentTurnUsedPublishedResource"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "contextBudget",
+        "languageModel",
+        "profile"
+      ]
+    },
+    "contracts.agent.ContextBudget": {
+      "description": "How many tokens a Profile's model requests can take, worked out from the\nmodel's limits and the Profile's settings. The same numbers apply when\nyou preview a draft, save the Profile and run a Turn.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "The most input tokens one request can send: the model's context\nwindow less room for the answer and a safety margin, or its input\nlimit less the margin, whichever is smaller. A Turn keeps the budget it\nstarted with.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "compaction": {
+          "description": "The summarizing budgets; absent when the Profile turns summarizing\noff.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.CompactionBudget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ]
+    },
+    "contracts.agent.CompactionBudget": {
+      "description": "The token budgets of summarizing a thread's history.",
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "description": "The history size above which the Agent summarizes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "keep": {
+          "description": "How many tokens of the latest history stay as they are.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryOutput": {
+          "description": "The most tokens the summary can be.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryInput": {
+          "description": "The most input tokens the summarizing request can send.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "trigger",
+        "keep",
+        "summaryOutput",
+        "summaryInput"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.core.LanguageModelTarget": {
+      "description": "A language model: the provider it is called through and the model's ID\nthere, such as `openai.responses` and `gpt-5.4`.",
+      "type": "object",
+      "properties": {
+        "providerId": {
+          "$ref": "#/$defs/contracts.core.LanguageModelProviderId"
+        },
+        "modelId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "providerId",
+        "modelId"
+      ]
+    },
+    "contracts.core.LanguageModelProviderId": {
+      "description": "Any provider a model call can go to: a catalog provider, or `openai-compatible.chat` for a server you name that speaks the OpenAI Chat Completions API, whatever its address.",
+      "type": "string",
+      "enum": [
+        "openai.responses",
+        "anthropic.messages",
+        "google.generative-ai",
+        "deepseek.chat",
+        "groq.chat",
+        "mistral.chat",
+        "xai.responses",
+        "openai-compatible.chat"
+      ]
+    },
+    "contracts.agent.AgentTurnUsedOccurrence": {
+      "description": "The Profile a Turn ran with, as it was when the Turn was accepted.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        },
+        "resourceUid": {
+          "description": "The Profile's UID. A Profile deleted and created again under the same\nname has a new one.",
+          "type": "string"
+        },
+        "generation": {
+          "description": "The Profile's generation when the Turn was accepted.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "versionTrn": {
+          "description": "The version this Turn used.",
+          "$ref": "#/$defs/contracts.declarative.VersionTrn"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "resourceUid",
+        "generation",
+        "versionTrn"
+      ]
+    },
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.agent.AgentTurnUsedPublishedResource": {
+      "description": "A Prompt or Skill a Turn ran with: the resource as it was when the Turn\nwas accepted, and the version the Turn used.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        },
+        "resourceUid": {
+          "description": "The resource's UID. A resource deleted and created again under the\nsame name has a new one.",
+          "type": "string"
+        },
+        "generation": {
+          "description": "The resource's generation when the Turn was accepted.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "versionTrn": {
+          "description": "The version the Turn used.",
+          "$ref": "#/$defs/contracts.declarative.VersionTrn"
+        },
+        "artifactDigest": {
+          "description": "Digest of the version's stored content.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "manifestDigest": {
+          "description": "Digest of the version's manifest.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "resourceUid",
+        "generation",
+        "versionTrn",
+        "artifactDigest",
+        "manifestDigest"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.LanguageModelUsage": {
+      "description": "Tokens the model calls used, as the provider reported them.",
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "description": "Input tokens, cached ones included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "cached_input_tokens": {
+          "description": "The part of `input_tokens` the provider served from its cache.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "output_tokens": {
+          "description": "Output tokens, reasoning included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "reasoning_output_tokens": {
+          "description": "The part of `output_tokens` the model spent reasoning.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "total_tokens": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "cached_input_tokens",
+        "output_tokens",
+        "reasoning_output_tokens",
+        "total_tokens"
+      ]
+    },
+    "contracts.agent.ThreadItem": {
+      "description": "One entry in a thread's history, by `kind`: a message from the person or\nthe model, the model's reasoning, a tool call and its result, a summary of\nolder history, a wait for an approval or an answer and how it was\nsettled, or how the Turn ended.",
+      "oneOf": [
+        {
+          "description": "What the person sent, with the files they attached.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/contracts.agent.ThreadTextContent"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.core.UserAttachmentSummary"
+              }
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "user_message"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ]
+        },
+        {
+          "description": "What the model answered.",
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "description": "The item's ID. While the text still streams in, the same ID names\nthe partial text this item replaces.",
+              "type": "string"
+            },
+            "text": {
+              "$ref": "#/$defs/contracts.agent.ThreadTextContent"
+            },
+            "liveSeq": {
+              "description": "While the text still streams in, the last streamed part it\nincludes.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "assistant_message"
+            }
+          },
+          "required": [
+            "kind",
+            "itemId",
+            "text"
+          ]
+        },
+        {
+          "description": "What the model thought before answering, in the order it was produced.",
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "description": "The item's ID. While the text still streams in, the same ID names\nthe partial text this item replaces.",
+              "type": "string"
+            },
+            "text": {
+              "$ref": "#/$defs/contracts.agent.ThreadTextContent"
+            },
+            "liveSeq": {
+              "description": "While the text still streams in, the last streamed part it\nincludes.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "reasoning"
+            }
+          },
+          "required": [
+            "kind",
+            "itemId",
+            "text"
+          ]
+        },
+        {
+          "description": "A tool call the model made, with the start of its arguments.",
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string"
+            },
+            "toolName": {
+              "type": "string"
+            },
+            "toolCallId": {
+              "type": "string"
+            },
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "resourceRef": {
+              "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+              "type": "string",
+              "x-aionix-reference": true
+            },
+            "using": {
+              "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.OperationUsing"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "argumentPreview": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.BoundedTextPreview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "tool_call"
+            }
+          },
+          "required": [
+            "kind",
+            "itemId",
+            "toolName",
+            "toolCallId"
+          ]
+        },
+        {
+          "description": "What a tool call returned, or the error it ended with.",
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string"
+            },
+            "toolName": {
+              "type": "string"
+            },
+            "toolCallId": {
+              "type": "string"
+            },
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "resourceRef": {
+              "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+              "type": "string",
+              "x-aionix-reference": true
+            },
+            "using": {
+              "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.OperationUsing"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "output": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.ToolOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.ServiceError"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "$ref": "#/$defs/contracts.core.ToolResultState"
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "tool_result"
+            }
+          },
+          "required": [
+            "kind",
+            "itemId",
+            "toolName",
+            "toolCallId",
+            "state"
+          ]
+        },
+        {
+          "description": "A summary of older history, made so the model can keep going: the\ninput size before and after, and the summary.",
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string"
+            },
+            "state": {
+              "$ref": "#/$defs/contracts.agent.ThreadCompactionState"
+            },
+            "inputTokensBefore": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 0
+            },
+            "inputTokensAfter": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 0
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.agent.ThreadTextContent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "compaction"
+            }
+          },
+          "required": [
+            "kind",
+            "itemId",
+            "state"
+          ]
+        },
+        {
+          "description": "A tool call waiting for a person to approve it.",
+          "type": "object",
+          "properties": {
+            "approvalId": {
+              "type": "string"
+            },
+            "toolName": {
+              "type": "string"
+            },
+            "toolCallId": {
+              "type": "string"
+            },
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "resourceRef": {
+              "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+              "type": "string",
+              "x-aionix-reference": true
+            },
+            "using": {
+              "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.OperationUsing"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "approval_wait"
+            }
+          },
+          "required": [
+            "kind",
+            "approvalId",
+            "toolName",
+            "toolCallId"
+          ]
+        },
+        {
+          "description": "A person's decision on a tool call.",
+          "type": "object",
+          "properties": {
+            "approvalId": {
+              "type": "string"
+            },
+            "decision": {
+              "type": "string"
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "approval_resolved"
+            }
+          },
+          "required": [
+            "kind",
+            "approvalId",
+            "decision"
+          ]
+        },
+        {
+          "description": "Questions waiting for a person to answer.",
+          "type": "object",
+          "properties": {
+            "toolCallId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.core.RequestUserInputQuestion"
+              }
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "user_input_wait"
+            }
+          },
+          "required": [
+            "kind",
+            "questions"
+          ]
+        },
+        {
+          "description": "A person's answers.",
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "description": "The ID of these answers; a Turn can ask more than once.",
+              "type": "string"
+            },
+            "turnTrn": {
+              "type": "string"
+            },
+            "response": {
+              "$ref": "#/$defs/contracts.core.RequestUserInputResponse"
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "user_input_answered"
+            }
+          },
+          "required": [
+            "kind",
+            "itemId",
+            "turnTrn",
+            "response"
+          ]
+        },
+        {
+          "description": "How the Turn ended, when it did not complete.",
+          "type": "object",
+          "properties": {
+            "state": {
+              "$ref": "#/$defs/contracts.agent.ThreadTerminalState"
+            },
+            "errorCode": {
+              "description": "The registered code of the failure that ended a Failed Turn.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.agent.ThreadTextContent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.Timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "terminal_state"
+            }
+          },
+          "required": [
+            "kind",
+            "state"
+          ]
+        }
+      ]
+    },
+    "contracts.agent.ThreadTextContent": {
+      "description": "A text in a thread: the text, or its start when it is long, and where\nthe whole text is stored when it is kept apart.",
+      "type": "object",
+      "properties": {
+        "preview": {
+          "description": "The text, or its start when it is long.",
+          "type": "string"
+        },
+        "contentRef": {
+          "description": "Where the whole text is stored, when it is kept apart.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ContentRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "description": "The digest of the whole text, when it is kept apart.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "charCount": {
+          "description": "How many characters `preview` has.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "byteCount": {
+          "description": "The size of the whole text, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "mediaType": {
+          "description": "The media type of the whole text, when it is kept apart.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "truncated": {
+          "description": "Whether `preview` is only the start of the text.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "preview",
+        "charCount",
+        "byteCount",
+        "truncated"
+      ]
+    },
+    "contracts.core.ContentRef": {
+      "description": "Where the whole of a long text or output is stored, apart from its\npreview: its location, digest, size, media type and encoding.",
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "byteLength": {
+          "description": "The size of the stored content, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "encoding": {
+          "$ref": "#/$defs/contracts.core.ContentEncoding"
+        }
+      },
+      "required": [
+        "uri",
+        "digest",
+        "byteLength",
+        "mediaType",
+        "encoding"
+      ]
+    },
+    "contracts.core.ContentEncoding": {
+      "description": "How stored content is written: as UTF-8 text (`utf8`), JSON (`json`),\nraw bytes (`binary`) or base64 text (`base64`).",
+      "type": "string",
+      "enum": [
+        "utf8",
+        "json",
+        "binary",
+        "base64"
+      ]
+    },
+    "contracts.core.UserAttachmentSummary": {
+      "description": "One file attached to a Turn, without its content: its position, name,\nmedia type, size and digest.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "description": "The file's position among the Turn's attachments, from 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "filename": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "byteLength": {
+          "description": "The size of the bytes the Turn kept.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "digest": {
+          "description": "The SHA-256 of the bytes the Turn kept, in hex.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "filename",
+        "mediaType",
+        "byteLength",
+        "digest"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.OperationUsing": {
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "description": "The TRN of the connection the call goes through. It names no version:\nthe connection is used as it is now.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "fileStorage": {
+          "description": "Where the files the call produces are stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.FileStorageTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.FileStorageTarget": {
+      "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The TRN of the bucket the files are stored in. It names no version.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "prefix": {
+          "description": "Where in the bucket the files go, such as `reports/daily/`: one or more\nparts, each ending in `/`; no part is `.` or `..`. Without it, files go\nat the top of the bucket.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:(?:[^/.]|\\.[^/.]|\\.\\.[^/])[^/]*/)+$"
+        },
+        "fileName": {
+          "description": "The file name to give the stored file, in place of any name the other\nsystem gives. It is not blank, has no `/`, and is not `.` or `..`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[^/]*[^\\s/.][^/]*|\\.{3,}|[.\\s]*\\s[.\\s]*\\.[.\\s]*|[.\\s]*\\.[.\\s]*\\s[.\\s]*)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.core.BoundedTextPreview": {
+      "description": "A text shortened to a size limit, for showing.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "byteLength": {
+          "description": "The size of the whole text, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "truncated": {
+          "description": "Whether `text` is shorter than the whole text.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text",
+        "byteLength",
+        "truncated"
+      ]
+    },
+    "contracts.core.ToolOutput": {
+      "description": "What a tool call returned: the value itself (`inline`), or, for a large\noutput, where it is stored and a shortened copy (`ref`).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": true,
+            "storage": {
+              "type": "string",
+              "const": "inline"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "storage",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "contentRef": {
+              "$ref": "#/$defs/contracts.core.ContentRef"
+            },
+            "preview": {
+              "$ref": "#/$defs/contracts.core.BoundedTextPreview"
+            },
+            "storage": {
+              "type": "string",
+              "const": "ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "storage",
+            "contentRef",
+            "preview"
+          ]
+        }
+      ]
+    },
+    "contracts.core.ServiceError": {
+      "description": "The error every API returns: its kind and code to act on, a message to\nread and, when they apply, details, the resource it is about, and how long\nto wait before trying again.",
+      "type": "object",
+      "properties": {
+        "errorType": {
+          "description": "The kind of error, such as `NotFound`; workflow retry and catch rules\nmatch on it.",
+          "$ref": "#/$defs/contracts.core.ErrorType"
+        },
+        "errorCode": {
+          "description": "The error's code, such as `Internal_ValidationFailed`. A code always\ncomes with the same `errorType`.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What went wrong, in words for people to read.",
+          "type": "string"
+        },
+        "retryAfterSecs": {
+          "description": "How many seconds to wait before trying again; given with some errors,\nsuch as `RateLimited`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "details": {
+          "description": "More about the error, as JSON; what it holds depends on `errorCode`."
+        },
+        "resource": {
+          "description": "The resource the error is about, such as its TRN.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "errorType",
+        "errorCode",
+        "message"
+      ]
+    },
+    "contracts.core.ErrorType": {
+      "description": "The kind of an error, such as `NotFound` or `RateLimited`. Each kind has\none HTTP status. A workflow step's retry and catch rules choose errors by\nkind; `All` matches every error.",
+      "oneOf": [
+        {
+          "description": "A passing failure, such as a dropped connection; trying again may\nwork. HTTP 500.",
+          "type": "string",
+          "const": "Transient"
+        },
+        {
+          "description": "Too many requests, or a quota is used up. Wait `retryAfterSecs` when\nit is given, then try again. HTTP 429.",
+          "type": "string",
+          "const": "RateLimited"
+        },
+        {
+          "description": "The work took too long. HTTP 504.",
+          "type": "string",
+          "const": "Timeout"
+        },
+        {
+          "description": "The service cannot take the request now; try again later. HTTP 503.",
+          "type": "string",
+          "const": "Unavailable"
+        },
+        {
+          "description": "The resource does not exist. HTTP 404.",
+          "type": "string",
+          "const": "NotFound"
+        },
+        {
+          "description": "The resource existed, but it is no longer kept. HTTP 410.",
+          "type": "string",
+          "const": "Gone"
+        },
+        {
+          "description": "The request is not valid. HTTP 400.",
+          "type": "string",
+          "const": "Validation"
+        },
+        {
+          "description": "The request was valid, but the function or action it ran failed.\nHTTP 422.",
+          "type": "string",
+          "const": "ExecutionFailed"
+        },
+        {
+          "description": "The caller is not signed in, or its credentials are not accepted.\nHTTP 401.",
+          "type": "string",
+          "const": "Unauthorized"
+        },
+        {
+          "description": "The caller is not allowed to do this. HTTP 403.",
+          "type": "string",
+          "const": "Forbidden"
+        },
+        {
+          "description": "The request conflicts with the resource as it is now: it already\nexists, or it changed in between. HTTP 409.",
+          "type": "string",
+          "const": "Conflict"
+        },
+        {
+          "description": "The resource does not accept the request method. HTTP 405.",
+          "type": "string",
+          "const": "MethodNotAllowed"
+        },
+        {
+          "description": "The request body is larger than accepted. HTTP 413.",
+          "type": "string",
+          "const": "PayloadTooLarge"
+        },
+        {
+          "description": "The request's media type or content encoding is not accepted. HTTP 415.",
+          "type": "string",
+          "const": "UnsupportedMediaType"
+        },
+        {
+          "description": "The request reached a host name that does not serve it. HTTP 421.",
+          "type": "string",
+          "const": "MisdirectedRequest"
+        },
+        {
+          "description": "Something is set up wrongly and must be fixed before trying again.\nHTTP 500.",
+          "type": "string",
+          "const": "Configuration"
+        },
+        {
+          "description": "An error inside the platform. HTTP 500.",
+          "type": "string",
+          "const": "Internal"
+        },
+        {
+          "description": "The work was cancelled. HTTP 499.",
+          "type": "string",
+          "const": "Cancelled"
+        },
+        {
+          "description": "In a retry or catch rule, matches every error. No error is of this\nkind.",
+          "type": "string",
+          "const": "All"
+        }
+      ]
+    },
+    "contracts.core.ToolResultState": {
+      "description": "How a tool call ended, as far as the Agent can tell. It does not say\nwhether the work the call started achieved its purpose.",
+      "oneOf": [
+        {
+          "description": "The call returned a successful result.",
+          "type": "string",
+          "const": "succeeded"
+        },
+        {
+          "description": "The call ran and returned a failure.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "The call never ran: the model stream broke, its arguments were invalid,\nthe tool is unavailable, approval was rejected or the Turn was cancelled first.",
+          "type": "string",
+          "const": "not_executed"
+        },
+        {
+          "description": "The call started and the Agent cannot tell how it ended, such as\nwhen it stopped waiting and could not confirm the call was cancelled.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "contracts.agent.ThreadCompactionState": {
+      "description": "Where summarizing older history stands: `running`, `completed`, or\n`not_applied` when no summary was made.",
+      "type": "string",
+      "enum": [
+        "running",
+        "completed",
+        "not_applied"
+      ]
+    },
+    "contracts.core.RequestUserInputQuestion": {
+      "description": "One question the model asks a person during a Turn. The Turn waits until\nit is answered.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Names the question; the answer is filed under it.",
+          "type": "string"
+        },
+        "header": {
+          "description": "A short title for the question.",
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "isOther": {
+          "description": "Whether the person may write their own answer as well as pick an\noption. On by default.",
+          "type": "boolean",
+          "default": true
+        },
+        "isSecret": {
+          "description": "Whether the answer is a secret, such as a password. Studio hides it\non screen; it is kept in the thread like any other answer.",
+          "type": "boolean",
+          "default": false
+        },
+        "options": {
+          "description": "Suggested answers. Absent for a question answered in free text.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/contracts.core.RequestUserInputQuestionOption"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "header",
+        "question"
+      ]
+    },
+    "contracts.core.RequestUserInputQuestionOption": {
+      "description": "One suggested answer to a question: the label a person picks, and what\nit means.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "description"
+      ]
+    },
+    "contracts.core.RequestUserInputResponse": {
+      "description": "A person's answers to the questions the model asked, each filed under\nthe question's `id`.",
+      "type": "object",
+      "properties": {
+        "answers": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.core.RequestUserInputAnswer"
+          }
+        }
+      },
+      "required": [
+        "answers"
+      ]
+    },
+    "contracts.core.RequestUserInputAnswer": {
+      "description": "A person's answer to one question: the options they picked or the text\nthey wrote.",
+      "type": "object",
+      "properties": {
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "answers"
+      ]
+    },
+    "contracts.agent.ThreadTerminalState": {
+      "description": "How a Turn ended: `failed`, `interrupted`, or, when the thread is shut\ndown, `shutdown_requested` and then `shutdown`.",
+      "type": "string",
+      "enum": [
+        "failed",
+        "interrupted",
+        "shutdown_requested",
+        "shutdown"
+      ]
+    },
+    "contracts.core.ViewPageInfo": {
+      "description": "Where a page of a view starts and ends, and whether the view has more\nitems on either side. The cursors are there whenever the page has items.",
+      "type": "object",
+      "properties": {
+        "hasPrevious": {
+          "description": "Whether the view has items before this page.",
+          "type": "boolean"
+        },
+        "hasNext": {
+          "description": "Whether the view has items after this page.",
+          "type": "boolean"
+        },
+        "firstCursor": {
+          "description": "The cursor of the first item; read `backward` from it for the items\nbefore the page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastCursor": {
+          "description": "The cursor of the last item; read `forward` from it for the items\nafter the page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "hasPrevious",
+        "hasNext"
+      ]
+    }
+  }
+}

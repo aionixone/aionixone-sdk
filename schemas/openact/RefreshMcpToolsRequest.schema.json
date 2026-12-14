@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/RefreshMcpToolsRequest.schema.json",
+  "title": "contracts.openact.RefreshMcpToolsRequest",
+  "description": "A request to ask an MCP server for its tools again. It names only the\ncredential to sign in with, when the source reads one.",
+  "type": "object",
+  "properties": {
+    "credentialRef": {
+      "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-aionix-reference": true
+    },
+    "oauth2AuthorizationRef": {
+      "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-aionix-reference": true
+    }
+  },
+  "additionalProperties": false,
+  "not": {
+    "required": [
+      "credentialRef",
+      "oauth2AuthorizationRef"
+    ]
+  }
+}

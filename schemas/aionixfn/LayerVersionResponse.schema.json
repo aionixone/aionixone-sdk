@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/LayerVersionResponse.schema.json",
+  "title": "contracts.aionixfn.LayerVersionResponse",
+  "description": "One published version of a Layer, with what it provides to the\nfunctions that use it.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version's TRN, such as `…:v3`.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "layerTrn": {
+      "description": "The TRN of the resource this is a version of.",
+      "type": "string"
+    },
+    "publishedAt": {
+      "description": "When the version was published.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "runtimeTarget": {
+      "description": "The runtime, operating system and CPU architecture the version was\nprepared for. A function version can use it only when its own\ntarget is the same.",
+      "$ref": "#/$defs/contracts.aionixfn.RuntimeTarget"
+    },
+    "sourceDigest": {
+      "description": "The SHA-256 digest of the package that was uploaded.",
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "artifactDigest": {
+      "description": "The SHA-256 digest of the prepared Layer archive: the file that\nDownload layer version returns.",
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "artifactManifestDigest": {
+      "description": "The SHA-256 digest of the archive's `manifest.json`.",
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "contribution": {
+      "description": "Where the Layer's files are and which packages it provides.",
+      "$ref": "#/$defs/contracts.aionixfn.LayerContribution"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "layerTrn",
+    "publishedAt",
+    "runtimeTarget",
+    "sourceDigest",
+    "artifactDigest",
+    "artifactManifestDigest",
+    "contribution"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.aionixfn.RuntimeTarget": {
+      "description": "What a version was published for: the runtime, and the operating system\nand CPU architecture it runs on. You choose only the runtime; the\ninstance fills in the rest when the version is published. A function\nversion can use a Layer version only when their targets are the same.",
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "description": "The runtime, such as `deno2`.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeId"
+        },
+        "operatingSystem": {
+          "description": "The operating system: `linux` or `macos`.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeOperatingSystem"
+        },
+        "architecture": {
+          "description": "The CPU architecture: `x86_64` or `arm64`.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeArchitecture"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "operatingSystem",
+        "architecture"
+      ]
+    },
+    "contracts.aionixfn.RuntimeId": {
+      "description": "The runtime that runs the code: `bun1`, `deno2` or `python3.14`. Each language has one version, which the ID names.",
+      "type": "string"
+    },
+    "contracts.aionixfn.RuntimeOperatingSystem": {
+      "description": "The operating system a runtime runs on: `linux` or `macos`.",
+      "type": "string",
+      "enum": [
+        "linux",
+        "macos"
+      ]
+    },
+    "contracts.aionixfn.RuntimeArchitecture": {
+      "description": "The CPU architecture a runtime runs on: `x86_64` or `arm64`.",
+      "type": "string",
+      "enum": [
+        "x86_64",
+        "arm64"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.aionixfn.LayerContribution": {
+      "description": "What a Layer version provides to the functions that use it, recorded when\nthe version is published: where its files are, the code it provides, and\nits file list. A call combines its function's Layers from these records.",
+      "type": "object",
+      "properties": {
+        "layout": {
+          "description": "Where the Layer keeps its content inside the package.",
+          "$ref": "#/$defs/contracts.aionixfn.LayerPackageLayout"
+        },
+        "language": {
+          "description": "The code the Layer provides.",
+          "$ref": "#/$defs/contracts.aionixfn.PackageLanguageMetadata"
+        },
+        "files": {
+          "description": "Every file in the package, by its path inside the package, sorted.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "auxiliary": {
+          "description": "The files under `lib/` and `bin/`, with their digests, sorted by\npath.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixfn.LayerAuxiliaryFile"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "layout",
+        "language",
+        "files",
+        "auxiliary"
+      ]
+    },
+    "contracts.aionixfn.LayerPackageLayout": {
+      "description": "Where a Layer keeps its content inside the package, by runtime family.",
+      "oneOf": [
+        {
+          "description": "A Bun Layer.",
+          "type": "object",
+          "properties": {
+            "bunRoot": {
+              "description": "The directory of the Bun project, `bun/`.",
+              "type": "string"
+            },
+            "family": {
+              "type": "string",
+              "const": "bun"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "bunRoot"
+          ]
+        },
+        {
+          "description": "A Deno Layer.",
+          "type": "object",
+          "properties": {
+            "denoRoot": {
+              "description": "The directory of the Deno project, `deno/`.",
+              "type": "string"
+            },
+            "family": {
+              "type": "string",
+              "const": "deno"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "denoRoot"
+          ]
+        },
+        {
+          "description": "A Python Layer.",
+          "type": "object",
+          "properties": {
+            "pythonRoot": {
+              "description": "The directory of the Python packages, `python/`.",
+              "type": "string"
+            },
+            "libRoot": {
+              "description": "`lib/`, when the Layer has that directory.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "binRoot": {
+              "description": "`bin/`, when the Layer has that directory.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "family": {
+              "type": "string",
+              "const": "python"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "pythonRoot"
+          ]
+        }
+      ]
+    },
+    "contracts.aionixfn.PackageLanguageMetadata": {
+      "description": "The code a package provides, by runtime family: Bun packages, Deno\nexports and modules, or Python distributions.",
+      "oneOf": [
+        {
+          "description": "A Bun project.",
+          "type": "object",
+          "properties": {
+            "packages": {
+              "description": "The packages at the top level of `node_modules`, sorted by name.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.aionixfn.BunPackageMetadata"
+              }
+            },
+            "family": {
+              "type": "string",
+              "const": "bun"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "packages"
+          ]
+        },
+        {
+          "description": "A Deno project.",
+          "type": "object",
+          "properties": {
+            "lockDigest": {
+              "description": "The SHA-256 digest of the project's `deno.lock`; absent when it\nhas none. A Layer that includes its dependencies must have one.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.DigestRef"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exports": {
+              "description": "The exports the project declares in its `deno.json`.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.aionixfn.DenoPackageExport"
+              }
+            },
+            "modules": {
+              "description": "The project's module files, those ending in `.ts`, `.tsx`, `.js`,\n`.jsx` or `.mjs`, each with its digest.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.aionixfn.DenoPackageModule"
+              }
+            },
+            "family": {
+              "type": "string",
+              "const": "deno"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "exports",
+            "modules"
+          ]
+        },
+        {
+          "description": "Python distributions.",
+          "type": "object",
+          "properties": {
+            "distributions": {
+              "description": "The installed distributions.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.aionixfn.PythonDistributionMetadata"
+              }
+            },
+            "family": {
+              "type": "string",
+              "const": "python"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "distributions"
+          ]
+        }
+      ]
+    },
+    "contracts.aionixfn.BunPackageMetadata": {
+      "description": "One package installed at the top level of a Bun project's `node_modules`.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name the package is imported by, `name` or `@scope/name`.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The package's version.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "contracts.aionixfn.DenoPackageExport": {
+      "description": "One export a Deno project declares in its `deno.json`.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name code imports it by.",
+          "type": "string"
+        },
+        "path": {
+          "description": "The file it points to, as a path inside the package.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path"
+      ]
+    },
+    "contracts.aionixfn.DenoPackageModule": {
+      "description": "One module file of a Deno project, with its digest.",
+      "type": "object",
+      "properties": {
+        "specifier": {
+          "description": "How the module is imported: by an export's name, or by its path.",
+          "type": "string"
+        },
+        "referrer": {
+          "type": "string"
+        },
+        "path": {
+          "description": "The module file's path inside the package.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "The file's SHA-256 digest.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "specifier",
+        "referrer",
+        "path",
+        "digest"
+      ]
+    },
+    "contracts.aionixfn.PythonDistributionMetadata": {
+      "description": "One installed Python distribution, with every file it installed.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The distribution's name, in lowercase, with each run of `-`, `_` and\n`.` written as `-`.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The distribution's version.",
+          "type": "string"
+        },
+        "files": {
+          "description": "Every file the distribution installed, as its `RECORD` lists them,\nwith paths relative to the directory that holds the Python packages.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixfn.PythonDistributionFile"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "files"
+      ]
+    },
+    "contracts.aionixfn.PythonDistributionFile": {
+      "description": "One file a Python distribution installed.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The file's path, relative to the directory that holds the Python\npackages.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "The file's SHA-256 digest.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ]
+    },
+    "contracts.aionixfn.LayerAuxiliaryFile": {
+      "description": "One file a Layer places under its `lib/` or `bin/` directory.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The file's path inside the package.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "The file's SHA-256 digest.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ]
+    }
+  }
+}

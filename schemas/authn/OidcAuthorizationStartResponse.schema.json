@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/authn/OidcAuthorizationStartResponse.schema.json",
+  "title": "contracts.authn.OidcAuthorizationStartResponse",
+  "description": "One authorization start result reused by login, external-identity linking, and LocalAdmin OIDC.",
+  "type": "object",
+  "properties": {
+    "authorizationUrl": {
+      "$ref": "#/$defs/contracts.authn.OidcContinueUrl"
+    },
+    "expiresAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "authorizationUrl",
+    "expiresAt"
+  ],
+  "$defs": {
+    "contracts.authn.OidcContinueUrl": {
+      "type": "string",
+      "format": "uri-reference",
+      "pattern": "^(?:/api/platform/identity/v1/auth/oidc/continue|/api/iam/authentication/oidc/continue)\\?state=[A-Za-z0-9_-]{43}$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

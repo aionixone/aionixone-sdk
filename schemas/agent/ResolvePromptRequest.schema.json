@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ResolvePromptRequest.schema.json",
+  "title": "contracts.agent.ResolvePromptRequest",
+  "type": "object",
+  "properties": {
+    "turnTrn": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "promptRef": {
+      "description": "The Prompt to resolve: its TRN follows the current version, `:v<n>`\npins one version.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

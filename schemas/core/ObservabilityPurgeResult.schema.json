@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/ObservabilityPurgeResult.schema.json",
+  "title": "contracts.core.ObservabilityPurgeResult",
+  "description": "What a purge deleted. Logs, events and summaries can be deleted; traces\nand metrics cannot, and are left to their stores' own retention.",
+  "type": "object",
+  "properties": {
+    "selectorHash": {
+      "description": "A hash of the request's selector, the same for the same selector; the\ninstance's own records of the purge carry it.",
+      "type": "string"
+    },
+    "affectedRows": {
+      "description": "How many rows were deleted, across every table.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "executed": {
+      "description": "Whether anything was deleted from; `false` when none of the kinds\nasked for can be deleted.",
+      "type": "boolean"
+    },
+    "requestedSignals": {
+      "description": "The kinds of data asked for.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+      }
+    },
+    "executedSignals": {
+      "description": "The kinds deleted from.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+      }
+    },
+    "unsupportedSignals": {
+      "description": "The kinds asked for that cannot be deleted.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+      }
+    },
+    "affectedStorage": {
+      "description": "The tables deleted from.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "serviceFactScope": {
+      "description": "Always `out_of_scope`: records services keep themselves are untouched.",
+      "$ref": "#/$defs/contracts.core.ObservabilityServiceFactPurgeScope"
+    }
+  },
+  "required": [
+    "selectorHash",
+    "affectedRows",
+    "executed",
+    "serviceFactScope"
+  ],
+  "$defs": {
+    "contracts.observability.ObservabilitySignalKind": {
+      "type": "string",
+      "enum": [
+        "logs",
+        "typed_events",
+        "traces",
+        "metrics",
+        "rollups"
+      ]
+    },
+    "contracts.core.ObservabilityServiceFactPurgeScope": {
+      "description": "Records services keep themselves, such as a workflow's history, are never\ndeleted by a purge: `out_of_scope`.",
+      "type": "string",
+      "enum": [
+        "out_of_scope"
+      ]
+    }
+  }
+}

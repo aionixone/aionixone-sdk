@@ -65,13 +65,13 @@ class CredvaultCredentialResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the credential's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            status: Only credentials whose computed status is this one.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the credential's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            status: Only credentials with this status.
             path_prefix: Only credentials whose name starts with this path prefix.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -104,13 +104,13 @@ class CredvaultCredentialResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the credential's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            status: Only credentials whose computed status is this one.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the credential's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            status: Only credentials with this status.
             path_prefix: Only credentials whose name starts with this path prefix.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -133,15 +133,15 @@ class CredvaultCredentialResource:
     ) -> _types_credvault.CredentialResponse:
         """Read credential
 
-        Get credential by TRN
+        Read one credential by TRN, without its secret value
 
-        Read one credential resource by TRN, including lifecycle status, version counters, and last access metadata
+        Read one credential by TRN: its status, expiry, and which version of its secret value is current. The value itself is not included; use credential-reveal for it
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The credential's TRN, such as trn:credvault:tenant:test0001:credential/orders/payment-key
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -165,13 +165,15 @@ class CredvaultCredentialResource:
     ) -> _types_credvault.RevealCredentialResponse:
         """Reveal credential
 
-        Reveal the resolved secret material of the current credential version, or of the version a `:v<n>` qualifier names; this is a sensitive read path
+        Read the secret value of a credential version
+
+        Return the secret value of the credential's current version, or of the version a `:v<n>` suffix names. Every reveal is audited
 
         Replay: not idempotent; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`, `CredVault_CredentialMaterialMissing`, `CredVault_VersionNotFound`, `CredVault_CredentialExpired`, `CredVault_DecryptionFailed`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The credential's TRN, such as trn:credvault:tenant:test0001:credential/orders/payment-key; end it with :v<n>, as in trn:credvault:tenant:test0001:credential/orders/payment-key:v1, to use that version instead of the current one
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -228,16 +230,16 @@ class CredvaultCredentialResource:
     ) -> _types_core.OffsetPage[_types_declarative.VersionSummary]:
         """List credential versions
 
-        List the versions of one credential with pagination over version history
+        List the stored versions of a credential's secret value, without the values
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`.
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -268,9 +270,9 @@ class CredvaultCredentialResource:
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -294,7 +296,7 @@ class CredvaultCredentialResource:
 
         Read one credential version
 
-        Read one version without revealing its material
+        Read one version of a credential, without its secret value
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`, `CredVault_VersionNotFound`.
@@ -324,7 +326,7 @@ class CredvaultCredentialResource:
     ) -> _types_declarative.CurrentVersionResponse:
         """Set the current credential version
 
-        Point a credential at one of its versions; stable reveals resolve to it from now on
+        Make one version current; reveals that name no version return it from now on
 
         Replay: not idempotent; an attempt answered with `CredVault_CredentialNotFound`, `CredVault_VersionNotFound` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`, `CredVault_VersionNotFound`, `Internal_Conflict`.
@@ -362,11 +364,11 @@ class CredvaultKmsResource:
         *,
         timeout: float | None = None,
     ) -> _types_credvault.SealedIngressMaterial:
-        """Seal local secret material
+        """Seal a secret value
 
-        Seal local secret material for one exact CredVault target
+        Seal a secret value for one credential or OAuth2Client, so it can travel in a deployment
 
-        Seal local secret material for one exact CredVault target without persisting plaintext
+        Seal a secret value for one credential or OAuth2Client, so a deployment can carry it without exposing it
 
         Replay: not idempotent; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_EncryptionFailed`, `CredVault_DecryptionFailed`.
@@ -407,11 +409,15 @@ class CredvaultOauth2AuthorizationResource:
     ) -> _types_credvault.AuthorizeResponse:
         """Authorize OAuth connection
 
+        Start a browser sign-in for an OAuth2Authorization
+
+        Start a browser sign-in for an OAuth2Authorization and return the address to open
+
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `Internal_ConfigurationError`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -438,16 +444,19 @@ class CredvaultOauth2AuthorizationResource:
     ) -> _types_credvault.OAuth2CallbackResponse:
         """Receive OAuth provider callback
 
-        Handle a verified OAuth provider callback
+        Finish a browser sign-in with the answer the provider sent back
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationFailed`, `CredVault_OAuth2AuthorizationNotFound`, `Internal_Conflict`.
 
         Args:
-            code: The `code` query parameter.
-            state: The `state` query parameter.
-            error: The `error` query parameter.
-            error_description: The `error_description` query parameter.
+            code: The one-time code to exchange for tokens; absent when the provider
+                reports an error.
+            state: The value CredVault sent with the sign-in; it identifies the sign-in
+                attempt.
+            error: The provider's error code, such as `access_denied`, when sign-in
+                failed.
+            error_description: The provider's description of the error.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -471,15 +480,15 @@ class CredvaultOauth2AuthorizationResource:
     ) -> _types_credvault.DeviceTokenStatus:
         """Poll OAuth device token
 
-        Poll device authorization for the exact OAuth2Authorization
+        Check whether a device-code sign-in for an OAuth2Authorization has finished
 
-        Poll one device flow for the exact OAuth2Authorization
+        Check whether the user has finished a device-code sign-in for an OAuth2Authorization
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2DeviceFlowNotFound`, `CredVault_OAuth2ClientSecretMissing`, `CredVault_DecryptionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -505,15 +514,15 @@ class CredvaultOauth2AuthorizationResource:
     ) -> _types_credvault.DeviceCodeResponse:
         """Start OAuth device flow
 
-        Start OAuth device authorization
+        Start a device-code sign-in for an OAuth2Authorization
 
-        Request a device code for one exact OAuth2Authorization using its declared scopes
+        Request a device code for an OAuth2Authorization, asking for its declared scopes
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2ClientSecretMissing`, `CredVault_OAuth2AuthorizationFailed`, `CredVault_DecryptionFailed`, `Internal_Conflict`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -544,20 +553,20 @@ class CredvaultOauth2AuthorizationResource:
     ) -> _types_core.OffsetPage[_types_credvault.OAuth2AuthorizationResponse]:
         """List OAuth2 authorizations
 
-        List declarative OAuth2 authorizations with optional client, phase, provider, and pagination filters
+        List OAuth2 authorizations with optional client, phase, provider, and pagination filters
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the authorization's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the authorization's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             client_ref: Only authorizations of this OAuth2Client.
-            phase: Only authorizations observed in this phase.
+            phase: Only authorizations in this phase.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -589,14 +598,14 @@ class CredvaultOauth2AuthorizationResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the authorization's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the authorization's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             client_ref: Only authorizations of this OAuth2Client.
-            phase: Only authorizations observed in this phase.
+            phase: Only authorizations in this phase.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -616,15 +625,17 @@ class CredvaultOauth2AuthorizationResource:
         *,
         timeout: float | None = None,
     ) -> _types_credvault.OAuth2AuthorizationMaterialResponse:
-        """Resolve OAuth2 authorization material
+        """Read OAuth2 authorization tokens
 
-        Resolve sensitive token material for one exact OAuth2Authorization
+        Read the tokens an OAuth2Authorization holds
+
+        Return the tokens an OAuth2Authorization holds, in plain form. Every read is audited
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2AuthorizationRequired`, `CredVault_OAuth2AuthorizationTemporarilyUnavailable`, `CredVault_OAuth2AuthorizationMaterialError`, `CredVault_DecryptionFailed`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -650,13 +661,13 @@ class CredvaultOauth2AuthorizationResource:
 
         Read one OAuth2Authorization
 
-        Read one OAuth2Authorization desired spec and its derived observation
+        Read one OAuth2Authorization: its declaration, where it stands, and which provider account signed in
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -680,15 +691,15 @@ class CredvaultOauth2AuthorizationResource:
     ) -> _types_credvault.RefreshOAuth2AuthorizationResponse:
         """Refresh OAuth2 authorization
 
-        Refresh one OAuth2Authorization
+        Refresh the access token of an OAuth2Authorization now
 
-        Refresh token material for one exact OAuth2Authorization
+        Refresh the access token of an OAuth2Authorization now, without waiting for automatic refresh
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2AuthorizationRequired`, `CredVault_OAuth2AuthorizationTemporarilyUnavailable`, `CredVault_OAuth2AuthorizationMaterialError`, `CredVault_OAuth2AuthorizationRefreshFailed`, `CredVault_OAuth2AccountBindingMismatch`, `CredVault_DecryptionFailed`, `CredVault_EncryptionFailed`, `Internal_ConfigurationError`, `Internal_Conflict`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -712,15 +723,15 @@ class CredvaultOauth2AuthorizationResource:
     ) -> _types_credvault.RevokeOAuth2AuthorizationResponse:
         """Revoke OAuth2 authorization
 
-        Revoke OAuth authorization
+        Revoke an OAuth2Authorization and, where the provider supports it, its tokens
 
-        Revoke one exact OAuth2Authorization before deleting an authorization with token history
+        Revoke an OAuth2Authorization. One that has held tokens must be revoked before it can be deleted
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -743,13 +754,15 @@ class CredvaultOauth2AuthorizationResource:
         *,
         timeout: float | None = None,
     ) -> _types_credvault.AuthorizeResponse:
-        """Replace OAuth subject
+        """Move an OAuth2 authorization to another account
+
+        Start a browser sign-in that moves an OAuth2Authorization to another provider account
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `Internal_ConfigurationError`, `Internal_Conflict`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -782,6 +795,10 @@ class CredvaultOauth2ClientResource:
     ) -> _types_credvault.OAuth2CallbackEndpointResponse:
         """Read the platform OAuth callback URL of the tenant
 
+        Read the callback address to register at OAuth2 providers
+
+        Read the callback address to register at OAuth2 providers as your app's redirect URL
+
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_ConfigurationError`.
 
@@ -809,7 +826,7 @@ class CredvaultOauth2ClientResource:
     ) -> _types_credvault.OAuth2ClientResponse:
         """Replace OAuth2 client secret
 
-        Replace one OAuth2Client client secret
+        Set a new client secret for an OAuth2Client
 
         Replace the provider client secret without invalidating existing authorizations
 
@@ -817,7 +834,7 @@ class CredvaultOauth2ClientResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2ClientNotFound`, `CredVault_EncryptionFailed`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Client's TRN, such as trn:credvault:tenant:test0001:oauth2-client/support/github-app
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -842,15 +859,15 @@ class CredvaultOauth2ClientResource:
     ) -> _types_credvault.RevealOAuth2ClientSecretResponse:
         """Reveal OAuth2 client secret
 
-        Reveal one OAuth2Client client secret
+        Read the client secret of an OAuth2Client
 
-        Reveal the provider client secret owned by one OAuth2Client
+        Return an OAuth2Client's client secret in plain form. Every reveal is audited
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2ClientSecretMissing`, `CredVault_DecryptionFailed`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Client's TRN, such as trn:credvault:tenant:test0001:oauth2-client/support/github-app
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -878,18 +895,18 @@ class CredvaultOauth2ClientResource:
     ) -> _types_core.OffsetPage[_types_credvault.OAuth2ClientResponse]:
         """List OAuth2 clients
 
-        List reusable OAuth2Client configurations for the current tenant
+        List the OAuth2 clients in your tenant
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the OAuth2 client's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the OAuth2 client's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -919,12 +936,12 @@ class CredvaultOauth2ClientResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the OAuth2 client's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the OAuth2 client's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -948,13 +965,13 @@ class CredvaultOauth2ClientResource:
 
         Read one OAuth2Client
 
-        Read one OAuth2Client configuration and its provider presentation
+        Read one OAuth2Client: its settings, how many authorizations use it, and whether a client secret is stored
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2ClientNotFound`.
 
         Args:
-            trn: CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+            trn: The OAuth2Client's TRN, such as trn:credvault:tenant:test0001:oauth2-client/support/github-app
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:

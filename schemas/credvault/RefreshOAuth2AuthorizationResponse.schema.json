@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/RefreshOAuth2AuthorizationResponse.schema.json",
+  "title": "contracts.credvault.RefreshOAuth2AuthorizationResponse",
+  "description": "The result of refreshing an OAuth2Authorization's access token.",
+  "type": "object",
+  "properties": {
+    "refreshed": {
+      "description": "Always `true`; a refresh that fails returns an error instead.",
+      "type": "boolean"
+    },
+    "oauth2AuthorizationTrn": {
+      "description": "The authorization's TRN.",
+      "type": "string"
+    },
+    "observation": {
+      "description": "Where the authorization stands after the refresh.",
+      "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationObservation"
+    },
+    "tokenExpiresAt": {
+      "description": "When the new access token expires; absent when the provider gave no\nexpiry.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastRefreshedAt": {
+      "description": "When the tokens were refreshed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "refreshed",
+    "oauth2AuthorizationTrn",
+    "observation"
+  ],
+  "$defs": {
+    "contracts.credvault.OAuth2AuthorizationObservation": {
+      "description": "Where an OAuth2Authorization stands right now, worked out each time it is\nread: its phase, whether it is ready to use, and whether token refresh is\nworking.",
+      "type": "object",
+      "properties": {
+        "phase": {
+          "description": "Its overall state.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationPhase"
+        },
+        "ready": {
+          "description": "Whether it holds an access token that can be used: `true` with reason\n`AccessTokenUsable` when `phase` is `active`, otherwise `false` with\nthe reason for the phase.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationCondition"
+        },
+        "refreshHealthy": {
+          "description": "Whether automatic token refresh is working: `true`\n(`RefreshHealthy`); `false` (`RefreshBackoff`,\n`ReauthorizationRequired` or `RefreshTerminal`); or `unknown`\n(`AuthorizationMaterialMissing`) before anyone has signed in.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationCondition"
+        },
+        "retryAfterAt": {
+          "description": "When the next refresh attempt is due, while the access token is\nexpired and a refresh is pending or waiting to retry.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "providerRevocation": {
+          "description": "What the provider did with the tokens when this authorization was\nrevoked. Absent when it is not revoked, and also when CredVault\nstopped after revoking it but before it recorded the provider's\nanswer; then the provider's outcome is unknown.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.credvault.OAuth2ProviderRevocation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "ready",
+        "refreshHealthy"
+      ]
+    },
+    "contracts.credvault.OAuth2AuthorizationPhase": {
+      "description": "Where an OAuth2Authorization stands, worked out each time it is read from\nits tokens, its refresh state and its OAuth2Client.",
+      "oneOf": [
+        {
+          "description": "A user must sign in: it holds no tokens yet, the provider asked for a\nnew sign-in, or the OAuth2Client's sign-in settings changed.",
+          "type": "string",
+          "const": "authorizationRequired"
+        },
+        {
+          "description": "It holds an access token that has not expired.",
+          "type": "string",
+          "const": "active"
+        },
+        {
+          "description": "The access token has expired and a refresh is pending or waiting to\nretry; `retryAfterAt` says when.",
+          "type": "string",
+          "const": "expired"
+        },
+        {
+          "description": "It was revoked and cannot be used. A new sign-in makes it usable\nagain.",
+          "type": "string",
+          "const": "revoked"
+        },
+        {
+          "description": "It cannot be used until someone fixes it: its OAuth2Client is gone, its\naccount binding has no provider account, or refresh failed for good.",
+          "type": "string",
+          "const": "error"
+        }
+      ]
+    },
+    "contracts.credvault.OAuth2AuthorizationCondition": {
+      "description": "One condition of an OAuth2Authorization, such as whether it is ready to\nuse, with a short reason code that says why.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "Whether the condition holds.",
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationConditionState"
+        },
+        "reason": {
+          "description": "Why, as a reason code such as `AccessTokenUsable`, `RefreshBackoff` or\n`AuthorizationMaterialMissing`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason"
+      ]
+    },
+    "contracts.credvault.OAuth2AuthorizationConditionState": {
+      "description": "Whether a condition of an OAuth2Authorization holds: `true`, `false`, or\n`unknown` when it cannot be told yet.",
+      "type": "string",
+      "enum": [
+        "true",
+        "false",
+        "unknown"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.credvault.OAuth2ProviderRevocation": {
+      "description": "What the provider did when an OAuth2Authorization was revoked. CredVault\nrevokes it on its side first, then sends its refresh token and then its\naccess token to the provider's revocation endpoint (RFC 7009).",
+      "oneOf": [
+        {
+          "description": "The provider revoked every token the OAuth2Authorization held.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "revoked"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "At least one token was not revoked by the provider; it stays valid\nthere until it expires.",
+          "type": "object",
+          "properties": {
+            "category": {
+              "description": "Why the provider did not revoke it.",
+              "$ref": "#/$defs/contracts.credvault.OAuth2ProviderRevocationFailure"
+            },
+            "outcome": {
+              "type": "string",
+              "const": "providerFailed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "outcome",
+            "category"
+          ]
+        },
+        {
+          "description": "The OAuth2Client has no revocation endpoint, so the provider was not\ntold; its tokens stay valid there until they expire.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "noEndpoint"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The OAuth2Authorization held no tokens when it was revoked.",
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "noTokens"
+            }
+          },
+          "required": [
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.credvault.OAuth2ProviderRevocationFailure": {
+      "description": "Why the provider did not revoke a token. With several failures, the first\none is kept.",
+      "oneOf": [
+        {
+          "description": "The revocation endpoint answered with an error.",
+          "type": "string",
+          "const": "rejected"
+        },
+        {
+          "description": "The provider could not be reached in time.",
+          "type": "string",
+          "const": "unreachable"
+        },
+        {
+          "description": "The OAuth2Client's settings, its client secret or the outbound network\npolicy kept the request from being sent.",
+          "type": "string",
+          "const": "configuration"
+        },
+        {
+          "description": "CredVault itself failed to prepare the request, so the provider was\nnot told.",
+          "type": "string",
+          "const": "platform"
+        }
+      ]
+    }
+  }
+}

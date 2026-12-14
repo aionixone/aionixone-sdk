@@ -44,6 +44,8 @@ export class WorkerActivityResource {
   /**
    * List Worker activities
    *
+   * List Worker activities: each piece of work a Worker took into a slot.
+   *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
@@ -74,14 +76,14 @@ export class WorkerActivityResource {
   }
 
   /**
-   * Read Worker activity
+   * Read a Worker activity
    *
-   * Read one Worker activity
+   * Read one Worker activity and where it stands.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param activityId Canonical Worker activity ULID
+   * @param activityId The activity's ID.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -100,9 +102,9 @@ export class WorkerFleetResource {
   }
 
   /**
-   * Read the authoritative Worker fleet
+   * Read the Worker fleet
    *
-   * Read the Workers currently registered with the instance
+   * Read the instance's Workers now: each process with its work and slots, the totals, and what is wrong.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -117,7 +119,7 @@ export class WorkerFleetResource {
   /**
    * Stream Worker fleet changes
    *
-   * Stream bounded Worker fleet invalidation events
+   * Get a notice each time the Worker fleet changes or an incident is recorded, to know when to read them again.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -143,7 +145,7 @@ export class WorkerIncidentResource {
   /**
    * List recent Worker fleet incidents
    *
-   * List a bounded recent Worker incident fact timeline
+   * List what recently happened to Worker processes, their work and occurrences, newest first.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -187,12 +189,12 @@ export class WorkerOccurrenceResource {
   /**
    * Disable a Worker occurrence
    *
-   * Disable Worker
+   * End an occurrence now; refused while it has running work.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param occurrenceId Canonical Worker occurrence ULID
+   * @param occurrenceId The occurrence's ID.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -204,12 +206,12 @@ export class WorkerOccurrenceResource {
   /**
    * Drain a Worker occurrence
    *
-   * Drain Worker
+   * Stop an occurrence taking new work; it ends once its running work finishes.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param occurrenceId Canonical Worker occurrence ULID
+   * @param occurrenceId The occurrence's ID.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -219,14 +221,14 @@ export class WorkerOccurrenceResource {
   }
 
   /**
-   * Force-fence a Worker occurrence
+   * Force-disable a Worker occurrence
    *
-   * Force-fence Worker
+   * End an occurrence now, and its running work with it.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param occurrenceId Canonical Worker occurrence ULID
+   * @param occurrenceId The occurrence's ID.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -237,6 +239,8 @@ export class WorkerOccurrenceResource {
 
   /**
    * List Worker occurrences
+   *
+   * List Worker occurrences: each registration of a Worker process with the instance.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -270,12 +274,12 @@ export class WorkerOccurrenceResource {
   /**
    * Read a Worker occurrence
    *
-   * Read one Worker occurrence
+   * Read one Worker occurrence and where it stands.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param occurrenceId Canonical Worker occurrence ULID
+   * @param occurrenceId The occurrence's ID.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -294,9 +298,9 @@ export class WorkerPoolResource {
   }
 
   /**
-   * Describe Worker capacity
+   * Count Worker slots
    *
-   * Describe Worker capacity with exact-version breakdown
+   * Count the Workers' slots, by Pool version: how many are held, busy and free.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -320,14 +324,14 @@ export class WorkerPoolVersionResource {
   }
 
   /**
-   * Describe exact Pool-version capacity
+   * Count a Pool version's slots
    *
-   * Describe capacity for one exact Worker Pool version
+   * Count the slots of one Worker Pool version: how many are held, busy and free.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param poolVersion Canonical exact Worker Pool version reference
+   * @param poolVersion The Pool version, written `<service>~<role>@sha256~<digest>`.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -336,9 +340,9 @@ export class WorkerPoolVersionResource {
   }
 
   /**
-   * List observed Pool versions
+   * List Pool versions
    *
-   * List observed Worker Pool versions
+   * List the Worker Pool versions Workers have registered with.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -370,14 +374,14 @@ export class WorkerPoolVersionResource {
   }
 
   /**
-   * Read an exact Pool version
+   * Read a Pool version
    *
-   * Read one exact Worker Pool version
+   * Read one Worker Pool version: its Pool, the kinds of work it takes, and its slot and lease settings.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param poolVersion Canonical exact Worker Pool version reference
+   * @param poolVersion The Pool version, written `<service>~<role>@sha256~<digest>`.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -398,12 +402,12 @@ export class WorkerSlotResource {
   /**
    * Disable a Worker slot
    *
-   * Disable Worker slot
+   * End a slot now; refused while it has running work.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param slotId Canonical Worker slot ULID
+   * @param slotId The slot's ID.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -415,12 +419,12 @@ export class WorkerSlotResource {
   /**
    * Drain a Worker slot
    *
-   * Drain Worker slot
+   * Stop a slot taking new work; it ends once its running work finishes.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param slotId Canonical Worker slot ULID
+   * @param slotId The slot's ID.
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -431,6 +435,8 @@ export class WorkerSlotResource {
 
   /**
    * List Worker slots
+   *
+   * List Worker slots: the places where a Worker runs one piece of work at a time.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -464,12 +470,12 @@ export class WorkerSlotResource {
   /**
    * Read a Worker slot
    *
-   * Read one Worker slot
+   * Read one Worker slot and where it stands.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param slotId Canonical Worker slot ULID
+   * @param slotId The slot's ID.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -489,6 +495,8 @@ export class WorkerStaleResource {
 
   /**
    * List stale Worker occurrences
+   *
+   * List occurrences that have not ended but whose lease has run out, because their Worker stopped reporting in.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -520,7 +528,9 @@ export class WorkerStaleResource {
   }
 
   /**
-   * Reconcile stale Worker occurrences
+   * Mark stale Worker occurrences lost
+   *
+   * Mark occurrences whose lease has run out as lost, and end their running work.
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -544,9 +554,9 @@ export class WorkerTransitionResource {
   }
 
   /**
-   * List Worker lifecycle transitions
+   * List Worker state changes
    *
-   * List Worker transition history
+   * List the state changes of Worker occurrences, slots and activities, oldest first.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -578,14 +588,14 @@ export class WorkerTransitionResource {
   }
 
   /**
-   * Read Worker transition
+   * Read a Worker state change
    *
-   * Read one Worker transition-history record
+   * Read one state change of a Worker occurrence, slot or activity.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
    *
-   * @param transitionId Canonical Worker transition ULID
+   * @param transitionId The state change's ID.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */

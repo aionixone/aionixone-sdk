@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/audit/AuditIntegrityBounds.schema.json",
+  "title": "contracts.audit.AuditIntegrityBounds",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "latestSequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "state": {
+          "type": "string",
+          "const": "empty"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "latestSequence"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "earliestVerifiableSequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "latestSequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "precedingCheckpointSequence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "state": {
+          "type": "string",
+          "const": "available"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "earliestVerifiableSequence",
+        "latestSequence"
+      ]
+    }
+  ]
+}

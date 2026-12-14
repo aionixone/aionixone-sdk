@@ -43,15 +43,17 @@ class ParamstoreParamResource:
         *,
         timeout: float | None = None,
     ) -> _types_paramstore.EvaluateResponse:
-        """Evaluate parameter value with dynamic expression resolution
+        """Evaluate a parameter value
 
-        Evaluate one parameter by TRN and resolve any dynamic expression at read time
+        Read a parameter's value, computing it when it is an expression
+
+        Read one parameter's value by TRN, computing it now when it is an expression
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`, `ParamStore_VersionNotFound`, `ParamStore_ExpressionError`, `ParamStore_TypeMismatch`, `Internal_Timeout`.
 
         Args:
-            trn: Parameter TRN in the route path
+            trn: The parameter's TRN, such as trn:paramstore:tenant:test0001:param/orders/tax-rate; end it with :v<n>, as in trn:paramstore:tenant:test0001:param/orders/tax-rate:v2, to use that version instead of the current one
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -82,21 +84,21 @@ class ParamstoreParamResource:
     ) -> _types_core.OffsetPage[_types_paramstore.ParameterSummary]:
         """List parameters
 
-        List parameters with optional pathPrefix, recursive, type, search, tag, and sort filters
+        List parameters, filtered by pathPrefix (with recursive for deeper paths), type, search text or tags, and sorted as you choose
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the parameter's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            path_prefix: Only parameters whose path starts with this literal prefix; `app/config/` selects the entries under `app/config`.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the parameter's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            path_prefix: Only parameters whose path starts with this text; `orders/` lists the parameters under `orders`.
             recursive: Whether deeper paths under the prefix are included; `false` keeps only direct children. Defaults to `true`.
-            type: Only parameters of this data type.
+            type: Only parameters of this type.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -129,15 +131,15 @@ class ParamstoreParamResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the parameter's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            path_prefix: Only parameters whose path starts with this literal prefix; `app/config/` selects the entries under `app/config`.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the parameter's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            path_prefix: Only parameters whose path starts with this text; `orders/` lists the parameters under `orders`.
             recursive: Whether deeper paths under the prefix are included; `false` keeps only direct children. Defaults to `true`.
-            type: Only parameters of this data type.
+            type: Only parameters of this type.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -159,15 +161,15 @@ class ParamstoreParamResource:
     ) -> _types_paramstore.ParameterManagementView:
         """Read parameter
 
-        Read current parameter management view
+        Read one parameter: its declaration and which version is current
 
-        Read the current parameter declaration and management information
+        Read one parameter: its declaration, which version is current, and when it was created and changed
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`.
 
         Args:
-            trn: Parameter TRN in the route path
+            trn: The parameter's TRN, such as trn:paramstore:tenant:test0001:param/orders/tax-rate
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -191,15 +193,15 @@ class ParamstoreParamResource:
     ) -> _types_paramstore.ParameterValueResponse:
         """Read raw parameter value
 
-        Read raw parameter value and source version
+        Read a parameter's value as stored, without computing an expression
 
-        Read a current or pinned value and its source version without evaluating expressions
+        Read the value of the current version, or of the version a :v<n> suffix names, and which version it is. An expression is returned as written
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`, `ParamStore_VersionNotFound`.
 
         Args:
-            trn: Parameter TRN in the route path
+            trn: The parameter's TRN, such as trn:paramstore:tenant:test0001:param/orders/tax-rate; end it with :v<n>, as in trn:paramstore:tenant:test0001:param/orders/tax-rate:v2, to use that version instead of the current one
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -225,7 +227,7 @@ class ParamstoreParamResource:
 
         Delete parameter version
 
-        Delete the exact qualified version; the current version cannot be deleted, make another version current first
+        Delete the version the TRN names; the current version cannot be deleted, so make another version current first
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`, `ParamStore_VersionNotFound`, `Declarative_RemovalBlocked`.
@@ -258,16 +260,16 @@ class ParamstoreParamResource:
     ) -> _types_core.OffsetPage[_types_declarative.VersionSummary]:
         """List parameter versions
 
-        List historical versions for one parameter TRN
+        List the versions of one parameter
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`.
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -298,9 +300,9 @@ class ParamstoreParamResource:
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -322,9 +324,9 @@ class ParamstoreParamResource:
     ) -> _types_paramstore.ParameterVersionResponse:
         """Read parameter version
 
-        Get parameter version
+        Read one parameter version
 
-        Read one historical parameter version directly by its version TRN
+        Read one parameter version, with its type and value, by its version TRN
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`, `ParamStore_VersionNotFound`.
@@ -356,7 +358,7 @@ class ParamstoreParamResource:
 
         Set the current parameter version
 
-        Point the parameter at an existing version; stable reads and evaluations then select it
+        Make one version current; reads and evaluations that name no version return it from now on
 
         Replay: not idempotent; an attempt answered with `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`, `ParamStore_VersionNotFound` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ParamStore_InvalidPath`, `ParamStore_ParameterNotFound`, `ParamStore_VersionNotFound`.

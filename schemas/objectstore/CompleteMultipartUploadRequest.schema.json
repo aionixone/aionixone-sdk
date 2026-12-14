@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/CompleteMultipartUploadRequest.schema.json",
+  "title": "contracts.objectstore.CompleteMultipartUploadRequest",
+  "description": "Join the uploaded parts into the object. The list must name every part\nuploaded, in ascending part number.",
+  "type": "object",
+  "properties": {
+    "parts": {
+      "description": "Every uploaded part, once each, in ascending part number.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.objectstore.CompleteMultipartPart"
+      }
+    }
+  },
+  "required": [
+    "parts"
+  ],
+  "$defs": {
+    "contracts.objectstore.CompleteMultipartPart": {
+      "description": "A part to join when completing a multipart upload.",
+      "type": "object",
+      "properties": {
+        "partNumber": {
+          "description": "The part's number.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "etag": {
+          "description": "The part's `etag`, as its upload returned it; when given, completion\nfails if the part now holds other content.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "partNumber"
+      ]
+    }
+  }
+}

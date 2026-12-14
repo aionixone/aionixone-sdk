@@ -15,13 +15,112 @@ from . import catalog as _catalog
 class ObservabilityService:
     """The `observability` service."""
 
-    __slots__ = ("metrics",)
+    __slots__ = ("log", "metrics")
 
+    log: ObservabilityLogResource
     metrics: ObservabilityMetricsResource
 
     def __init__(self, engine: CallEngine) -> None:
         """Not part of the public API: `AionixOne` constructs every service."""
+        self.log = ObservabilityLogResource(engine)
         self.metrics = ObservabilityMetricsResource(engine)
+
+
+class ObservabilityLogResource:
+    """The `log` operations of the `observability` service."""
+
+    __slots__ = ("_engine",)
+
+    def __init__(self, engine: CallEngine) -> None:
+        """Not part of the public API."""
+        self._engine = engine
+
+    def aggregate(
+        self,
+        body: _types_observability.InstanceLogAggregateQuery,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_observability.LogAggregateResponse:
+        """Count public instance logs
+
+        Count verified host events by time and public dimensions.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_observability.LogAggregateResponse", self._engine.call(
+            _catalog.OBSERVABILITY_LOG_AGGREGATE,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
+    def query(
+        self,
+        body: _types_observability.InstanceLogQuery,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_observability.InstanceLogQueryResponse:
+        """Query instance host logs
+
+        Find verified host lifecycle and supervisor events within a time window.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_observability.InstanceLogQueryResponse", self._engine.call(
+            _catalog.OBSERVABILITY_LOG_QUERY,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
+    def tail(
+        self,
+        body: _types_observability.InstanceLogTailQuery,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_observability.InstanceLogTailResponse:
+        """Follow public instance logs
+
+        Follow new verified host events in an authorized window.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_observability.InstanceLogTailResponse", self._engine.call(
+            _catalog.OBSERVABILITY_LOG_TAIL,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
 
 
 class ObservabilityMetricsResource:
@@ -42,7 +141,7 @@ class ObservabilityMetricsResource:
     ) -> _types_observability.ExecutionPerformanceResponse:
         """Read execution rates and mean duration for selected Workers
 
-        Read bounded execution-attempt performance
+        Read how fast selected Workers finished executions, and how long the executions took, over a time window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
 
@@ -70,7 +169,7 @@ class ObservabilityMetricsResource:
     ) -> _types_observability.ProcessResourceResponse:
         """Read CPU and RSS for selected platform processes
 
-        Read bounded platform process resource usage
+        Read the CPU and memory use of selected platform processes over a time window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
 
@@ -97,6 +196,8 @@ class ObservabilityMetricsResource:
         timeout: float | None = None,
     ) -> _types_core.MetricSummaryResponse:
         """Query platform metrics summary
+
+        Summarize the platform's metrics over a time window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
 

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/SetStep.schema.json",
+  "title": "contracts.stepflow.SetStep",
+  "description": "Assigns workflow variables and shapes data without calling anything.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "end": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": null
+    },
+    "set": true,
+    "output": true
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_identity/PlatformUserInvitation.schema.json",
+  "title": "contracts.platform_identity.PlatformUserInvitation",
+  "type": "object",
+  "properties": {
+    "mutation": {
+      "$ref": "#/$defs/contracts.platform_identity.PlatformUserMutationResponse"
+    },
+    "activation": {
+      "$ref": "#/$defs/contracts.authn.ChallengeIssued"
+    },
+    "authentication": {
+      "$ref": "#/$defs/contracts.platform_identity.PlatformUserEnrollment"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "mutation",
+    "activation",
+    "authentication"
+  ],
+  "$defs": {
+    "contracts.platform_identity.PlatformUserMutationResponse": {
+      "description": "The user as the change left it.",
+      "type": "object",
+      "properties": {
+        "stateRevision": {
+          "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+        },
+        "user": {
+          "$ref": "#/$defs/contracts.platform_identity.PlatformUserView"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "stateRevision",
+        "user"
+      ]
+    },
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.platform_identity.PlatformUserView": {
+      "description": "A person's account in instance management: their username and whether\nthey can sign in.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "description": "The username the person signs in with.",
+          "$ref": "#/$defs/contracts.core.UserId"
+        },
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.UserStatus"
+        },
+        "securityEpoch": {
+          "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "resourceUid",
+        "status",
+        "securityEpoch"
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "contracts.authn.ChallengeIssued": {
+      "description": "An activation or a password reset: its ID and secret, shown only here,\nonce, and when it expires. The person uses them to set their password.",
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "$ref": "#/$defs/contracts.core.TokenId"
+        },
+        "challengeSecret": {
+          "$ref": "#/$defs/contracts.authn.ChallengeSecret"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "challengeId",
+        "challengeSecret",
+        "expiresAt"
+      ]
+    },
+    "contracts.core.TokenId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.authn.ChallengeSecret": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.platform_identity.PlatformUserEnrollment": {
+      "description": "How a new instance management user will sign in: with a password, or\nthrough an identity provider.",
+      "oneOf": [
+        {
+          "description": "With a password the person sets when they activate the account.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "password"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Through the identity provider `providerId`.",
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "oidc"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "providerId"
+          ]
+        }
+      ]
+    }
+  }
+}

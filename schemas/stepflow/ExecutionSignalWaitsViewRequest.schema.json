@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecutionSignalWaitsViewRequest.schema.json",
+  "title": "contracts.stepflow.ExecutionSignalWaitsViewRequest",
+  "description": "Request for the waits of an execution that a signal can be sent to,\nincluding those inside its Map items and Parallel branches at any depth.\nA child workflow that a Task step started has its own waits.",
+  "type": "object",
+  "properties": {
+    "requestedWatermark": {
+      "description": "Read the view as it was at this history position, a `watermark` an\nearlier view returned; absent reads the latest.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ViewPageRequest"
+    },
+    "definitionNodeKey": {
+      "description": "Only waits of this WaitSignal step.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "signalName": {
+      "description": "Only waits for this signal name.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "page"
+  ],
+  "$defs": {
+    "contracts.core.ViewPageRequest": {
+      "description": "Which page of a view to read: where to start, which way to read, and how\nmany items.",
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "description": "Where to start: the `firstCursor` or `lastCursor` of an earlier page.\nAbsent starts at the beginning when reading `forward`, and at the end\nwhen reading `backward`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Which way to read from the cursor.",
+          "$ref": "#/$defs/contracts.core.ViewDirection"
+        },
+        "limit": {
+          "description": "How many items to read, at most: 1 to 200.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "direction",
+        "limit"
+      ]
+    },
+    "contracts.core.ViewDirection": {
+      "description": "Which side of the cursor a view page reads. Without a cursor, `Forward`\nreads the head of the history and `Backward` reads its tail.",
+      "type": "string",
+      "enum": [
+        "forward",
+        "backward"
+      ]
+    },
+    "contracts.stepflow.DefinitionNodeKey": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

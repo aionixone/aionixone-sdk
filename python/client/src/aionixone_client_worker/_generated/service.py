@@ -64,14 +64,17 @@ class WorkerActivityResource:
     ) -> _types_worker.ObservedPage[_types_worker.ActivityView]:
         """List Worker activities
 
+        List Worker activities: each piece of work a Worker took into a slot.
+
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             occurrence_id: Only activities of this occurrence.
-            slot_id: Only activities bound to this slot.
+            slot_id: Only activities in this slot.
             state: Only activities in this state.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -101,10 +104,11 @@ class WorkerActivityResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             occurrence_id: Only activities of this occurrence.
-            slot_id: Only activities bound to this slot.
+            slot_id: Only activities in this slot.
             state: Only activities in this state.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -125,15 +129,15 @@ class WorkerActivityResource:
         *,
         timeout: float | None = None,
     ) -> _types_worker.ActivityView:
-        """Read Worker activity
+        """Read a Worker activity
 
-        Read one Worker activity
+        Read one Worker activity and where it stands.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            activity_id: Canonical Worker activity ULID
+            activity_id: The activity's ID.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -162,9 +166,9 @@ class WorkerFleetResource:
         *,
         timeout: float | None = None,
     ) -> _types_worker.WorkerFleetSnapshot:
-        """Read the authoritative Worker fleet
+        """Read the Worker fleet
 
-        Read the Workers currently registered with the instance
+        Read the instance's Workers now: each process with its work and slots, the totals, and what is wrong.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -191,13 +195,13 @@ class WorkerFleetResource:
     ) -> CloseableIterator[_types_worker.WorkerFleetEvent]:
         """Stream Worker fleet changes
 
-        Stream bounded Worker fleet invalidation events
+        Get a notice each time the Worker fleet changes or an incident is recorded, to know when to read them again.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            observation_token: The `observationToken` query parameter.
+            observation_token: The `observationToken` of the fleet you last read.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -235,18 +239,19 @@ class WorkerIncidentResource:
     ) -> _types_worker.WorkerFleetIncidentPage:
         """List recent Worker fleet incidents
 
-        List a bounded recent Worker incident fact timeline
+        List what recently happened to Worker processes, their work and occurrences, newest first.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             start_at: Only incidents at or after this instant.
             end_at: Only incidents at or before this instant.
             component_id: Only incidents of this component.
-            node_id: Only incidents on this node.
+            node_id: Only incidents of the process with this ID.
             kind: Only incidents of this kind.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -278,12 +283,13 @@ class WorkerIncidentResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             start_at: Only incidents at or after this instant.
             end_at: Only incidents at or before this instant.
             component_id: Only incidents of this component.
-            node_id: Only incidents on this node.
+            node_id: Only incidents of the process with this ID.
             kind: Only incidents of this kind.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -317,13 +323,13 @@ class WorkerOccurrenceResource:
     ) -> _types_worker.MutationOutcome[_types_worker.OccurrenceState]:
         """Disable a Worker occurrence
 
-        Disable Worker
+        End an occurrence now; refused while it has running work.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            occurrence_id: Canonical Worker occurrence ULID
+            occurrence_id: The occurrence's ID.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -348,13 +354,13 @@ class WorkerOccurrenceResource:
     ) -> _types_worker.MutationOutcome[_types_worker.OccurrenceState]:
         """Drain a Worker occurrence
 
-        Drain Worker
+        Stop an occurrence taking new work; it ends once its running work finishes.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            occurrence_id: Canonical Worker occurrence ULID
+            occurrence_id: The occurrence's ID.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -377,15 +383,15 @@ class WorkerOccurrenceResource:
         *,
         timeout: float | None = None,
     ) -> _types_worker.MutationOutcome[_types_worker.OccurrenceState]:
-        """Force-fence a Worker occurrence
+        """Force-disable a Worker occurrence
 
-        Force-fence Worker
+        End an occurrence now, and its running work with it.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            occurrence_id: Canonical Worker occurrence ULID
+            occurrence_id: The occurrence's ID.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -414,17 +420,20 @@ class WorkerOccurrenceResource:
     ) -> _types_worker.ObservedPage[_types_worker.OccurrenceView]:
         """List Worker occurrences
 
+        List Worker occurrences: each registration of a Worker process with the instance.
+
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             pool_key: Only occurrences of this Pool.
-            pool_version: Only occurrences of this exact Pool version.
+            pool_version: Only occurrences of this Pool version.
             state: Only occurrences in this state.
-            owner_component_id: Only occurrences owned by this component.
-            stale_only: Only occurrences whose lease has expired.
+            owner_component_id: Only occurrences of Workers of this platform component.
+            stale_only: Only occurrences that have not ended but whose lease has run out.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -455,13 +464,14 @@ class WorkerOccurrenceResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             pool_key: Only occurrences of this Pool.
-            pool_version: Only occurrences of this exact Pool version.
+            pool_version: Only occurrences of this Pool version.
             state: Only occurrences in this state.
-            owner_component_id: Only occurrences owned by this component.
-            stale_only: Only occurrences whose lease has expired.
+            owner_component_id: Only occurrences of Workers of this platform component.
+            stale_only: Only occurrences that have not ended but whose lease has run out.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -483,13 +493,13 @@ class WorkerOccurrenceResource:
     ) -> _types_worker.OccurrenceView:
         """Read a Worker occurrence
 
-        Read one Worker occurrence
+        Read one Worker occurrence and where it stands.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            occurrence_id: Canonical Worker occurrence ULID
+            occurrence_id: The occurrence's ID.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -520,16 +530,16 @@ class WorkerPoolResource:
         pool_version: _types_worker.PoolVersionRef | None = None,
         timeout: float | None = None,
     ) -> _types_worker.CapacityReport:
-        """Describe Worker capacity
+        """Count Worker slots
 
-        Describe Worker capacity with exact-version breakdown
+        Count the Workers' slots, by Pool version: how many are held, busy and free.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            pool_key: The `poolKey` query parameter.
-            pool_version: The `poolVersion` query parameter.
+            pool_key: Only the slots of this Pool.
+            pool_version: Only the slots of this Pool version.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -560,15 +570,15 @@ class WorkerPoolVersionResource:
         *,
         timeout: float | None = None,
     ) -> _types_worker.CapacitySnapshot:
-        """Describe exact Pool-version capacity
+        """Count a Pool version's slots
 
-        Describe capacity for one exact Worker Pool version
+        Count the slots of one Worker Pool version: how many are held, busy and free.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            pool_version: Canonical exact Worker Pool version reference
+            pool_version: The Pool version, written `<service>~<role>@sha256~<digest>`.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -590,16 +600,17 @@ class WorkerPoolVersionResource:
         pool_key: _types_worker.PoolKey | None = None,
         timeout: float | None = None,
     ) -> _types_worker.ObservedPage[_types_worker.PoolVersionView]:
-        """List observed Pool versions
+        """List Pool versions
 
-        List observed Worker Pool versions
+        List the Worker Pool versions Workers have registered with.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             pool_key: Only versions of this Pool.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -627,8 +638,9 @@ class WorkerPoolVersionResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             pool_key: Only versions of this Pool.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -649,15 +661,15 @@ class WorkerPoolVersionResource:
         *,
         timeout: float | None = None,
     ) -> _types_worker.PoolVersionView:
-        """Read an exact Pool version
+        """Read a Pool version
 
-        Read one exact Worker Pool version
+        Read one Worker Pool version: its Pool, the kinds of work it takes, and its slot and lease settings.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            pool_version: Canonical exact Worker Pool version reference
+            pool_version: The Pool version, written `<service>~<role>@sha256~<digest>`.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -691,13 +703,13 @@ class WorkerSlotResource:
     ) -> _types_worker.MutationOutcome[_types_worker.SlotState]:
         """Disable a Worker slot
 
-        Disable Worker slot
+        End a slot now; refused while it has running work.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            slot_id: Canonical Worker slot ULID
+            slot_id: The slot's ID.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -722,13 +734,13 @@ class WorkerSlotResource:
     ) -> _types_worker.MutationOutcome[_types_worker.SlotState]:
         """Drain a Worker slot
 
-        Drain Worker slot
+        Stop a slot taking new work; it ends once its running work finishes.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            slot_id: Canonical Worker slot ULID
+            slot_id: The slot's ID.
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -755,12 +767,15 @@ class WorkerSlotResource:
     ) -> _types_worker.ObservedPage[_types_worker.SlotView]:
         """List Worker slots
 
+        List Worker slots: the places where a Worker runs one piece of work at a time.
+
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             occurrence_id: Only slots of this occurrence.
             pool_key: Only slots of this Pool.
             state: Only slots in this state.
@@ -792,8 +807,9 @@ class WorkerSlotResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             occurrence_id: Only slots of this occurrence.
             pool_key: Only slots of this Pool.
             state: Only slots in this state.
@@ -818,13 +834,13 @@ class WorkerSlotResource:
     ) -> _types_worker.SlotView:
         """Read a Worker slot
 
-        Read one Worker slot
+        Read one Worker slot and where it stands.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            slot_id: Canonical Worker slot ULID
+            slot_id: The slot's ID.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -862,17 +878,20 @@ class WorkerStaleResource:
     ) -> _types_worker.ObservedPage[_types_worker.StaleOccurrenceView]:
         """List stale Worker occurrences
 
+        List occurrences that have not ended but whose lease has run out, because their Worker stopped reporting in.
+
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             pool_key: Only occurrences of this Pool.
-            pool_version: Only occurrences of this exact Pool version.
+            pool_version: Only occurrences of this Pool version.
             state: Only occurrences in this state.
-            owner_component_id: Only occurrences owned by this component.
-            stale_only: Only occurrences whose lease has expired.
+            owner_component_id: Only occurrences of Workers of this platform component.
+            stale_only: Only occurrences that have not ended but whose lease has run out.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -903,13 +922,14 @@ class WorkerStaleResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             pool_key: Only occurrences of this Pool.
-            pool_version: Only occurrences of this exact Pool version.
+            pool_version: Only occurrences of this Pool version.
             state: Only occurrences in this state.
-            owner_component_id: Only occurrences owned by this component.
-            stale_only: Only occurrences whose lease has expired.
+            owner_component_id: Only occurrences of Workers of this platform component.
+            stale_only: Only occurrences that have not ended but whose lease has run out.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -929,7 +949,9 @@ class WorkerStaleResource:
         *,
         timeout: float | None = None,
     ) -> _types_worker.ReconcileResponse:
-        """Reconcile stale Worker occurrences
+        """Mark stale Worker occurrences lost
+
+        Mark occurrences whose lease has run out as lost, and end their running work.
 
         Replay: repeating it has no further effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -969,19 +991,20 @@ class WorkerTransitionResource:
         operation_id: _types_core.OperationId | None = None,
         timeout: float | None = None,
     ) -> _types_worker.ObservedPage[_types_worker.TransitionView]:
-        """List Worker lifecycle transitions
+        """List Worker state changes
 
-        List Worker transition history
+        List the state changes of Worker occurrences, slots and activities, oldest first.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            entity_kind: Only transitions of this entity kind.
-            entity_id: Only transitions of this exact entity.
-            operation_id: Only transitions recorded by this operation.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            entity_kind: Only changes to this kind of item.
+            entity_id: Only changes to the item with this ID.
+            operation_id: Only changes made by this operation.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1010,11 +1033,12 @@ class WorkerTransitionResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
-            entity_kind: Only transitions of this entity kind.
-            entity_id: Only transitions of this exact entity.
-            operation_id: Only transitions recorded by this operation.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            entity_kind: Only changes to this kind of item.
+            entity_id: Only changes to the item with this ID.
+            operation_id: Only changes made by this operation.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1034,15 +1058,15 @@ class WorkerTransitionResource:
         *,
         timeout: float | None = None,
     ) -> _types_worker.TransitionView:
-        """Read Worker transition
+        """Read a Worker state change
 
-        Read one Worker transition-history record
+        Read one state change of a Worker occurrence, slot or activity.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
 
         Args:
-            transition_id: Canonical Worker transition ULID
+            transition_id: The state change's ID.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/CapacityReport.schema.json",
+  "title": "contracts.worker.CapacityReport",
+  "type": "object",
+  "properties": {
+    "versions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.worker.CapacitySnapshot"
+      }
+    },
+    "aggregateDiagnostics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.worker.CapacityAggregate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "snapshotAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versions",
+    "snapshotAt"
+  ],
+  "$defs": {
+    "contracts.worker.CapacitySnapshot": {
+      "type": "object",
+      "properties": {
+        "poolVersion": {
+          "$ref": "#/$defs/contracts.worker.PoolVersionRef"
+        },
+        "configuredSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "liveSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "readySlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occupiedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "drainingSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "fencedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "snapshotAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "poolVersion",
+        "configuredSlots",
+        "liveSlots",
+        "readySlots",
+        "occupiedSlots",
+        "availableSlots",
+        "drainingSlots",
+        "fencedSlots",
+        "snapshotAt"
+      ]
+    },
+    "contracts.worker.PoolVersionRef": {
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.worker.CapacityAggregate": {
+      "type": "object",
+      "properties": {
+        "versionCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "configuredSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "liveSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occupiedSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableSlots": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "versionCount",
+        "configuredSlots",
+        "liveSlots",
+        "occupiedSlots",
+        "availableSlots"
+      ]
+    }
+  }
+}

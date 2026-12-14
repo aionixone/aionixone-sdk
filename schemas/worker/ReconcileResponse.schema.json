@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/ReconcileResponse.schema.json",
+  "title": "contracts.worker.ReconcileResponse",
+  "type": "object",
+  "properties": {
+    "inspected": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "transitioned": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "fencedActivities": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snapshotAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.worker.ReconcileItemResult"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "inspected",
+    "transitioned",
+    "fencedActivities",
+    "snapshotAt",
+    "results"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.worker.ReconcileItemResult": {
+      "type": "object",
+      "properties": {
+        "entityKind": {
+          "$ref": "#/$defs/contracts.worker.WorkerEntityKind"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/contracts.worker.ReconcileItemOutcome"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "entityKind",
+        "entityId",
+        "outcome"
+      ]
+    },
+    "contracts.worker.WorkerEntityKind": {
+      "type": "string",
+      "enum": [
+        "pool-definition",
+        "occurrence",
+        "slot",
+        "activity"
+      ]
+    },
+    "contracts.worker.ReconcileItemOutcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "candidate"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "transitionId": {
+              "$ref": "#/$defs/contracts.worker.TransitionId"
+            },
+            "outcome": {
+              "type": "string",
+              "const": "transitioned"
+            }
+          },
+          "required": [
+            "outcome",
+            "transitionId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "stillLive"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "alreadyTerminal"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "type": "string",
+              "const": "conflict"
+            }
+          },
+          "required": [
+            "outcome"
+          ]
+        }
+      ]
+    },
+    "contracts.worker.TransitionId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

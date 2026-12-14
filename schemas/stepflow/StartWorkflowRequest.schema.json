@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/StartWorkflowRequest.schema.json",
+  "title": "StepflowStartWorkflowRequest",
+  "description": "Request to start an execution of a Durable workflow. The workflow is\nnamed in the path.\n\nMinimal runnable example:\n```json\n{\n  \"input\": {\n    \"orderId\": \"ord-123\"\n  }\n}\n```",
+  "type": "object",
+  "properties": {
+    "input": {
+      "description": "The input of the execution. It has to match the workflow's input\nschema, if it has one."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "input"
+  ]
+}

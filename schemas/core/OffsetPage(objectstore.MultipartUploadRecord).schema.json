@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(objectstore.MultipartUploadRecord).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.objectstore.MultipartUploadRecord>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.objectstore.MultipartUploadRecord"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.objectstore.MultipartUploadRecord": {
+      "description": "An upload of one object in parts: the object's key and metadata, where the\nupload stands, and how many bytes its parts hold so far.",
+      "type": "object",
+      "properties": {
+        "bucketTrn": {
+          "description": "The TRN of the bucket the object goes into.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The object's key, such as `archive/2026-11.zip`.",
+          "type": "string"
+        },
+        "uploadId": {
+          "description": "Names the upload in the calls that add parts, complete it or abort it.",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "The metadata the object gets when the upload completes.",
+          "$ref": "#/$defs/contracts.objectstore.ObjectMetadata"
+        },
+        "userMetadata": {
+          "description": "The user metadata the object gets when the upload completes.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "condition": {
+          "description": "When completing the upload may write the key; checked at completion.",
+          "$ref": "#/$defs/contracts.objectstore.ObjectWriteCondition"
+        },
+        "status": {
+          "description": "Where the upload stands.",
+          "$ref": "#/$defs/contracts.objectstore.MultipartUploadStatus"
+        },
+        "inProgressSize": {
+          "description": "How many bytes the uploaded parts hold together.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "createdAt": {
+          "description": "When the upload was started.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "bucketTrn",
+        "key",
+        "uploadId",
+        "metadata",
+        "condition",
+        "status",
+        "inProgressSize"
+      ]
+    },
+    "contracts.objectstore.ObjectMetadata": {
+      "description": "An object's content type, size, cache control, ETag, last change and\n`X-Robots-Tag`.",
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "description": "The content type, such as `text/csv`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contentLength": {
+          "description": "The size in bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "cacheControl": {
+          "description": "The `Cache-Control` value stored with the object.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "etag": {
+          "description": "Identifies the content, such as `sha256:ba94…`: two objects with the\nsame content have the same ETag.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastModified": {
+          "description": "When the object was last written, its metadata included.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "xRobotsTag": {
+          "description": "The `X-Robots-Tag` value stored with the object.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.objectstore.ObjectWriteCondition": {
+      "description": "When a write may go ahead, judged by what the key holds now. A write that\ndoes not meet it is refused and changes nothing.",
+      "oneOf": [
+        {
+          "description": "Write whatever is at the key.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "any"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Write only if nothing is at the key; an object past its deadline counts\nas nothing. If the key already holds the same content with the same\ncontent type, the write succeeds and returns the object that is there.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ifAbsent"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Write only if the key holds an object whose `version` or `etag` is\nthis value.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ifMatch"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "Write only if the key is empty, or holds an object whose `version` and\n`etag` both differ from this value.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ifNoneMatch"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    },
+    "contracts.objectstore.MultipartUploadStatus": {
+      "description": "Where a multipart upload stands.",
+      "oneOf": [
+        {
+          "description": "Parts may still be uploaded and the upload completed or aborted.",
+          "type": "string",
+          "const": "open"
+        },
+        {
+          "description": "The parts were joined into the object.",
+          "type": "string",
+          "const": "completed"
+        },
+        {
+          "description": "The upload was abandoned; its parts are deleted.",
+          "type": "string",
+          "const": "aborted"
+        }
+      ]
+    }
+  }
+}

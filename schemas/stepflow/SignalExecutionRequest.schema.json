@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/SignalExecutionRequest.schema.json",
+  "title": "StepflowSignalExecutionRequest",
+  "description": "Request to send a signal to one pending wait of an execution.",
+  "type": "object",
+  "properties": {
+    "stepAttemptId": {
+      "description": "The wait to signal, by the ID the execution's list of signal waits\ngives it.",
+      "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+    },
+    "payload": {
+      "description": "The data the signal carries, which becomes the WaitSignal step's\n`result`; absent sends `null`."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "stepAttemptId"
+  ],
+  "$defs": {
+    "contracts.stepflow.StepAttemptId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

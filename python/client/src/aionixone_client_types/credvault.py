@@ -22,7 +22,7 @@ AuthorizeResponse = TypedDict("AuthorizeResponse", {
     "sessionId": Required["str"],
 })
 
-type CredentialMaterialState = Literal["stored", "missing"]
+type CredentialMaterialState = Literal["stored"] | Literal["missing"]
 
 CredentialMaterialSummary = TypedDict("CredentialMaterialSummary", {
     "currentVersionTrn": NotRequired["VersionTrn | None"],
@@ -44,7 +44,7 @@ CredentialResponse = TypedDict("CredentialResponse", {
     "updatedAt": Required["Timestamp"],
 })
 
-type CredentialStatus = Literal["active", "expired"]
+type CredentialStatus = Literal["active"] | Literal["expired"]
 
 CredentialVersionResponse = TypedDict("CredentialVersionResponse", {
     "credentialTrn": Required["str"],
@@ -93,7 +93,7 @@ DeviceTokenStatusRejected = TypedDict("DeviceTokenStatusRejected", {
 
 type DeviceTokenStatus = DeviceTokenStatusPending | DeviceTokenStatusAuthorized | DeviceTokenStatusExpired | DeviceTokenStatusDenied | DeviceTokenStatusRejected
 
-type OAuth2AccountBinding = Literal["none", "sameAccount"]
+type OAuth2AccountBinding = Literal["none"] | Literal["sameAccount"]
 
 OAuth2AuthorizationCondition = TypedDict("OAuth2AuthorizationCondition", {
     "reason": Required["str"],
@@ -120,7 +120,7 @@ OAuth2AuthorizationObservation = TypedDict("OAuth2AuthorizationObservation", {
     "retryAfterAt": NotRequired["Timestamp | None"],
 })
 
-type OAuth2AuthorizationPhase = Literal["authorizationRequired", "active", "expired", "revoked", "error"]
+type OAuth2AuthorizationPhase = Literal["authorizationRequired"] | Literal["active"] | Literal["expired"] | Literal["revoked"] | Literal["error"]
 
 type OAuth2AuthorizationRejection = Literal["authorizationSessionExpired"] | Literal["providerAuthorizationFailed"] | Literal["providerUnavailable"] | Literal["authorizationAdmissionChanged"] | Literal["authorizationInvokeRejected"] | Literal["identitySourceUnsupported"] | Literal["identitySourceUnavailable"] | Literal["identityVerificationFailed"] | Literal["accountBindingMismatch"] | Literal["authorizationGrantRejected"] | Literal["platformFailure"]
 
@@ -169,7 +169,7 @@ OAuth2ClientResponse = TypedDict("OAuth2ClientResponse", {
     "updatedAt": Required["Timestamp"],
 })
 
-type OAuth2ClientSecretState = Literal["stored", "missing"]
+type OAuth2ClientSecretState = Literal["stored"] | Literal["missing"]
 
 OAuth2ClientSecretSummary = TypedDict("OAuth2ClientSecretSummary", {
     "state": Required["OAuth2ClientSecretState"],

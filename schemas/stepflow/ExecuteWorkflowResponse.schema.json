@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecuteWorkflowResponse.schema.json",
+  "title": "contracts.stepflow.ExecuteWorkflowResponse",
+  "description": "The result of an Express execution that succeeded. A failed one returns\nan error instead.",
+  "type": "object",
+  "properties": {
+    "executionId": {
+      "description": "The ID of the Express execution.",
+      "$ref": "#/$defs/contracts.stepflow.ExpressExecutionId"
+    },
+    "workflowVersionTrn": {
+      "description": "The workflow version that ran.",
+      "type": "string"
+    },
+    "output": {
+      "description": "The output of the execution."
+    },
+    "durationMs": {
+      "description": "How long the execution took, in milliseconds.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "executionId",
+    "workflowVersionTrn",
+    "output",
+    "durationMs"
+  ],
+  "$defs": {
+    "contracts.stepflow.ExpressExecutionId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/StepTestResponse.schema.json",
+  "title": "contracts.stepflow.StepTestResponse",
+  "description": "What a step test did: the call the Task made, what it answered, and what\nthe step passes on.",
+  "type": "object",
+  "properties": {
+    "serviceAccountRef": {
+      "description": "The service account the call was made as: the saved workflow's.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.authz.RuntimeServiceAccountTrn"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operationCall": {
+      "description": "The call the Task made, after its input and parameter mappings.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.OperationCall"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operationResult": {
+      "description": "What the called operation answered, before the step's `set` and\n`output` mappings."
+    },
+    "stepInput": {
+      "description": "The input the step ran with."
+    },
+    "stepResult": {
+      "description": "The Task's result, as the step's `set` and `output` mappings read it;\n`null` unless the step succeeded."
+    },
+    "contextAfter": {
+      "description": "What the step passes on to the next step; the input it ran with, unless\nit succeeded."
+    },
+    "varsAfter": {
+      "description": "The workflow variables after the step."
+    },
+    "errorOutput": {
+      "description": "Present when the step failed (`status` is `FAILED`): the failure a\n`catch` mapping reads as `errorOutput` in an execution."
+    },
+    "nextStep": {
+      "description": "The step that comes next, when the step succeeded and names one.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "description": "`SUCCEEDED`, `FAILED`, or `WAITING` when the run the Task's call\nstarted in the called service is still going on.",
+      "$ref": "#/$defs/contracts.stepflow.ExecutionStatus"
+    },
+    "metadata": {
+      "description": "How the call went: the resource, `using` and operation the Task\ncalled, or, while `WAITING`, the TRN of the run it started."
+    },
+    "details": {
+      "description": "Returned with `includeDetails`: where the step is in the definition,\nand the step's input and the workflow variables before it ran."
+    }
+  },
+  "required": [
+    "stepInput",
+    "stepResult",
+    "contextAfter",
+    "varsAfter",
+    "status"
+  ],
+  "$defs": {
+    "contracts.authz.RuntimeServiceAccountTrn": {
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.OperationCall": {
+      "description": "Parameters have exactly the shape of the operation's generated runtime\nrequest (path/query/header/cookie fields and its typed body). No synthetic\nresource is needed for an operation-scoped or cross-service call.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "parameters"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.stepflow.ExecutionStatus": {
+      "description": "Where an execution stands. `QUEUED`: started, no step entered yet.\n`RUNNING`: moving through its steps. `WAITING`: a step waits for\nsomething to finish or arrive, such as a task's call, a timer, a signal,\na child workflow, or the items of a Map step. `CANCELLING`: stopping the\nwork in progress after a cancel request or a deadline. `SUCCEEDED`,\n`FAILED` and `CANCELLED` are final.",
+      "type": "string",
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "SUCCEEDED",
+        "FAILED",
+        "CANCELLED",
+        "CANCELLING",
+        "WAITING"
+      ]
+    }
+  }
+}

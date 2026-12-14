@@ -44,7 +44,7 @@ class LicenseEntitlementResource:
     ) -> _types_product.ProductEntitlementStatus:
         """Activate License online
 
-        Exchange one Vendor activation secret for this deployment's online lease
+        Activate this instance's License with a one-time activation secret from the Vendor Portal
 
         Replay: not declared; an attempt with an unknown result is not retried.
 
@@ -72,7 +72,7 @@ class LicenseEntitlementResource:
     ) -> _types_product.ProductEntitlementStatus:
         """Install offline License lease
 
-        Install one Vendor-signed offline lease for this deployment
+        Install an offline lease, the License file the Vendor issued for this deployment
 
         Replay: not idempotent; an attempt answered with `License_InvalidLease`, `License_WrongDeployment`, `License_ActivationInProgress` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ValidationFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `License_InvalidLease`, `License_WrongDeployment`, `License_ActivationInProgress`.
@@ -126,7 +126,7 @@ class LicenseEntitlementResource:
     ) -> _types_product.ProductEntitlementStatus:
         """Renew online License lease
 
-        Renew this deployment's online lease now
+        Renew this instance's License now, without waiting for its automatic renewal
 
         Replay: not idempotent; an attempt answered with `License_ActivationInProgress`, `License_NotInstalled`, `License_OfflineLeaseNotRenewed` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `License_ActivationInProgress`, `License_NotInstalled`, `License_OfflineLeaseNotRenewed`, `License_VendorUnreachable`, `License_SubscriptionInactive`, `License_Revoked`, `License_InvalidLease`.

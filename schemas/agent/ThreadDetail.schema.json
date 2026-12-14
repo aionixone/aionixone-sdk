@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ThreadDetail.schema.json",
+  "title": "contracts.agent.ThreadDetail",
+  "description": "One thread: its summary and status, how full the model's context is,\nwhether it can run new Turns, and the local workspace it is bound to.",
+  "type": "object",
+  "properties": {
+    "context": {
+      "description": "How full the model's context is in the latest Turn.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.agent.ThreadContextView"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "thread": {
+      "$ref": "#/$defs/contracts.agent.ThreadSummary"
+    },
+    "status": {
+      "$ref": "#/$defs/contracts.agent.ThreadStatus"
+    },
+    "executionAvailability": {
+      "$ref": "#/$defs/contracts.agent.ThreadExecutionAvailability"
+    },
+    "executionBinding": {
+      "$ref": "#/$defs/contracts.agent.AgentExecutionBinding",
+      "default": {
+        "kind": "none"
+      }
+    }
+  },
+  "required": [
+    "thread",
+    "status",
+    "executionAvailability"
+  ],
+  "$defs": {
+    "contracts.agent.ThreadContextView": {
+      "description": "How full the model's context is in a Turn: the size of the Turn's latest\nmodel request, summaries left out, against the Turn's budgets.",
+      "type": "object",
+      "properties": {
+        "turnTrn": {
+          "type": "string"
+        },
+        "asOfSeq": {
+          "description": "The position in the thread's saved history this view is as of.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "budget": {
+          "$ref": "#/$defs/contracts.agent.ContextBudget"
+        },
+        "measurement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.ThreadContextMeasurement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "turnTrn",
+        "asOfSeq",
+        "budget"
+      ]
+    },
+    "contracts.agent.ContextBudget": {
+      "description": "How many tokens a Profile's model requests can take, worked out from the\nmodel's limits and the Profile's settings. The same numbers apply when\nyou preview a draft, save the Profile and run a Turn.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "The most input tokens one request can send: the model's context\nwindow less room for the answer and a safety margin, or its input\nlimit less the margin, whichever is smaller. A Turn keeps the budget it\nstarted with.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "compaction": {
+          "description": "The summarizing budgets; absent when the Profile turns summarizing\noff.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.CompactionBudget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ]
+    },
+    "contracts.agent.CompactionBudget": {
+      "description": "The token budgets of summarizing a thread's history.",
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "description": "The history size above which the Agent summarizes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "keep": {
+          "description": "How many tokens of the latest history stay as they are.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryOutput": {
+          "description": "The most tokens the summary can be.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryInput": {
+          "description": "The most input tokens the summarizing request can send.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "trigger",
+        "keep",
+        "summaryOutput",
+        "summaryInput"
+      ]
+    },
+    "contracts.agent.ThreadContextMeasurement": {
+      "description": "How many input tokens one model request took, estimated or reported.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "description": "The model request measured.",
+          "type": "string"
+        },
+        "sourceHeadSeq": {
+          "description": "The position in the thread's history the request was built from.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "inputTokens": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "basis": {
+          "$ref": "#/$defs/contracts.agent.ThreadContextMeasurementBasis"
+        },
+        "measuredAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "requestId",
+        "sourceHeadSeq",
+        "inputTokens",
+        "basis",
+        "measuredAt"
+      ]
+    },
+    "contracts.agent.ThreadContextMeasurementBasis": {
+      "description": "Where a size comes from: `estimated` before the request was sent, or\n`reported` by the provider afterwards.",
+      "type": "string",
+      "enum": [
+        "estimated",
+        "reported"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.agent.ThreadSummary": {
+      "description": "One thread: its status, title, the tokens its Turns used, and when it was\ncreated, last changed and archived.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.agent.ThreadStatus"
+        },
+        "usage": {
+          "$ref": "#/$defs/contracts.agent.ThreadUsageAggregate"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preview": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "archivedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "status",
+        "usage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "contracts.agent.ThreadStatus": {
+      "description": "Where a thread stands, from its latest Turn: `idle` before its first\nTurn; `running` while a Turn runs or waits to start or continue; waiting\nfor a person to approve a tool call or to answer a question; or how the\nlatest Turn ended: `completed`, `failed`, or `interrupted`, which includes a\ncancelled Turn.",
+      "type": "string",
+      "enum": [
+        "idle",
+        "running",
+        "waiting_for_approval",
+        "waiting_for_user_input",
+        "completed",
+        "failed",
+        "interrupted"
+      ]
+    },
+    "contracts.agent.ThreadUsageAggregate": {
+      "description": "The tokens the thread's ended Turns used, added up.",
+      "type": "object",
+      "properties": {
+        "tokenUsage": {
+          "$ref": "#/$defs/contracts.core.LanguageModelUsage"
+        },
+        "reportedTurns": {
+          "description": "Turns that ended and reported their usage.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unreportedTurns": {
+          "description": "Turns that ended without reporting usage, such as one whose worker\nwas lost; `tokenUsage` leaves out what they used.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tokenUsage",
+        "reportedTurns",
+        "unreportedTurns"
+      ]
+    },
+    "contracts.core.LanguageModelUsage": {
+      "description": "Tokens the model calls used, as the provider reported them.",
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "description": "Input tokens, cached ones included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "cached_input_tokens": {
+          "description": "The part of `input_tokens` the provider served from its cache.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "output_tokens": {
+          "description": "Output tokens, reasoning included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "reasoning_output_tokens": {
+          "description": "The part of `output_tokens` the model spent reasoning.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "total_tokens": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "cached_input_tokens",
+        "output_tokens",
+        "reasoning_output_tokens",
+        "total_tokens"
+      ]
+    },
+    "contracts.agent.ThreadExecutionAvailability": {
+      "description": "Whether the thread can run new Turns. `available`: it can.\n`profile_missing`: its Profile was deleted, or deleted and created again,\nwhich makes it another Profile. `profile_authority_unavailable`: the\nProfile is not bound to the service account it names, so it cannot run.",
+      "type": "string",
+      "enum": [
+        "available",
+        "profile_missing",
+        "profile_authority_unavailable"
+      ]
+    },
+    "contracts.agent.AgentExecutionBinding": {
+      "description": "The local workspace a thread is bound to, if any: its folder, working\ndirectory and the other folders the tools may write to.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "workspaceId": {
+              "type": "string"
+            },
+            "root": {
+              "type": "string"
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "additionalWritableRoots": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "local_workspace"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "workspaceId",
+            "root",
+            "cwd"
+          ]
+        }
+      ]
+    }
+  }
+}

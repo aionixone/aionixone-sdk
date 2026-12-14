@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(aionixhub.AionixHubOperationListItem).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.aionixhub.AionixHubOperationListItem>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationListItem"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubOperationListItem": {
+      "description": "One operation in a list, without its steps.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The operation's TRN.",
+          "type": "string"
+        },
+        "operationId": {
+          "type": "string"
+        },
+        "action": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationAction"
+        },
+        "scope": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationScope"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStatus"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cancelRequestedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "totalSteps": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "completedSteps": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "failedStepId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failedStepResourceKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorSummary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "operationId",
+        "action",
+        "scope",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "totalSteps",
+        "completedSteps"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationAction": {
+      "description": "Whether an operation writes (`apply`) or deletes (`delete`). A package's\n`delete` removes every resource the package manages, then the package.",
+      "type": "string",
+      "enum": [
+        "apply",
+        "delete"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationScope": {
+      "description": "What an operation acts on: a deployment of a package (`package`), or one\nresource on its own (`resource`).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "packageTrn": {
+              "description": "The package's TRN.",
+              "type": "string"
+            },
+            "planId": {
+              "description": "The deployment plan the operation runs.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "package"
+            }
+          },
+          "required": [
+            "kind",
+            "packageTrn",
+            "planId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "targetTrn": {
+              "description": "The resource's TRN.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "resource"
+            }
+          },
+          "required": [
+            "kind",
+            "targetTrn"
+          ]
+        }
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationStatus": {
+      "description": "Where an operation stands: `queued`, `running`, `cancel_requested`, or\nfinished as `succeeded`, `failed`, `cancelled` or `failed_unconfirmed`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancel_requested",
+            "cancelled"
+          ]
+        },
+        {
+          "description": "It failed or was cancelled, and the result of a write to at least one\nresource was lost. Those resources cannot be written again until a new\nplan asks their services what happened.",
+          "type": "string",
+          "const": "failed_unconfirmed"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

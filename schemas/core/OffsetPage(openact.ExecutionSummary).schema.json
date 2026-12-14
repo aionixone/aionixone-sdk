@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(openact.ExecutionSummary).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.openact.ExecutionSummary>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.openact.ExecutionSummary"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.openact.ExecutionSummary": {
+      "description": "A submitted call as the execution list shows it.",
+      "type": "object",
+      "properties": {
+        "executionId": {
+          "description": "The execution's ID.",
+          "type": "string"
+        },
+        "targetTrn": {
+          "description": "The action or MCP tool that was called.",
+          "type": "string"
+        },
+        "workloadKind": {
+          "description": "What was called: `openact.action.execution` for an action,\n`openact.mcp-tool.execution` for an MCP tool.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Where the execution stands.",
+          "$ref": "#/$defs/contracts.core.DurableInvocationStatus"
+        },
+        "startedAt": {
+          "description": "When a worker started the call; absent while it waits in the queue,\nand for a call cancelled before it started.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "description": "When the call finished.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "durationMs": {
+          "description": "Milliseconds from start to finish; absent until both are known.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        }
+      },
+      "required": [
+        "executionId",
+        "targetTrn",
+        "workloadKind",
+        "status"
+      ]
+    },
+    "contracts.core.DurableInvocationStatus": {
+      "description": "Where an invocation is: waiting (`queued`), running (`running`), or ended\nas `succeeded`, `failed`, `cancelled` or `timed_out`.",
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "timed_out"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

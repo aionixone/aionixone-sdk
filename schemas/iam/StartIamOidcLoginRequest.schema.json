@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/StartIamOidcLoginRequest.schema.json",
+  "title": "contracts.iam.StartIamOidcLoginRequest",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "$ref": "#/$defs/contracts.iam.IamIdentityProviderRef"
+    },
+    "flow": {
+      "$ref": "#/$defs/contracts.authn.OidcLoginFlow"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "flow"
+  ],
+  "$defs": {
+    "contracts.iam.IamIdentityProviderRef": {
+      "type": "string"
+    },
+    "contracts.authn.OidcLoginFlow": {
+      "description": "Where a sign-in through an identity provider comes back to: a browser,\nwhich gets a session cookie, or the CLI, listening on a local port.",
+      "oneOf": [
+        {
+          "description": "Back to the browser, with a session cookie.",
+          "type": "object",
+          "properties": {
+            "returnTarget": {
+              "$ref": "#/$defs/contracts.authn.OidcReturnTargetId"
+            },
+            "presentation": {
+              "type": "string",
+              "const": "browser_cookie"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "presentation",
+            "returnTarget"
+          ]
+        },
+        {
+          "description": "Back to the CLI listening at `redirectUri`, with the PKCE challenge\nit made.",
+          "type": "object",
+          "properties": {
+            "redirectUri": {
+              "$ref": "#/$defs/contracts.authn.OidcCliLoopbackRedirectUri"
+            },
+            "pkceChallenge": {
+              "$ref": "#/$defs/contracts.authn.OidcPkceChallenge"
+            },
+            "presentation": {
+              "type": "string",
+              "const": "cli_loopback"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "presentation",
+            "redirectUri",
+            "pkceChallenge"
+          ]
+        }
+      ]
+    },
+    "contracts.authn.OidcReturnTargetId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "contracts.authn.OidcCliLoopbackRedirectUri": {
+      "type": "string",
+      "pattern": "^http://127\\.0\\.0\\.1:[0-9]{1,5}/callback$"
+    },
+    "contracts.authn.OidcPkceChallenge": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+  }
+}

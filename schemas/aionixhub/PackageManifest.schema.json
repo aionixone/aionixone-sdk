@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/PackageManifest.schema.json",
+  "title": "contracts.aionixhub.PackageManifest",
+  "description": "A package manifest: the package's name and release version, the values\na deployment asks for, and the resources the package declares.",
+  "type": "object",
+  "properties": {
+    "manifestVersion": {
+      "$ref": "#/$defs/contracts.aionixhub.PackageManifestVersion"
+    },
+    "name": {
+      "description": "The package's name, the same for all its releases.",
+      "$ref": "#/$defs/contracts.aionixhub.PackageName"
+    },
+    "releaseVersion": {
+      "description": "The version of this content; a successful deployment publishes it as\na release.",
+      "$ref": "#/$defs/contracts.aionixhub.ReleaseVersion"
+    },
+    "license": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.aionixhub.PackageLicense"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "description": {
+      "description": "What the package is for.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tags": {
+      "description": "Text keys with text values; a package list can filter on them.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "annotations": {
+      "description": "Text keys with text values.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "parameterSchema": {
+      "description": "JSON Schema of what a deployment must be given, one property per\nparameter. A property with `x-aionix-secret: true` is a secret\nparameter."
+    },
+    "mappings": {
+      "description": "Named values that expressions read as `mappings.<name>`.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "resources": {
+      "description": "The resources the package declares, by key.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/contracts.aionixhub.PackageResource"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "name",
+    "releaseVersion",
+    "resources"
+  ],
+  "$defs": {
+    "contracts.aionixhub.PackageManifestVersion": {
+      "description": "The manifest format: `aionixone.package/v1`.",
+      "type": "string",
+      "enum": [
+        "aionixone.package/v1"
+      ]
+    },
+    "contracts.aionixhub.PackageName": {
+      "description": "A package's name, such as `orders/checkout`: segments joined by `/`, each a lowercase letter followed by lowercase letters, digits or `-` (`^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*$`). At most 255 bytes.",
+      "type": "string"
+    },
+    "contracts.aionixhub.ReleaseVersion": {
+      "description": "A release version, such as `1.2.0`: a letter or digit, then up to 127 letters, digits, `.`, `_`, `+` or `-` (`^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$`).",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageLicense": {
+      "description": "SPDX license expression for the package content, at most 255 bytes:\nidentifiers from the SPDX license list combined with `AND`, `OR` and\n`WITH`, and `LicenseRef-<name>` for other terms. Identifiers match in any\ncase and operators may be all lowercase; the expression is kept in the\nlist's spelling with uppercase operators.",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageResource": {
+      "description": "One resource a package declares. Any value in its `metadata` and `spec`\nmay be an expression.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "`v1`.",
+          "$ref": "#/$defs/contracts.declarative.ApiVersion"
+        },
+        "service": {
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "resourceType": {
+          "description": "The resource's type within its service, such as `workflow`.",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "The resource's metadata; it must hold `name`. Any value may be an expression; `name` is evaluated before `refs` can be read. Once evaluated, the values must be valid resource metadata.",
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": true
+        },
+        "spec": {
+          "description": "The type's fields."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec"
+      ]
+    },
+    "contracts.declarative.ApiVersion": {
+      "description": "The version of the declaration format. `v1` is the only one.",
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    }
+  }
+}

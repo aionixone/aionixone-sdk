@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_identity/PlatformUserDetail.schema.json",
+  "title": "contracts.platform_identity.PlatformUserDetail",
+  "type": "object",
+  "properties": {
+    "stateRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    },
+    "user": {
+      "$ref": "#/$defs/contracts.platform_identity.PlatformUserView"
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authz.SystemRoleDefinition"
+      }
+    },
+    "hasPasswordAuthenticator": {
+      "description": "Whether the user has a password.",
+      "type": "boolean"
+    },
+    "externalIdentities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.platform_identity.PlatformExternalIdentityView"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "stateRevision",
+    "user",
+    "roles",
+    "hasPasswordAuthenticator",
+    "externalIdentities"
+  ],
+  "$defs": {
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.platform_identity.PlatformUserView": {
+      "description": "A person's account in instance management: their username and whether\nthey can sign in.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "description": "The username the person signs in with.",
+          "$ref": "#/$defs/contracts.core.UserId"
+        },
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.UserStatus"
+        },
+        "securityEpoch": {
+          "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "resourceUid",
+        "status",
+        "securityEpoch"
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "contracts.authz.SystemRoleDefinition": {
+      "description": "One built-in role: who it can be given to, and what it lets them do.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The role's TRN, which a role binding names in `roleRef`.",
+          "type": "string"
+        },
+        "displayName": {
+          "description": "The role's name as Studio and instance management show it.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the role is for.",
+          "type": "string"
+        },
+        "bindingAuthority": {
+          "description": "Where the role is given: `tenant` in an organization, `platform` in\ninstance management.",
+          "$ref": "#/$defs/contracts.principal.IdentityAuthority"
+        },
+        "allowedSubjectKinds": {
+          "description": "The kinds of subject the role can be given to.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.RoleSubjectKind"
+          }
+        },
+        "includes": {
+          "description": "The role this one contains whole, if any.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "adds": {
+          "description": "The access classes this role holds beyond the role it includes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.AccessClass"
+          }
+        },
+        "classes": {
+          "description": "Every access class the role holds: its own and the included role's.\nThe role holds exactly the permissions of these classes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.AccessClass"
+          }
+        },
+        "statements": {
+          "description": "What the role grants, statement by statement.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.authz.BuiltinPolicyStatement"
+          }
+        },
+        "survivalRequirements": {
+          "description": "On the administrator role only: what the people who hold it must still\nbe able to do after any change. A change that would leave no one able\nto is refused, so the last administrator cannot be removed.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/contracts.authz.AuthorizationRequirement%3Ccontracts.authz.PolicyTargetTemplate%3E"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "displayName",
+        "description",
+        "bindingAuthority",
+        "allowedSubjectKinds",
+        "adds",
+        "classes",
+        "statements"
+      ]
+    },
+    "contracts.principal.IdentityAuthority": {
+      "description": "The account owner, independent of a User's name or assigned roles.",
+      "type": "string",
+      "enum": [
+        "platform",
+        "tenant"
+      ]
+    },
+    "contracts.authz.RoleSubjectKind": {
+      "type": "string",
+      "enum": [
+        "user",
+        "serviceAccount",
+        "accessGroup"
+      ]
+    },
+    "contracts.operation.AccessClass": {
+      "description": "The kind of access a permission gives, such as `view` or `admin`. A role\ngrants a set of these kinds.",
+      "oneOf": [
+        {
+          "description": "Reads that return no secret material, sign-in credential details or audit records.",
+          "type": "string",
+          "const": "view"
+        },
+        {
+          "description": "Starts, stops or steers work that is already defined, and manages the records its runs leave.",
+          "type": "string",
+          "const": "run"
+        },
+        {
+          "description": "Creates, changes or deletes stored data.",
+          "type": "string",
+          "const": "write"
+        },
+        {
+          "description": "Creates, changes or deletes definitions and configuration, including writing secrets.",
+          "type": "string",
+          "const": "develop"
+        },
+        {
+          "description": "Reads secret material in the clear.",
+          "type": "string",
+          "const": "secret"
+        },
+        {
+          "description": "Reads, exports or verifies the audit trail.",
+          "type": "string",
+          "const": "audit"
+        },
+        {
+          "description": "Manages identities and authorization, and the settings of a tenant or of the instance.",
+          "type": "string",
+          "const": "admin"
+        }
+      ]
+    },
+    "contracts.authz.BuiltinPolicyStatement": {
+      "description": "One statement of a built-in role, or of the grants of one of the\nplatform's own service accounts. It reads like a statement of an access\npolicy, and can also limit its targets further; an access policy cannot\ncarry one.",
+      "type": "object",
+      "properties": {
+        "sid": {
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/contracts.authz.PolicyEffect"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.OperationId"
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraints": {
+          "description": "Further limits on the targets the statement covers.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.BuiltinTargetConstraint"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sid",
+        "effect",
+        "operations",
+        "targets",
+        "constraints"
+      ]
+    },
+    "contracts.authz.PolicyEffect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.operation.BuiltinTargetConstraint": {
+      "type": "string",
+      "enum": [
+        "SameTenant",
+        "NonSystemManagedTarget",
+        "ManagedOwnerTarget"
+      ]
+    },
+    "contracts.authz.AuthorizationRequirement<contracts.authz.PolicyTargetTemplate>": {
+      "type": "object",
+      "properties": {
+        "requiredOperation": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "target": {
+          "$ref": "#/$defs/contracts.authz.PolicyTargetTemplate"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "requiredOperation",
+        "target"
+      ]
+    },
+    "contracts.authz.PolicyTargetTemplate": {
+      "description": "A target as a built-in role writes it: `*`, or a target in which\n`{tenant}` stands for the organization the role is used in.",
+      "type": "string"
+    },
+    "contracts.platform_identity.PlatformExternalIdentityView": {
+      "description": "A link between an instance management user and their account at an\nidentity provider, which lets them sign in through that provider.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "providerId": {
+          "type": "string"
+        },
+        "externalSubject": {
+          "description": "The user's subject (`sub`) at the provider.",
+          "$ref": "#/$defs/contracts.authn.OidcSubject"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.ExternalIdentityStatus"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "providerId",
+        "externalSubject",
+        "status"
+      ]
+    },
+    "contracts.authn.OidcSubject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[\\x00-\\x7F]{1,255}$"
+    },
+    "contracts.authn.ExternalIdentityStatus": {
+      "type": "string",
+      "enum": [
+        "active",
+        "disabled"
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecutionInspectorRequest.schema.json",
+  "title": "contracts.stepflow.ExecutionInspectorRequest",
+  "type": "object",
+  "properties": {
+    "stepOccurrenceId": {
+      "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+    },
+    "stepAttemptId": {
+      "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+    },
+    "requestedWatermark": {
+      "description": "Read the view as it was at this history position, a `watermark` an\nearlier view returned; absent reads the latest.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.ExecutionInspectorRole"
+      }
+    }
+  },
+  "required": [
+    "stepOccurrenceId",
+    "stepAttemptId",
+    "roles"
+  ],
+  "$defs": {
+    "contracts.stepflow.StepOccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepAttemptId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.ExecutionInspectorRole": {
+      "type": "string",
+      "enum": [
+        "input",
+        "variablesBefore",
+        "runtimeInput",
+        "rawResult",
+        "output",
+        "variablesAfter",
+        "signalPayload"
+      ]
+    }
+  }
+}

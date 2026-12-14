@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubPackageOperationStartRequest.schema.json",
+  "title": "AionixHubPackageOperationStartRequest",
+  "description": "Start a saved deployment plan.",
+  "type": "object",
+  "properties": {
+    "planId": {
+      "description": "The plan to start. A plan runs once.",
+      "type": "string"
+    },
+    "material": {
+      "description": "The sealed value of a secret parameter for each resource that takes\none, keyed by resource key. The keys must be the plan's\n`suppliedInputs`, no more and no fewer; the values are used by this\nrun only.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/contracts.aionixhub.PackageResourceMaterial"
+      }
+    },
+    "stagedMaterials": {
+      "description": "Receipts of files uploaded ahead, keyed by resource key, in place of\nsending the files with this request.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubSourceStagingReceipt"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "planId"
+  ],
+  "$defs": {
+    "contracts.aionixhub.PackageResourceMaterial": {
+      "title": "AionixHubPackageResourceMaterial",
+      "description": "A secret parameter's value for one resource of a package, sealed for that\nresource and sent when a deployment starts. The package, its plans and\nits releases never hold it.",
+      "type": "object",
+      "properties": {
+        "sealed": {
+          "$ref": "#/$defs/contracts.credvault.SealedIngressMaterial"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sealed"
+      ]
+    },
+    "contracts.credvault.SealedIngressMaterial": {
+      "title": "CredVaultSealedIngressMaterial",
+      "description": "A secret value sealed for one credential or OAuth2Client. Only CredVault\ncan open it, and only for that resource, so it is safe to carry in a\ndeployment.",
+      "type": "object",
+      "properties": {
+        "ciphertext": {
+          "description": "The sealed value.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ciphertext"
+      ]
+    },
+    "contracts.aionixhub.AionixHubSourceStagingReceipt": {
+      "description": "The receipt of a checked upload of one resource's files. Pass it when\napplying the resource or starting the deployment, in place of sending\nthe files.",
+      "type": "object",
+      "properties": {
+        "destinationResourceTrn": {
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "object": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubStagedObject"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "destinationResourceTrn",
+        "object"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.aionixhub.AionixHubStagedObject": {
+      "description": "An uploaded bundle of a resource's files, as AionixHub keeps it in object\nstorage for the resource's service to read.",
+      "type": "object",
+      "properties": {
+        "objectTrn": {
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "revision": {
+          "$ref": "#/$defs/contracts.objectstore.ObjectRevision"
+        },
+        "bundleSha256": {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "contentType": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "objectTrn",
+        "revision",
+        "bundleSha256",
+        "sizeBytes",
+        "contentType"
+      ]
+    },
+    "contracts.objectstore.ObjectRevision": {
+      "description": "One write of an object: its `version`, and its `etag` if given. It matches\nonly while the object is still that version, with that ETag if one is\ngiven.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "etag": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    }
+  }
+}

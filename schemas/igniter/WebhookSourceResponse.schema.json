@@ -1,0 +1,880 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/WebhookSourceResponse.schema.json",
+  "title": "Resource",
+  "description": "A webhook source: its declaration, and when it was created and last\nchanged.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "igniter"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "webhook-source"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.WebhookSourceSpec"
+    },
+    "trn": {
+      "description": "The webhook source's TRN, such as\n`trn:igniter:tenant:test0001:webhook-source/support/github-events`.",
+      "type": "string"
+    },
+    "occurrence": {
+      "description": "The resource's UID and generation, from the same read as the\nresource. A caller that edits or deletes what it read sends this back\nas its precondition.",
+      "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+    },
+    "provider": {
+      "description": "The Provider `metadata.providerRef` names, with the name and icon to show\nfor it; absent when no Provider is named or it cannot be found.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.ProviderChip"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "description": "When the webhook source was created.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "updatedAt": {
+      "description": "When the webhook source was last changed.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec",
+    "trn",
+    "occurrence",
+    "createdAt",
+    "updatedAt"
+  ],
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.WebhookSourceSpec": {
+      "description": "What a webhook source declares: how another system's webhook requests\narrive, how they are checked and turned into events, and, if Igniter\nmanages it, how the subscription at that system is set up. A `webhook`\ntrigger names a source and adds its own input, credential and target.",
+      "type": "object",
+      "properties": {
+        "inputSchema": {
+          "description": "The JSON Schema of the `input` each trigger that uses the source\ngives.",
+          "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+        },
+        "protocol": {
+          "description": "How requests arrive and are answered.",
+          "$ref": "#/$defs/contracts.igniter.WebhookProtocol"
+        },
+        "verification": {
+          "description": "How a request is checked to come from the other system.",
+          "$ref": "#/$defs/contracts.igniter.WebhookVerification"
+        },
+        "event": {
+          "description": "How a checked request becomes an event.",
+          "$ref": "#/$defs/contracts.igniter.WebhookEventMapping"
+        },
+        "subscription": {
+          "description": "How Igniter creates and keeps the subscription at the other system\nfor each trigger. Without it, you register each trigger's callback\nURL there yourself.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.igniter.WebhookSubscription"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "inputSchema",
+        "protocol",
+        "verification",
+        "event"
+      ]
+    },
+    "contracts.declarative.SchemaSpec": {
+      "description": "A JSON Schema (draft 2020-12), written in place: an object, or `true` or `false`. It may refer only to its own parts, with `$ref` values that start with `#`. `format` is not checked.",
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "contracts.igniter.WebhookProtocol": {
+      "description": "How a webhook source's requests arrive and are answered.",
+      "type": "object",
+      "properties": {
+        "method": {
+          "description": "The HTTP method notifications arrive with. `GET` takes no body.",
+          "$ref": "#/$defs/contracts.igniter.WebhookMethod"
+        },
+        "body": {
+          "description": "The format and media types of request bodies.",
+          "$ref": "#/$defs/contracts.igniter.WebhookBody"
+        },
+        "maxBodyBytes": {
+          "description": "The largest request body accepted, from 1 to 1048576 bytes, for\nnotifications and handshakes alike.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "responseDeadlineMs": {
+          "description": "How many milliseconds may pass from receiving a request to answering\nit, from 1000 to 10000.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "acknowledgement": {
+          "description": "How a request that was taken in is answered.",
+          "$ref": "#/$defs/contracts.igniter.WebhookAcknowledgement"
+        },
+        "challenge": {
+          "description": "How a handshake request from the other system is recognized and\nanswered, such as when it confirms a new subscription.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.igniter.WebhookChallenge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "body",
+        "maxBodyBytes",
+        "responseDeadlineMs",
+        "acknowledgement"
+      ]
+    },
+    "contracts.igniter.WebhookMethod": {
+      "type": "string",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH"
+      ]
+    },
+    "contracts.igniter.WebhookBody": {
+      "description": "The format and media types of a webhook source's request bodies.",
+      "type": "object",
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/contracts.igniter.WebhookBodyFormat"
+        },
+        "contentTypes": {
+          "description": "The media types accepted, lowercase and without parameters, such as\n`application/json`: 1 to 8 of them, or none for format `none`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "contentTypes"
+      ]
+    },
+    "contracts.igniter.WebhookBodyFormat": {
+      "description": "How a request body is read into `request.body`, which the event\nexpressions see.",
+      "oneOf": [
+        {
+          "description": "No request body; `request.body` is null and contentTypes is empty.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "The body must be JSON; `request.body` is its value.",
+          "type": "string",
+          "const": "json"
+        },
+        {
+          "description": "The body must be UTF-8 text; `request.body` is that string.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "Any bytes. They can be signed and checked, but `request.body` is\nnull.",
+          "type": "string",
+          "const": "binary"
+        },
+        {
+          "description": "`application/x-www-form-urlencoded`: `request.body` has the shape of\n`request.query`, names mapped to their values in order; names are\nkept as sent, bracketed nesting is not inferred.",
+          "type": "string",
+          "const": "form"
+        }
+      ]
+    },
+    "contracts.igniter.WebhookAcknowledgement": {
+      "description": "How a webhook request that was taken in is answered.",
+      "type": "object",
+      "properties": {
+        "statusCode": {
+          "description": "200, 202 or 204; the answer has no body.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "statusCode"
+      ]
+    },
+    "contracts.igniter.WebhookChallenge": {
+      "description": "How a webhook source recognizes a handshake request, such as the one a\nsystem sends to confirm a new subscription, and what it answers.",
+      "type": "object",
+      "properties": {
+        "verification": {
+          "description": "Whether a handshake is checked like any other request before it is\nanswered, or answered without a check. There is no default.",
+          "$ref": "#/$defs/contracts.igniter.WebhookChallengeVerification"
+        },
+        "response": {
+          "description": "A `{% ... %}` expression over `request` that gives `null` when the\nrequest is not a handshake, or the answer to it:\n`{statusCode, contentType, headers, body}`. `headers` is optional and\nmaps names to single string values: at most 16 of them and 8192\nbytes of names and values. Names are case-insensitive, and transport,\nsecurity and platform headers cannot be set.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "verification",
+        "response"
+      ]
+    },
+    "contracts.igniter.WebhookChallengeVerification": {
+      "description": "Whether a webhook handshake is checked before it is answered.",
+      "oneOf": [
+        {
+          "description": "Check it with the source's `verification` before answering.",
+          "type": "string",
+          "const": "source"
+        },
+        {
+          "description": "Answer without a check and without reading the trigger's credential.\nSuch a request never becomes an event.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "contracts.igniter.WebhookVerification": {
+      "description": "How a webhook source checks that a request comes from the other system.",
+      "oneOf": [
+        {
+          "description": "The request carries an HMAC-SHA256 signature, made with a secret the\ntwo systems share.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "description": "The signing secret, as a `{% ... %}` expression over `auth`, the\ntrigger's credential, such as `{% auth.secret %}`."
+            },
+            "signature": {
+              "description": "Where the request carries the signature, and how it is written.",
+              "$ref": "#/$defs/contracts.igniter.WebhookSignature"
+            },
+            "message": {
+              "description": "What was signed, in order: the raw body exactly once, and any\nheaders or fixed text around it; 1 to 8 parts.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.igniter.SignatureMessagePart"
+              }
+            },
+            "freshness": {
+              "description": "Whether the request must carry a recent send time.",
+              "$ref": "#/$defs/contracts.igniter.WebhookFreshness"
+            },
+            "type": {
+              "type": "string",
+              "const": "hmacSha256"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key",
+            "signature",
+            "message",
+            "freshness"
+          ]
+        },
+        {
+          "description": "The request carries an HMAC-SHA1 signature, made with a secret the\ntwo systems share.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "description": "The signing secret, as a `{% ... %}` expression over `auth`, the\ntrigger's credential, such as `{% auth.secret %}`."
+            },
+            "signature": {
+              "description": "Where the request carries the signature, and how it is written.",
+              "$ref": "#/$defs/contracts.igniter.WebhookSignature"
+            },
+            "message": {
+              "description": "What was signed, in order: the raw body exactly once, and any\nheaders or fixed text around it; 1 to 8 parts.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.igniter.SignatureMessagePart"
+              }
+            },
+            "freshness": {
+              "description": "Whether the request must carry a recent send time.",
+              "$ref": "#/$defs/contracts.igniter.WebhookFreshness"
+            },
+            "type": {
+              "type": "string",
+              "const": "hmacSha1"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "key",
+            "signature",
+            "message",
+            "freshness"
+          ]
+        },
+        {
+          "description": "The request carries a shared secret in a header, a query parameter or\na JSON body field, and it must equal `expected`.",
+          "type": "object",
+          "properties": {
+            "location": {
+              "description": "Where the request carries the secret. The event expressions do not\nsee it.",
+              "$ref": "#/$defs/contracts.igniter.WebhookCredentialLocation"
+            },
+            "name": {
+              "description": "The lowercase header name, the query parameter name, or, for a JSON\nbody, the JSON Pointer of the field.",
+              "type": "string"
+            },
+            "expected": {
+              "description": "The value the secret must equal, as a `{% ... %}` expression over\n`auth`, the trigger's credential, such as `{% auth.token %}`."
+            },
+            "type": {
+              "type": "string",
+              "const": "authBinding"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "location",
+            "name",
+            "expected"
+          ]
+        },
+        {
+          "description": "A function decides whether to accept each request.",
+          "type": "object",
+          "properties": {
+            "functionRef": {
+              "description": "The function, named by its TRN. It is called with `request`\n(`method`, `url`, `rawQuery`, `headers` and `bodyBase64`) and returns\n`{\"decision\": \"accept\"}` or `{\"decision\": \"reject\"}`. An accept may\nadd `event` with an `id` and `type`, which the event expressions read\nat `verification.event`.",
+              "type": "string",
+              "x-aionix-reference": true
+            },
+            "type": {
+              "type": "string",
+              "const": "function"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "functionRef"
+          ]
+        },
+        {
+          "description": "No verification: every request is taken as it arrives. It has to be\nchosen explicitly, by whoever accepts that risk.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.igniter.WebhookSignature": {
+      "description": "Where a webhook request carries its signature, and how it is written.",
+      "type": "object",
+      "properties": {
+        "header": {
+          "description": "The lowercase name of the header with the signature. The event\nexpressions do not see it.",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "Text in front of the signature, such as `sha256=`.",
+          "type": "string"
+        },
+        "encoding": {
+          "description": "`hex` or `base64`.",
+          "$ref": "#/$defs/contracts.igniter.SignatureEncoding"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "encoding"
+      ]
+    },
+    "contracts.igniter.SignatureEncoding": {
+      "type": "string",
+      "enum": [
+        "hex",
+        "base64"
+      ]
+    },
+    "contracts.igniter.SignatureMessagePart": {
+      "description": "One part of a signed webhook message: fixed text, or a part of the\nrequest.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.igniter.LiteralMessagePart"
+        },
+        {
+          "$ref": "#/$defs/contracts.igniter.RequestMessagePart"
+        }
+      ]
+    },
+    "contracts.igniter.LiteralMessagePart": {
+      "description": "Fixed text in a signed webhook message.",
+      "type": "object",
+      "properties": {
+        "literal": {
+          "description": "The text, such as `.` between two other parts.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "literal"
+      ]
+    },
+    "contracts.igniter.RequestMessagePart": {
+      "description": "A part of the webhook request in its signed message: the raw body, or\nthe value of one header.",
+      "oneOf": [
+        {
+          "description": "The request body, byte for byte as it arrived.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "const": "rawBody"
+            }
+          },
+          "required": [
+            "from"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The value of one header, which the request must carry exactly once.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The lowercase header name. It cannot be the signature header.",
+              "type": "string"
+            },
+            "from": {
+              "type": "string",
+              "const": "header"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "name"
+          ]
+        }
+      ]
+    },
+    "contracts.igniter.WebhookFreshness": {
+      "description": "Whether a webhook request must carry a recent send time, so that an old\nrequest cannot be sent again.",
+      "oneOf": [
+        {
+          "description": "The send time is not checked.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The request carries its send time in a signed header.",
+          "type": "object",
+          "properties": {
+            "header": {
+              "description": "The lowercase header with the send time in Unix seconds. It must\nalso be one of the signed message's headers.",
+              "type": "string"
+            },
+            "toleranceSeconds": {
+              "description": "How many seconds the send time may differ from now, from 1 to\n3600.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "timestamp"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "header",
+            "toleranceSeconds"
+          ]
+        }
+      ]
+    },
+    "contracts.igniter.WebhookCredentialLocation": {
+      "type": "string",
+      "enum": [
+        "header",
+        "query",
+        "body"
+      ]
+    },
+    "contracts.igniter.WebhookEventMapping": {
+      "description": "How a checked webhook request becomes an event: its ID, type and data,\nand whether to take it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A `{% ... %}` expression over `request` that gives the event's ID at\nthe other system, such as a delivery ID header. A request with an ID\nalready taken in is not delivered again. Without it, every request\nbecomes its own delivery, and the target has to spot repeats itself.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "A `{% ... %}` expression over `request` that gives the event's type,\nsuch as `push`.",
+          "type": "string"
+        },
+        "data": {
+          "description": "A `{% ... %}` expression over `request` that gives the event's data,\nsuch as `{% request.body %}`.",
+          "type": "string"
+        },
+        "filter": {
+          "description": "A `{% ... %}` expression over `event` and `input`, the trigger's\ninput, that gives `true` to take the event or `false` to drop it. A\ndropped event is answered like any other and leaves no record.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "data"
+      ]
+    },
+    "contracts.igniter.WebhookSubscription": {
+      "description": "How Igniter keeps a subscription at the other system for each trigger\nthat uses the webhook source: what the subscription should look like,\nand the calls that read, create, update and delete it. Igniter compares\nwhat `observe` reads with `desiredState` and makes the calls needed to\nmatch them; without `update`, a change is made by deleting and creating\nthe subscription again.\n\nA subscription that the calls report an `expiresAt` for is renewed\nbefore it expires: through `update` when declared, otherwise by delete\nthen create. Any other subscription is read again at a fixed interval\nthe deployment sets.\n\nEach call must return its result directly, such as running an OpenAct\naction or a function; an operation that only starts work, such as\n`openact.action.submit`, is refused. The calls name no connection or\ncredential: each trigger gives its own with `using`.\n\nEach call gets `input` (the trigger's input), `desiredState` and\n`context`: `triggerTrn`, `callbackUrl`, `operationId`, `callback` (which\ncall this is) and `remoteId`, the subscription's ID at the other system\nonce it is known; `update` and `delete` always get it.",
+      "type": "object",
+      "properties": {
+        "desiredState": {
+          "description": "What the subscription should look like, as JSON in which `{% ... %}`\nexpressions read `input` (the trigger's input) and `context`\n(`triggerTrn`, `callbackUrl`). `observe` returns the subscription in\nthe same shape, so the two can be compared."
+        },
+        "mutablePaths": {
+          "description": "JSON Pointers into `desiredState` for the values `update` can change\nin place; any other change is made by deleting and creating the\nsubscription again. At most 16, and only with `update`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16
+        },
+        "callbackTimeoutMs": {
+          "description": "How many milliseconds one call may take, from 1000 to 30000.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "observe": {
+          "description": "The call that reads the subscription. It returns\n`{\"outcome\": \"present\", \"remoteId\", \"observed\", \"expiresAt\"}` with\n`expiresAt` optional, `{\"outcome\": \"absent\"}`, `{\"outcome\":\n\"unknown\", \"reason\"}` when it cannot tell, or `{\"outcome\":\n\"ambiguous\", \"remoteIds\"}` when it finds more than one.",
+          "$ref": "#/$defs/contracts.core.OperationReference"
+        },
+        "create": {
+          "description": "The call that creates the subscription. It returns\n`{\"outcome\": \"applied\", \"remoteId\"}`, with an optional `expiresAt`.",
+          "$ref": "#/$defs/contracts.core.OperationReference"
+        },
+        "update": {
+          "description": "The call that changes the subscription in place, or renews it. It\nreturns what `create` returns.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delete": {
+          "description": "The call that deletes the subscription. It returns\n`{\"outcome\": \"applied\"}`, or `{\"outcome\": \"alreadyAbsent\"}`.",
+          "$ref": "#/$defs/contracts.core.OperationReference"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "desiredState",
+        "callbackTimeoutMs",
+        "observe",
+        "create",
+        "delete"
+      ]
+    },
+    "contracts.core.OperationReference": {
+      "description": "A call to one operation: which operation, the resource it acts on, and\nthe connection, credential or bucket the call uses.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.OperationUsing": {
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "description": "The TRN of the connection the call goes through. It names no version:\nthe connection is used as it is now.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "fileStorage": {
+          "description": "Where the files the call produces are stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.FileStorageTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.FileStorageTarget": {
+      "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The TRN of the bucket the files are stored in. It names no version.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "prefix": {
+          "description": "Where in the bucket the files go, such as `reports/daily/`: one or more\nparts, each ending in `/`; no part is `.` or `..`. Without it, files go\nat the top of the bucket.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:(?:[^/.]|\\.[^/.]|\\.\\.[^/])[^/]*/)+$"
+        },
+        "fileName": {
+          "description": "The file name to give the stored file, in place of any name the other\nsystem gives. It is not blank, has no `/`, and is not `.` or `..`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[^/]*[^\\s/.][^/]*|\\.{3,}|[.\\s]*\\s[.\\s]*\\.[.\\s]*|[.\\s]*\\.[.\\s]*\\s[.\\s]*)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

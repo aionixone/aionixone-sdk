@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamClientAuthorizationAnswer.schema.json",
+  "title": "contracts.iam.IamClientAuthorizationAnswer",
+  "description": "Where the browser goes with the answer: back to the client. After an\nallowance the address carries the authorization code, so it is not printed.",
+  "type": "object",
+  "properties": {
+    "redirectTo": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "redirectTo"
+  ]
+}

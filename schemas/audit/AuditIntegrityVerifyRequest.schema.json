@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/audit/AuditIntegrityVerifyRequest.schema.json",
+  "title": "contracts.audit.AuditIntegrityVerifyRequest",
+  "type": "object",
+  "properties": {
+    "startSequence": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "endSequence": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "startSequence",
+    "endSequence"
+  ]
+}

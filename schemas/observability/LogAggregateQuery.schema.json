@@ -1,0 +1,585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/LogAggregateQuery.schema.json",
+  "title": "contracts.observability.LogAggregateQuery",
+  "type": "object",
+  "properties": {
+    "filter": {
+      "description": "Use the same selection as the detail query. Omit limit, order and cursor.",
+      "$ref": "#/$defs/contracts.observability.LogQuery"
+    },
+    "includeLevelBuckets": {
+      "description": "Return zero-filled series for every log level using the same filter as the total.",
+      "type": "boolean"
+    },
+    "dimensions": {
+      "description": "Count service, level, eventName or outcome. Each facet ignores its own inclusion and exclusion.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.LogDimension"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "filter"
+  ],
+  "$defs": {
+    "contracts.observability.LogQuery": {
+      "description": "Multi-value fields shared by inclusion and exclusion. Each accepts up to 100 values.",
+      "type": "object",
+      "properties": {
+        "timeRange": {
+          "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+        },
+        "services": {
+          "description": "Match any selected service. Omit or send an empty list for all services.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "levels": {
+          "description": "Match any selected level, combined with all other dimensions by AND.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.LogLevel"
+          }
+        },
+        "eventNames": {
+          "description": "Match any exact event name. Omit or send an empty list for all names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outcomes": {
+          "description": "Exact values of aionix.outcome. Outcomes are not inferred from event names or HTTP codes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failureStages": {
+          "description": "Exact reported failure stages. An absent stage does not match unknown.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.FailureStage"
+          }
+        },
+        "exclude": {
+          "description": "Remove rows matching any of these values. Missing attributes survive exclusion.",
+          "$ref": "#/$defs/contracts.observability.LogSelection"
+        },
+        "componentId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operationId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "route": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resourceTrn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workloadId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executionRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.LogExecutionRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "description": "Exact location of a single ungrouped row in this filter.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.LogPosition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attemptId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workerId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slotId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtimeId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "traceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.TraceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spanId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "Match a case-insensitive substring of the event name or message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "search": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySearchFilter"
+          }
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "cursor": {
+          "description": "Opaque continuation of this fixed history query. Omit for the first page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.SortOrder"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "timeRange"
+      ]
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.observability.LogLevel": {
+      "type": "string",
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    },
+    "contracts.observability.FailureStage": {
+      "description": "Where a piece of work failed.",
+      "oneOf": [
+        {
+          "description": "Before it was accepted or started, such as when it did not start in\ntime or was refused.",
+          "type": "string",
+          "const": "admission"
+        },
+        {
+          "description": "In its input.",
+          "type": "string",
+          "const": "input"
+        },
+        {
+          "description": "While it was being made ready to run.",
+          "type": "string",
+          "const": "preparation"
+        },
+        {
+          "description": "While it ran.",
+          "type": "string",
+          "const": "execution"
+        },
+        {
+          "description": "In a system it called.",
+          "type": "string",
+          "const": "downstream"
+        },
+        {
+          "description": "While its result was being recorded or confirmed.",
+          "type": "string",
+          "const": "settlement"
+        },
+        {
+          "description": "Not known.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "contracts.observability.LogSelection": {
+      "description": "Multi-value fields shared by inclusion and exclusion. Each accepts up to 100 values.",
+      "type": "object",
+      "properties": {
+        "services": {
+          "description": "Match any selected service. Omit or send an empty list for all services.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "levels": {
+          "description": "Match any selected level, combined with all other dimensions by AND.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.LogLevel"
+          }
+        },
+        "eventNames": {
+          "description": "Match any exact event name. Omit or send an empty list for all names.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outcomes": {
+          "description": "Exact values of aionix.outcome. Outcomes are not inferred from event names or HTTP codes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "failureStages": {
+          "description": "Exact reported failure stages. An absent stage does not match unknown.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.FailureStage"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.observability.LogExecutionRef": {
+      "description": "Always interpreted inside the authorized tenant.",
+      "type": "object",
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "occurrence": {
+          "$ref": "#/$defs/contracts.observability.LogExecutionOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "executionId",
+        "occurrence"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.observability.LogExecutionOccurrence": {
+      "description": "The owner supplies the existing identity of this occurrence, never its target TRN.\nExpress execution names are themselves minted per run.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "resource"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "assignment"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.EphemeralAssignmentId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agent_run"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.RunId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "express"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.EphemeralAssignmentId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.RunId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.observability.LogPosition": {
+      "type": "object",
+      "properties": {
+        "micros": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "digest": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "micros",
+        "digest"
+      ]
+    },
+    "contracts.core.TraceId": {
+      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+      "type": "string"
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.observability.ObservabilitySearchFilter": {
+      "description": "Keep only entries whose field has this value.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "The field to match.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySearchField"
+        },
+        "value": {
+          "description": "The value it must have, written as the entries show it; it must not\nbe empty.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ]
+    },
+    "contracts.observability.ObservabilitySearchField": {
+      "description": "A field a search filter can match. Which fields a store can search is\nlisted in its `searchableFields`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "kind",
+            "stream",
+            "service",
+            "component_id",
+            "operation_id",
+            "route",
+            "resource_trn",
+            "workload_id",
+            "execution_id",
+            "attempt_id",
+            "worker_id",
+            "slot_id",
+            "runtime_id",
+            "trace_id",
+            "span_id",
+            "request_id",
+            "correlation_id",
+            "event_type",
+            "status",
+            "error_code"
+          ]
+        },
+        {
+          "description": "Exact three-digit response code (100–599) on an HTTP completion log.",
+          "type": "string",
+          "const": "http_status_code"
+        }
+      ]
+    },
+    "contracts.observability.SortOrder": {
+      "description": "Whether the oldest or the newest entries come first.",
+      "oneOf": [
+        {
+          "description": "Oldest first.",
+          "type": "string",
+          "const": "asc"
+        },
+        {
+          "description": "Newest first.",
+          "type": "string",
+          "const": "desc"
+        }
+      ]
+    },
+    "contracts.observability.LogDimension": {
+      "type": "string",
+      "enum": [
+        "service",
+        "level",
+        "componentId",
+        "eventName",
+        "outcome"
+      ]
+    }
+  }
+}

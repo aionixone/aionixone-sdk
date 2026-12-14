@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamPrincipalReferencePage.schema.json",
+  "title": "contracts.iam.IamPrincipalReferencePage",
+  "description": "One page of the active references that name a principal.",
+  "type": "object",
+  "properties": {
+    "observedIamRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    },
+    "principal": {
+      "$ref": "#/$defs/contracts.iam.IamPrincipalView"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.iam.IamPrincipalReferenceView%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "observedIamRevision",
+    "principal",
+    "page"
+  ],
+  "$defs": {
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.iam.IamPrincipalView": {
+      "description": "The user, service account or access group the list is about. A user\ncarries its status and a service account whether it is enabled; an access\ngroup has neither.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resourceUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "status": {
+              "$ref": "#/$defs/contracts.authn.UserStatus"
+            },
+            "kind": {
+              "type": "string",
+              "const": "user"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn",
+            "resourceUid",
+            "status"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resourceUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "kind": {
+              "type": "string",
+              "const": "serviceAccount"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn",
+            "resourceUid",
+            "enabled"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resourceUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "kind": {
+              "type": "string",
+              "const": "accessGroup"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn",
+            "resourceUid"
+          ]
+        }
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.core.ForwardCursorPage<contracts.iam.IamPrincipalReferenceView>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.IamPrincipalReferenceView"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.iam.IamPrincipalReferenceView": {
+      "description": "One resource that names the principal: the resource, the field that names\nit, and how. A user cannot be retired while a resource names it; a service\naccount or access group can be deleted all the same.",
+      "type": "object",
+      "properties": {
+        "ownerTrn": {
+          "description": "The resource that names the principal.",
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "relationPath": {
+          "description": "The field of that resource, such as `subjects.users[*]`.",
+          "type": "string"
+        },
+        "relationKind": {
+          "$ref": "#/$defs/contracts.iam.IamRelationKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ownerTrn",
+        "relationPath",
+        "relationKind"
+      ]
+    },
+    "contracts.iam.IamRelationKind": {
+      "description": "How a resource refers to another.",
+      "oneOf": [
+        {
+          "description": "A field that has to name an existing resource, such as an access\ngroup's members.",
+          "type": "string",
+          "const": "strongResourceRef"
+        },
+        {
+          "description": "A subject of a role binding or an access policy.",
+          "type": "string",
+          "const": "authorizationSubject"
+        },
+        {
+          "description": "A role binding's role.",
+          "type": "string",
+          "const": "systemRoleRef"
+        },
+        {
+          "description": "A target of an access policy statement.",
+          "type": "string",
+          "const": "authorizationTarget"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/MetricSummaryQuery.schema.json",
+  "title": "contracts.core.MetricSummaryQuery",
+  "description": "Which metrics to summarize: a time window, a service, groups of metrics,\nand fields to break the summary down by. The operation called decides\nwhether the summary covers one tenant or the whole platform.",
+  "type": "object",
+  "properties": {
+    "timeRange": {
+      "description": "The window to summarize.",
+      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+    },
+    "service": {
+      "description": "Only this service.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metricClasses": {
+      "description": "Only these groups of metrics.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.MetricSummaryClass"
+      }
+    },
+    "dimensions": {
+      "description": "Fields to break the summary down by.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.MetricSummaryDimension"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "timeRange"
+  ],
+  "$defs": {
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.MetricSummaryClass": {
+      "description": "A group of metrics to summarize, such as HTTP requests, storage or queues.",
+      "type": "string",
+      "enum": [
+        "http",
+        "storage",
+        "runtime",
+        "dlq",
+        "queue",
+        "ingestion",
+        "lifecycle",
+        "dependency",
+        "error"
+      ]
+    },
+    "contracts.core.MetricSummaryDimension": {
+      "description": "A field to break a metrics summary down by.",
+      "type": "string",
+      "enum": [
+        "service",
+        "exporter",
+        "operation",
+        "outcome",
+        "error_code"
+      ]
+    }
+  }
+}

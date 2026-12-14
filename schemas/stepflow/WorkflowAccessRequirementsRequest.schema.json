@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/WorkflowAccessRequirementsRequest.schema.json",
+  "title": "contracts.stepflow.WorkflowAccessRequirementsRequest",
+  "description": "Which definition to list the permissions of: the saved workflow's current\nversion, or with `content` a definition that is not saved yet.",
+  "type": "object",
+  "properties": {
+    "content": {
+      "description": "A definition to list the permissions of instead of the saved one.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.stepflow.WorkflowAccessContent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.stepflow.WorkflowAccessContent": {
+      "description": "A workflow definition that is not saved yet.",
+      "type": "object",
+      "properties": {
+        "definition": {
+          "description": "The definition, as you have it now."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "definition"
+      ]
+    }
+  }
+}

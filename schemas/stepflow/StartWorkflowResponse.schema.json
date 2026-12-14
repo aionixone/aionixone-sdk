@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/StartWorkflowResponse.schema.json",
+  "title": "contracts.stepflow.StartWorkflowResponse",
+  "description": "The execution a start created. It runs in the background; read it to\nfollow its status.",
+  "type": "object",
+  "properties": {
+    "runTrn": {
+      "description": "The TRN of the new execution.",
+      "type": "string"
+    },
+    "runId": {
+      "description": "The ID of the new execution, the last part of its TRN.",
+      "type": "string"
+    },
+    "accepted": {
+      "description": "Always `true`: the execution was accepted.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "runTrn",
+    "runId",
+    "accepted"
+  ]
+}

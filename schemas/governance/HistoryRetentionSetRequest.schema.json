@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/governance/HistoryRetentionSetRequest.schema.json",
+  "title": "contracts.governance.HistoryRetentionSetRequest",
+  "description": "An administrator's selection: whole days within the allowed range, against the\nselection revision it read.",
+  "type": "object",
+  "properties": {
+    "selectedSeconds": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "expectedSelectionRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "selectedSeconds",
+    "expectedSelectionRevision"
+  ]
+}

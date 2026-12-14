@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/DeclarativeFunctionResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "aionixfn"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "function"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.FunctionSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.FunctionSpec": {
+      "description": "What a function declares: the code to run, its runtime and entry point,\nthe Layers it uses, and how it runs.",
+      "type": "object",
+      "properties": {
+        "serviceAccountRef": {
+          "description": "The service account the function runs as, such as\n`trn:iam:tenant:test0001:service-account/orders/runner`. Set it when\nthe function calls the platform: its calls carry the account's\npermissions, which you grant to the account, not here. Without one the\nfunction gets no credentials, and every call it makes to the platform\nis refused.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.authz.RuntimeServiceAccountTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtime": {
+          "description": "The runtime that runs the code: `bun1`, `deno2` or `python3.14`.",
+          "$ref": "#/$defs/contracts.aionixfn.RuntimeId"
+        },
+        "handler": {
+          "description": "The entry point, in colon format. For `bun1` and `deno2` it is a module\nfile and one of its exports: `main.ts:handler`, `main.ts:default`.\nFor `python3.14` it is a module and a function: `main:handler`.",
+          "type": "string"
+        },
+        "layerRefs": {
+          "description": "The Layers the function uses, up to 5, each named by TRN. A TRN without\na version uses the Layer's current version at each call; one ending in\n`:v<n>` always uses that version. The order does not matter: Layers\nnever override each other, and two Layers that provide the same file\nor package cannot be used together.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixfn.LayerReference"
+          },
+          "maxItems": 5
+        },
+        "env": {
+          "description": "Text settings the handler reads from `context.env`. Each version keeps\nthe values it was published with. They are used as written: never\nevaluated as expressions, and never set as environment variables of\nthe process.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "inputSchema": {
+          "description": "A JSON Schema (draft 2020-12) for the function's input. Every submit\nand execute checks its input against the schema of the version it\nruns; input that does not match is refused with\n`InputSchemaViolation`, and nothing is queued or run.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution": {
+          "description": "How the function runs: its execution profile, such as\n`aionixfn-local` or `aionixfn-isolated`, its resource class, its time\nlimit for each run, and how many runs may go at once. What you leave\nout takes the instance's defaults; the time limit is 30 seconds\nunless you set one, and cannot be more than the instance allows.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ProfiledWorkloadExecutionPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "description": "Where the function's code is: a directory, a ZIP file or a single file\nin the package. When you apply the declaration, the code is uploaded\nand published as a version; calls always run a published version,\nnever these files.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.AionixFnSourceSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "handler"
+      ]
+    },
+    "contracts.authz.RuntimeServiceAccountTrn": {
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.aionixfn.RuntimeId": {
+      "description": "The runtime that runs the code: `bun1`, `deno2` or `python3.14`. Each language has one version, which the ID names.",
+      "type": "string"
+    },
+    "contracts.aionixfn.LayerReference": {
+      "description": "A Layer a function uses, named by its TRN, such as\n`trn:aionixfn:tenant:test0001:layer/orders/text-deps`. Without a version,\neach call uses the Layer's current version when the call is made; with\n`:v<n>` at the end, it always uses that version.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.SchemaSpec": {
+      "description": "A JSON Schema (draft 2020-12), written in place: an object, or `true` or `false`. It may refer only to its own parts, with `$ref` values that start with `#`. `format` is not checked.",
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "contracts.core.ProfiledWorkloadExecutionPolicy": {
+      "description": "How a workload runs: the execution profile and resource class that decide\nwhere it runs, its time limit for each run, and how many runs may go at\nonce. A profile or resource class left out takes the instance's default.",
+      "type": "object",
+      "properties": {
+        "profile": {
+          "description": "The execution profile to run under, by name; without one, the\ninstance's default profile.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionProfileName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceClass": {
+          "description": "The resource class to run in; it decides which workers take the runs.\nIts limits on CPU, memory, processes, scratch space and open files\napply only when runs are isolated; otherwise the class only chooses\nthe workers.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkerResourceClass"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeout": {
+          "description": "How long each run may take. Absent, the execution profile's default\napplies; it may not be longer than the profile's maximum.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkloadExecutionTimeout"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "concurrency": {
+          "description": "How many runs may go at once. Absent, there is no limit for this\nworkload.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkloadExecutionConcurrency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.core.ExecutionProfileName": {
+      "type": "string"
+    },
+    "contracts.core.WorkerResourceClass": {
+      "description": "How much CPU, memory and scratch space one function call may use. A call\nruns only in a pool of its class; a function that names no class gets the\ninstance's default, `standard` unless the instance sets another. On one\nmachine the class chooses the pool but is not enforced as a limit; the\nisolated installation on Linux enforces it.",
+      "type": "string",
+      "enum": [
+        "micro",
+        "small",
+        "smallPlus",
+        "standard",
+        "standardPlus",
+        "large",
+        "xlarge"
+      ]
+    },
+    "contracts.core.WorkloadExecutionTimeout": {
+      "description": "How long each run of a workload may take.",
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "description": "The time limit in seconds, at least 1.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "seconds"
+      ]
+    },
+    "contracts.core.WorkloadExecutionConcurrency": {
+      "description": "How many runs of a workload may go at once, and what happens to a run\npast that.",
+      "type": "object",
+      "properties": {
+        "limit": {
+          "description": "How many runs may go at once, at least 1; zero is refused.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "overflow": {
+          "description": "What happens to a run when `limit` runs are already going.",
+          "$ref": "#/$defs/contracts.core.WorkloadExecutionConcurrencyOverflow"
+        }
+      },
+      "required": [
+        "limit",
+        "overflow"
+      ]
+    },
+    "contracts.core.WorkloadExecutionConcurrencyOverflow": {
+      "oneOf": [
+        {
+          "description": "It waits for a run to finish. A call whose caller waits for the\nresult fails if no place frees in time.",
+          "type": "string",
+          "const": "queue"
+        },
+        {
+          "description": "It is refused at once.",
+          "type": "string",
+          "const": "reject"
+        }
+      ]
+    },
+    "contracts.declarative.AionixFnSourceSpec": {
+      "description": "Where code to upload is, as a path inside the package: a directory, a ZIP\nfile, or a single source file. The CLI or Studio uploads it when the\ndeclaration is applied.",
+      "oneOf": [
+        {
+          "description": "A directory, which the CLI or Studio packages before uploading it.",
+          "type": "object",
+          "properties": {
+            "location": {
+              "description": "The directory's path inside the package.",
+              "$ref": "#/$defs/contracts.declarative.PackagePath"
+            },
+            "type": {
+              "type": "string",
+              "const": "directory"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "location"
+          ]
+        },
+        {
+          "description": "A ZIP file, which the CLI or Studio uploads as it is.",
+          "type": "object",
+          "properties": {
+            "location": {
+              "description": "The ZIP file's path inside the package.",
+              "$ref": "#/$defs/contracts.declarative.PackagePath"
+            },
+            "type": {
+              "type": "string",
+              "const": "zip"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "location"
+          ]
+        },
+        {
+          "description": "A single source file, which the CLI or Studio packages before\nuploading it. Only a function takes one; a Layer takes a directory\nor a ZIP file.",
+          "type": "object",
+          "properties": {
+            "location": {
+              "description": "The file's path inside the package.",
+              "$ref": "#/$defs/contracts.declarative.PackagePath"
+            },
+            "type": {
+              "type": "string",
+              "const": "file"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "location"
+          ]
+        }
+      ]
+    },
+    "contracts.declarative.PackagePath": {
+      "description": "A path inside a package, relative to its root, with `/` between its parts, such as `src/main.ts`. It cannot be absolute, start with a drive letter, use `\\`, contain `.`, `..` or empty parts, end with `/`, or have spaces around it; it is at most 1024 bytes and 32 parts long.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$"
+    }
+  }
+}

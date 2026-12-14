@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/ProcessMetricQuery.schema.json",
+  "title": "contracts.observability.ProcessMetricQuery",
+  "description": "Which platform processes to read, over which window, and at most how\nmany points.",
+  "type": "object",
+  "properties": {
+    "targets": {
+      "description": "The processes to read, from 1 to 32, each once.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+      }
+    },
+    "timeRange": {
+      "description": "The window to read, at most 24 hours and ending no later than now;\nabsent reads the instance's default window up to now.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maxPoints": {
+      "description": "The most points to return, from 2 to 600 and 600 by default, counting\nboth ends of the window; the server picks the spacing between them.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "targets"
+  ],
+  "$defs": {
+    "contracts.observability.OperationalMetricProcessTarget": {
+      "description": "One running platform process: which part of the platform it is, the\ncluster it runs in, and its own ID.",
+      "type": "object",
+      "properties": {
+        "identity": {
+          "description": "Which part of the platform it is.",
+          "$ref": "#/$defs/contracts.principal.PlatformProcessIdentity"
+        },
+        "clusterId": {
+          "description": "The cluster it runs in.",
+          "$ref": "#/$defs/contracts.core.ClusterId"
+        },
+        "nodeId": {
+          "description": "The ID of this one process, which tells it apart from the other\nprocesses of the same component.",
+          "$ref": "#/$defs/contracts.core.NodeId"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "clusterId",
+        "nodeId"
+      ]
+    },
+    "contracts.principal.PlatformProcessIdentity": {
+      "description": "Which part of the platform a process is: its component, such as\n`control-api`, and its kind. It stays the same when the process restarts.",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.principal.PlatformProcessKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "kind"
+      ]
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.principal.PlatformProcessKind": {
+      "description": "The kind of a platform process: `control-api`, `worker`, `runtime`,\n`local-operator` or `supervisor`.",
+      "type": "string",
+      "enum": [
+        "control-api",
+        "worker",
+        "runtime",
+        "local-operator",
+        "supervisor"
+      ]
+    },
+    "contracts.core.ClusterId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.NodeId": {
+      "description": "The ID of one platform process.",
+      "type": "string"
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

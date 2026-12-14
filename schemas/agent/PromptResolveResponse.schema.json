@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/PromptResolveResponse.schema.json",
+  "title": "contracts.agent.PromptResolveResponse",
+  "type": "object",
+  "properties": {
+    "identity": {
+      "$ref": "#/$defs/contracts.agent.PromptResolveIdentity"
+    }
+  },
+  "required": [
+    "identity"
+  ],
+  "$defs": {
+    "contracts.agent.PromptResolveIdentity": {
+      "description": "Which Profile and Prompt version a request uses.",
+      "type": "object",
+      "properties": {
+        "profileTrn": {
+          "description": "The Profile, when the Prompt was found through a Turn.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "description": "The Prompt version; absent when there is no Prompt.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.agent.PromptArtifactIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "contracts.agent.PromptArtifactIdentity": {
+      "description": "One Prompt version: the Prompt, the version, how it was chosen, and the\ndigest of its content.",
+      "type": "object",
+      "properties": {
+        "promptTrn": {
+          "type": "string"
+        },
+        "promptVersionTrn": {
+          "type": "string"
+        },
+        "promptName": {
+          "type": "string"
+        },
+        "selectedBy": {
+          "$ref": "#/$defs/contracts.agent.PromptArtifactResolvedVia"
+        },
+        "artifactDigest": {
+          "description": "The digest of the version's content.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "promptTrn",
+        "promptVersionTrn",
+        "promptName",
+        "selectedBy",
+        "artifactDigest"
+      ]
+    },
+    "contracts.agent.PromptArtifactResolvedVia": {
+      "description": "How a Prompt version was chosen: `prompt_current` as the Prompt's\ncurrent version, or `version` because its TRN named that version.",
+      "type": "string",
+      "enum": [
+        "prompt_current",
+        "version"
+      ]
+    }
+  }
+}

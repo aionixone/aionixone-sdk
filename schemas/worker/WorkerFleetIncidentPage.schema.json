@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/WorkerFleetIncidentPage.schema.json",
+  "title": "contracts.worker.WorkerFleetIncidentPage",
+  "description": "One page of recent Worker incidents, from both sources, newest first.",
+  "type": "object",
+  "properties": {
+    "status": {
+      "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+    },
+    "windowStartAt": {
+      "description": "The start of the time window: `startAt`, or the default window when\nabsent. Incidents at this time are included.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "snapshotAt": {
+      "description": "The end of the time window; every page of this list ends here.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.worker.WorkerFleetIncident%3E"
+    },
+    "evidence": {
+      "$ref": "#/$defs/contracts.worker.WorkerFleetIncidentEvidence"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "windowStartAt",
+    "snapshotAt",
+    "page",
+    "evidence"
+  ],
+  "$defs": {
+    "contracts.core.ObservabilityReadinessStatus": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "degraded",
+        "unavailable",
+        "unproven"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ForwardCursorPage<contracts.worker.WorkerFleetIncident>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.WorkerFleetIncident"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.worker.WorkerFleetIncident": {
+      "description": "One thing that happened to a Worker process, its work or an occurrence.",
+      "type": "object",
+      "properties": {
+        "incidentId": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetIncidentKind"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "process": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.WorkerFleetProcessRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roleComponentId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurrenceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.OccurrenceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "restartAttempt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "reasonCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetIncidentSource"
+        },
+        "sourceFactId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "incidentId",
+        "kind",
+        "occurredAt",
+        "source",
+        "sourceFactId"
+      ]
+    },
+    "contracts.worker.WorkerFleetIncidentKind": {
+      "description": "What happened in a Worker incident.",
+      "type": "string",
+      "enum": [
+        "occurrence_lease_lost",
+        "drain_requested",
+        "drain_completed",
+        "occurrence_disabled",
+        "occurrence_ready",
+        "activity_expired",
+        "activity_fenced",
+        "role_started",
+        "role_stopped",
+        "process_exited",
+        "restart_scheduled",
+        "restart_spawn_succeeded",
+        "restart_spawn_failed",
+        "restart_escalated",
+        "process_ready"
+      ]
+    },
+    "contracts.worker.WorkerFleetProcessRef": {
+      "description": "One Worker process: which component it runs, the cluster it runs in,\nand its own ID.",
+      "type": "object",
+      "properties": {
+        "identity": {
+          "description": "The platform component the process runs, and what kind of process it\nis.",
+          "$ref": "#/$defs/contracts.principal.PlatformProcessIdentity"
+        },
+        "clusterId": {
+          "description": "The cluster the process runs in.",
+          "$ref": "#/$defs/contracts.core.ClusterId"
+        },
+        "nodeId": {
+          "description": "The ID of this one process, which tells it apart from the other\nprocesses of the same component.",
+          "$ref": "#/$defs/contracts.core.NodeId"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "clusterId",
+        "nodeId"
+      ]
+    },
+    "contracts.principal.PlatformProcessIdentity": {
+      "description": "Which part of the platform a process is: its component, such as\n`control-api`, and its kind. It stays the same when the process restarts.",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.principal.PlatformProcessKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "kind"
+      ]
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.principal.PlatformProcessKind": {
+      "description": "The kind of a platform process: `control-api`, `worker`, `runtime`,\n`local-operator` or `supervisor`.",
+      "type": "string",
+      "enum": [
+        "control-api",
+        "worker",
+        "runtime",
+        "local-operator",
+        "supervisor"
+      ]
+    },
+    "contracts.core.ClusterId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.NodeId": {
+      "description": "The ID of one platform process.",
+      "type": "string"
+    },
+    "contracts.worker.OccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.WorkerFleetIncidentSource": {
+      "description": "Where a Worker incident was recorded: in the Worker occurrence history, or\namong the process events.",
+      "type": "string",
+      "enum": [
+        "workerTransition",
+        "operationalEvent"
+      ]
+    },
+    "contracts.worker.WorkerFleetIncidentEvidence": {
+      "description": "Whether each source of Worker incidents could be read.",
+      "type": "object",
+      "properties": {
+        "workerTransition": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
+        },
+        "operationalEvent": {
+          "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workerTransition",
+        "operationalEvent"
+      ]
+    },
+    "contracts.worker.WorkerFleetSourceEvidence": {
+      "description": "Whether one source of the Worker fleet could be read, and when.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "Whether the source could be read.",
+          "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+        },
+        "observedAt": {
+          "description": "When the source was last checked, where it says.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "description": "A fingerprint of the instance's process plan; present only for that\nsource.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    }
+  }
+}

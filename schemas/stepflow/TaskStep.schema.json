@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/TaskStep.schema.json",
+  "title": "contracts.stepflow.TaskStep",
+  "description": "Calls one platform operation, such as invoking a function or an action,\nand passes its result on.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "end": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": null
+    },
+    "operationId": {
+      "description": "The operation this Task calls.",
+      "$ref": "#/$defs/contracts.core.OperationId"
+    },
+    "resourceRef": {
+      "description": "The target resource: a literal TRN; a tenant-local reference, which is\nthe variable part of the operation's resource addressing such as\n`weather:v3` and names that resource in the Workflow's own tenant; or a\n`{% %}` expression evaluated before the Task runs, from `input`, `vars`\nand `context`. Absent for an operation-scoped operation.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "using": {
+      "description": "The resources the call uses, for an operation whose call binding\ndeclares them.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.stepflow.TaskUsing"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "completion": {
+      "description": "For an operation that goes on working after it answers, such as a\nsubmitted function call or a started workflow, whether the step waits\nfor the end of that work: `terminal` waits, which only a durable\nworkflow can do; `response` goes on as soon as the call is accepted.\nRequired for such an operation, and not allowed for one that answers\nwith its result.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.operation.StepflowTaskCompletion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "parameters": true,
+    "set": true,
+    "output": true,
+    "retry": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.RetryPolicy"
+      },
+      "default": null
+    },
+    "catch": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.CatchPolicy"
+      },
+      "default": null
+    },
+    "timeoutSeconds": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        {
+          "description": "A mapping expression that resolves to a positive integer timeout.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "operationId"
+  ],
+  "$defs": {
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.stepflow.TaskUsing": {
+      "description": "The resources a Task's call uses: the Connection, the material its\nbinding reads, and where the files it produces are stored. Each reference\nis a literal TRN, a name in the Workflow's own tenant, or a `{% %}`\nexpression evaluated before the Task runs, from `input`, `vars` and\n`context`. At most one material is written; its field names its type.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "credentialRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "oauth2AuthorizationRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileStorage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.TaskFileStorage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.stepflow.TaskFileStorage": {
+      "description": "Where a Task's call stores the files it produces. A `{% %}` member is\nevaluated before the Task runs, from `input`, `vars` and `context`.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The bucket: a literal bucket TRN without a version, a bucket name in\nthe Workflow's own tenant, or a `{% %}` mapping expression.",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "The stable prefix inside the bucket, path segments each ending in\n`/`: a literal or a `{% %}` mapping expression.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileName": {
+          "description": "The file name the stored file carries, without `/`, taking precedence\nover any name the remote system gives: a literal or a `{% %}` mapping\nexpression.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.operation.StepflowTaskCompletion": {
+      "description": "Whether a `task` step waits for the end of the work its operation goes on\ndoing after it answers: `terminal` waits, and `response` goes on as soon\nas the call is accepted.",
+      "type": "string",
+      "enum": [
+        "response",
+        "terminal"
+      ]
+    },
+    "contracts.stepflow.RetryPolicy": {
+      "description": "Retry policy configuration",
+      "type": "object",
+      "properties": {
+        "errorTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "errorCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "intervalSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": null
+        },
+        "backoffRate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "minimum": 1,
+          "default": null
+        },
+        "maxRetries": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": null
+        },
+        "maxDelaySeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1,
+          "maximum": 4294967295,
+          "default": null
+        },
+        "jitterStrategy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.JitterStrategy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.stepflow.JitterStrategy": {
+      "type": "string",
+      "enum": [
+        "none",
+        "full"
+      ]
+    },
+    "contracts.stepflow.CatchPolicy": {
+      "description": "Catch policy configuration",
+      "type": "object",
+      "properties": {
+        "errorTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "errorCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "set": {
+          "description": "Workflow variable assignments evaluated on the selected failure path."
+        },
+        "output": {
+          "description": "Input mapping for the Catch target Step."
+        },
+        "next": {
+          "description": "The step to go to after the failure is caught. To end the run there,\nname a `succeed` or `fail` step.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "next"
+      ]
+    }
+  }
+}

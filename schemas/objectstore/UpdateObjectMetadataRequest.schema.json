@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/UpdateObjectMetadataRequest.schema.json",
+  "title": "contracts.objectstore.UpdateObjectMetadataRequest",
+  "description": "Change an object's metadata. Each field is left as it is, or set to a new\nvalue or none. The change gives the object a new `version`, so a read or\na signed link that names the old one fails; the object keeps its deadline.",
+  "type": "object",
+  "properties": {
+    "contentType": {
+      "description": "The content type. A bucket with `allowedMimeTypes` needs one it\naccepts.",
+      "$ref": "#/$defs/contracts.objectstore.NullableStringFieldPatch",
+      "default": {
+        "kind": "unchanged"
+      }
+    },
+    "cacheControl": {
+      "description": "The `Cache-Control` value.",
+      "$ref": "#/$defs/contracts.objectstore.NullableStringFieldPatch",
+      "default": {
+        "kind": "unchanged"
+      }
+    },
+    "xRobotsTag": {
+      "description": "The `X-Robots-Tag` value.",
+      "$ref": "#/$defs/contracts.objectstore.NullableStringFieldPatch",
+      "default": {
+        "kind": "unchanged"
+      }
+    },
+    "userMetadata": {
+      "description": "Your own key and value pairs, replaced as a whole.",
+      "$ref": "#/$defs/contracts.objectstore.NullableUserMetadataFieldPatch",
+      "default": {
+        "kind": "unchanged"
+      }
+    }
+  },
+  "$defs": {
+    "contracts.objectstore.NullableStringFieldPatch": {
+      "description": "A change to one metadata field: leave it, set it, or clear it.",
+      "oneOf": [
+        {
+          "description": "Leave the field as it is.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "unchanged"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Set the field to this value, or clear it with `null`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "set"
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    },
+    "contracts.objectstore.NullableUserMetadataFieldPatch": {
+      "description": "A change to an object's user metadata: leave it, replace it, or clear it.",
+      "oneOf": [
+        {
+          "description": "Leave the user metadata as it is.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "unchanged"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Replace all of it with these pairs, or clear it with `null`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "set"
+            },
+            "value": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    }
+  }
+}

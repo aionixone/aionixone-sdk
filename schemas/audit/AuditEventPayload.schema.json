@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/audit/AuditEventPayload.schema.json",
+  "title": "contracts.audit.AuditEventPayload",
+  "description": "An audit event's payload, with the schema it follows and its digest.\nReading it needs its own permission.",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "$ref": "#/$defs/contracts.core.EventId"
+    },
+    "schema": {
+      "$ref": "#/$defs/contracts.audit.AuditPayloadSchemaIdentity"
+    },
+    "digest": {
+      "type": "string"
+    },
+    "sizeBytes": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "value": true
+  },
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "schema",
+    "digest",
+    "sizeBytes",
+    "value"
+  ],
+  "$defs": {
+    "contracts.core.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.audit.AuditPayloadSchemaIdentity": {
+      "description": "Which schema an audit event's payload follows.",
+      "type": "object",
+      "properties": {
+        "typeId": {
+          "description": "The payload's type.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The schema's version.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "digest": {
+          "description": "A digest of the schema, which changes when the schema does.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "typeId",
+        "version",
+        "digest"
+      ]
+    }
+  }
+}

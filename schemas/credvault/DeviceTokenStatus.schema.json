@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/DeviceTokenStatus.schema.json",
+  "title": "contracts.credvault.DeviceTokenStatus",
+  "description": "Where a device-code sign-in stands.",
+  "oneOf": [
+    {
+      "description": "The user has not finished yet; poll again after `retryAfter` seconds.",
+      "type": "object",
+      "properties": {
+        "retryAfter": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "const": "pending"
+        }
+      },
+      "required": [
+        "status",
+        "retryAfter"
+      ]
+    },
+    {
+      "description": "The user signed in, and the OAuth2Authorization in\n`oauth2AuthorizationTrn` now holds tokens.",
+      "type": "object",
+      "properties": {
+        "oauth2AuthorizationTrn": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "const": "authorized"
+        }
+      },
+      "required": [
+        "status",
+        "oauth2AuthorizationTrn"
+      ]
+    },
+    {
+      "description": "The device code expired before the user signed in.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "expired"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    {
+      "description": "The user declined at the provider.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "denied"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    {
+      "description": "The sign-in was turned down; `reasonCode` says why.",
+      "type": "object",
+      "properties": {
+        "reasonCode": {
+          "$ref": "#/$defs/contracts.credvault.OAuth2AuthorizationRejection"
+        },
+        "status": {
+          "type": "string",
+          "const": "rejected"
+        }
+      },
+      "required": [
+        "status",
+        "reasonCode"
+      ]
+    }
+  ],
+  "$defs": {
+    "contracts.credvault.OAuth2AuthorizationRejection": {
+      "description": "Why a sign-in for an OAuth2Authorization was turned down after it started.\n\nThe browser callback and device-code polling report the same reasons, so\nyou can tell a provider refusal apart from an identity check that could not\nrun, an identity check that failed, or an account that does not match.",
+      "oneOf": [
+        {
+          "description": "The sign-in took too long: its session expired before the provider\nsent the user back.",
+          "type": "string",
+          "const": "authorizationSessionExpired"
+        },
+        {
+          "description": "The provider refused consent or refused to issue tokens.",
+          "type": "string",
+          "const": "providerAuthorizationFailed"
+        },
+        {
+          "description": "The provider could not be reached, or failed, while the sign-in was\nbeing completed.",
+          "type": "string",
+          "const": "providerUnavailable"
+        },
+        {
+          "description": "The OAuth2Authorization or its OAuth2Client was changed, deleted or\nsigned in again while this sign-in was in progress. Start it again.",
+          "type": "string",
+          "const": "authorizationAdmissionChanged"
+        },
+        {
+          "description": "The user who started the sign-in is no longer allowed to authorize\nthis OAuth2Authorization.",
+          "type": "string",
+          "const": "authorizationInvokeRejected"
+        },
+        {
+          "description": "The OAuth2Client's identity source cannot be used as configured.",
+          "type": "string",
+          "const": "identitySourceUnsupported"
+        },
+        {
+          "description": "The identity source did not answer in time.",
+          "type": "string",
+          "const": "identitySourceUnavailable"
+        },
+        {
+          "description": "The identity source answered, but its answer could not be verified.",
+          "type": "string",
+          "const": "identityVerificationFailed"
+        },
+        {
+          "description": "The signed-in provider account is not the one this\nOAuth2Authorization is bound to.",
+          "type": "string",
+          "const": "accountBindingMismatch"
+        },
+        {
+          "description": "The callback was incomplete, or the OAuth2Client's configuration or\nclient secret cannot complete the sign-in.",
+          "type": "string",
+          "const": "authorizationGrantRejected"
+        },
+        {
+          "description": "CredVault itself failed while completing the sign-in. The provider's\none-time code is used up, so start the sign-in again.",
+          "type": "string",
+          "const": "platformFailure"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamManagedUserResponse.schema.json",
+  "title": "contracts.iam.IamManagedUserResponse",
+  "description": "One exact managed User observed against the authorization snapshot revision.",
+  "type": "object",
+  "properties": {
+    "observedIamRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    },
+    "member": {
+      "$ref": "#/$defs/contracts.iam.IamManagedUserView"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "observedIamRevision",
+    "member"
+  ],
+  "$defs": {
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.iam.IamManagedUserView": {
+      "description": "A user as an administrator manages them: the user, how they can sign in,\nhow many grants reach them, and what can be done with them now.",
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/contracts.iam.IamUserView"
+        },
+        "authentication": {
+          "$ref": "#/$defs/contracts.iam.IamUserAuthenticationSummary"
+        },
+        "access": {
+          "$ref": "#/$defs/contracts.iam.IamUserAccessSummary"
+        },
+        "availableActions": {
+          "description": "The operations that can be applied to the user in their current state.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.OperationId"
+          }
+        },
+        "hasRemovalBlockers": {
+          "description": "Whether resources still name the user, so that the user cannot be\nretired.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "authentication",
+        "access",
+        "availableActions",
+        "hasRemovalBlockers"
+      ]
+    },
+    "contracts.iam.IamUserView": {
+      "description": "A person's account in an organization: who they are and whether they can\nsign in.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "userId": {
+          "description": "The username the person signs in with.",
+          "$ref": "#/$defs/contracts.core.UserId"
+        },
+        "userTrn": {
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.UserStatus"
+        },
+        "securityEpoch": {
+          "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "userId",
+        "userTrn",
+        "resourceUid",
+        "status",
+        "securityEpoch"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "contracts.iam.IamUserAuthenticationSummary": {
+      "description": "How the user can sign in: with a password, through an identity provider,\nor not yet at all.",
+      "type": "object",
+      "properties": {
+        "password": {
+          "description": "The user's password, when they have one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.iam.IamPasswordAuthenticatorSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "activeExternalIdentityCount": {
+          "description": "How many active identity provider links the user can sign in through.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "hasUsableAuthenticator": {
+          "description": "Whether the user has any way to sign in.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "password",
+        "activeExternalIdentityCount",
+        "hasUsableAuthenticator"
+      ]
+    },
+    "contracts.iam.IamPasswordAuthenticatorSummary": {
+      "description": "That the user has a password, and when it was last set. The password\nitself is never returned.",
+      "type": "object",
+      "properties": {
+        "updatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "updatedAt"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.iam.IamUserAccessSummary": {
+      "description": "How many grants reach the user: one for each role binding or access policy\nand each way it reaches them. A policy with deny statements counts; the\ngrants every user has on their own account do not.",
+      "type": "object",
+      "properties": {
+        "accessGrantCount": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "accessGrantCount"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    }
+  }
+}

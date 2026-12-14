@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/TriggerValidateResponse.schema.json",
+  "title": "contracts.igniter.TriggerValidateResponse",
+  "description": "Whether a trigger declaration is valid, and what is wrong with it if not.",
+  "type": "object",
+  "properties": {
+    "valid": {
+      "description": "Whether the declaration is valid.",
+      "type": "boolean"
+    },
+    "errors": {
+      "description": "What is wrong with it; empty when it is valid.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.igniter.ValidationError"
+      }
+    }
+  },
+  "required": [
+    "valid"
+  ],
+  "$defs": {
+    "contracts.igniter.ValidationError": {
+      "description": "One problem in a trigger declaration.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "Where the problem is, such as `metadata.name` or `spec.source.poll`.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What is wrong.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "message"
+      ]
+    }
+  }
+}

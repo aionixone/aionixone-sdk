@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/product/ProductEntitlementStatus.schema.json",
+  "title": "contracts.product.ProductEntitlementStatus",
+  "description": "Where the instance's License stands, whether it is an online License or\nan offline lease, and when it renews and ends.",
+  "type": "object",
+  "properties": {
+    "state": {
+      "$ref": "#/$defs/contracts.product.ProductEntitlementState"
+    },
+    "mode": {
+      "description": "`online` for a License the instance renews with the Vendor, `offline`\nfor an offline lease.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.product.ProductEntitlementMode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "refreshAfter": {
+      "description": "When the instance next renews the License.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "validUntil": {
+      "description": "When the License ends if it is not renewed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "graceUntil": {
+      "description": "In `grace-vendor-unavailable` only: when commercial access ends unless\nthe Vendor can be reached again.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "featuresPermittedUntil": {
+      "description": "Until when commercial features stay available: `validUntil` while the\nLicense is active or renewing, `graceUntil` in the grace, and absent\notherwise.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deploymentBound": {
+      "description": "Whether the License was issued for this deployment.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "state",
+    "deploymentBound"
+  ],
+  "$defs": {
+    "contracts.product.ProductEntitlementState": {
+      "description": "Where the instance's License stands. `absent`: no License is installed.\n`active`: commercial access. `refresh-due`: renewal is due and the\ninstance is renewing. `grace-vendor-unavailable`: the License ran out\nwhile the Vendor could not be reached, and access goes on for up to three\ndays more. `expired`: the License ran out. `revoked`: it was revoked in the\nVendor Portal. `invalid`: the instance cannot trust what it holds.",
+      "type": "string",
+      "enum": [
+        "absent",
+        "active",
+        "refresh-due",
+        "grace-vendor-unavailable",
+        "expired",
+        "revoked",
+        "invalid"
+      ]
+    },
+    "contracts.product.ProductEntitlementMode": {
+      "type": "string",
+      "enum": [
+        "online",
+        "offline"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

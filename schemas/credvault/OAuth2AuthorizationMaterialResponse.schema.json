@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/OAuth2AuthorizationMaterialResponse.schema.json",
+  "title": "contracts.credvault.OAuth2AuthorizationMaterialResponse",
+  "description": "The tokens an OAuth2Authorization holds, in plain form.",
+  "type": "object",
+  "properties": {
+    "oauth2AuthorizationTrn": {
+      "description": "The authorization's TRN.",
+      "type": "string"
+    },
+    "material": {
+      "description": "The tokens: `accessToken` and `tokenType`, and when the provider gave\nthem, `refreshToken`, `idToken`, `scopes`, expiry times and other\n`attributes`.",
+      "$ref": "#/$defs/contracts.credvault.ResolvedCredentialMaterial"
+    },
+    "expiresAt": {
+      "description": "When the access token expires; absent when the provider gave no\nexpiry.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "oauth2AuthorizationTrn",
+    "material"
+  ],
+  "$defs": {
+    "contracts.credvault.ResolvedCredentialMaterial": {
+      "title": "CredVaultResolvedCredentialMaterial",
+      "description": "A secret value in plain form, as the calls that reveal secrets return it.",
+      "type": "object",
+      "properties": {
+        "data": {
+          "description": "The secret value as a JSON object. For a credential it is the\n`material` the credential was given, such as `{ \"apiKey\": \"...\" }`;\nfor an OAuth2Authorization it holds the tokens, such as `accessToken`\nand `tokenType`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "data"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

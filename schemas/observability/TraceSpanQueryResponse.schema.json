@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/TraceSpanQueryResponse.schema.json",
+  "title": "contracts.observability.TraceSpanQueryResponse",
+  "type": "object",
+  "properties": {
+    "traceId": {
+      "$ref": "#/$defs/contracts.core.TraceId"
+    },
+    "tenant": {
+      "$ref": "#/$defs/contracts.core.TenantId"
+    },
+    "timeRange": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.TraceSpanRecord"
+      }
+    },
+    "partial": {
+      "description": "Whether steps may be missing, because of sampling, what you may see,\nor the time window.",
+      "type": "boolean"
+    },
+    "truncated": {
+      "description": "Whether there were more steps you may see than `limit` allowed.",
+      "type": "boolean"
+    },
+    "source": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityQuerySource"
+    },
+    "capability": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityBackendCapability"
+    }
+  },
+  "required": [
+    "traceId",
+    "tenant",
+    "timeRange",
+    "items",
+    "partial",
+    "truncated",
+    "source",
+    "capability"
+  ],
+  "$defs": {
+    "contracts.core.TraceId": {
+      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+      "type": "string"
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.observability.TraceSpanRecord": {
+      "type": "object",
+      "properties": {
+        "spanId": {
+          "type": "string"
+        },
+        "parentSpanId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.TraceSpanLink"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.observability.PlatformSpanKind"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "durationMs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.observability.TraceSpanStatus"
+        },
+        "resource": {
+          "$ref": "#/$defs/contracts.observability.LogResource"
+        },
+        "context": {
+          "$ref": "#/$defs/contracts.observability.LogContext"
+        },
+        "resourceTrn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.PublicFailure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attributes": {
+          "description": "Other values recorded for the step, stored as text; the fields above\nare not repeated here.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "spanId",
+        "links",
+        "name",
+        "kind",
+        "startedAt",
+        "endedAt",
+        "durationMs",
+        "status",
+        "resource",
+        "context",
+        "attributes"
+      ]
+    },
+    "contracts.observability.TraceSpanLink": {
+      "type": "object",
+      "properties": {
+        "traceId": {
+          "$ref": "#/$defs/contracts.core.TraceId"
+        },
+        "spanId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "traceId",
+        "spanId"
+      ]
+    },
+    "contracts.observability.PlatformSpanKind": {
+      "type": "string",
+      "enum": [
+        "inbound_request",
+        "outbound_dependency",
+        "runtime_execution",
+        "queue_dispatch",
+        "database_operation"
+      ]
+    },
+    "contracts.observability.TraceSpanStatus": {
+      "description": "A step's OpenTelemetry status, which can differ from its outcome, such\nas for a cancellation.",
+      "type": "string",
+      "enum": [
+        "unset",
+        "ok",
+        "error"
+      ]
+    },
+    "contracts.observability.LogResource": {
+      "description": "The program that wrote a log entry.",
+      "type": "object",
+      "properties": {
+        "service.name": {
+          "description": "The name the program reports itself under.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service.name"
+      ]
+    },
+    "contracts.observability.LogContext": {
+      "description": "What the entry was written for, when known: the service, component and\noperation, the request, and the work, worker and slot that ran it.",
+      "type": "object",
+      "properties": {
+        "aionix.service": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.component": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.operation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.request.id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.workload.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.attempt.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.worker.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.slot.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.runtime.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.observability.PublicFailure": {
+      "description": "Why a piece of work failed, in words meant for the people who read the\nentry, and where it failed.",
+      "type": "object",
+      "properties": {
+        "message": {
+          "description": "What went wrong and what to do, up to 1024 bytes.",
+          "type": "string"
+        },
+        "stage": {
+          "description": "Where it failed.",
+          "$ref": "#/$defs/contracts.observability.FailureStage"
+        }
+      },
+      "required": [
+        "message",
+        "stage"
+      ]
+    },
+    "contracts.observability.FailureStage": {
+      "description": "Where a piece of work failed.",
+      "oneOf": [
+        {
+          "description": "Before it was accepted or started, such as when it did not start in\ntime or was refused.",
+          "type": "string",
+          "const": "admission"
+        },
+        {
+          "description": "In its input.",
+          "type": "string",
+          "const": "input"
+        },
+        {
+          "description": "While it was being made ready to run.",
+          "type": "string",
+          "const": "preparation"
+        },
+        {
+          "description": "While it ran.",
+          "type": "string",
+          "const": "execution"
+        },
+        {
+          "description": "In a system it called.",
+          "type": "string",
+          "const": "downstream"
+        },
+        {
+          "description": "While its result was being recorded or confirmed.",
+          "type": "string",
+          "const": "settlement"
+        },
+        {
+          "description": "Not known.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "contracts.observability.ObservabilityQuerySource": {
+      "type": "string",
+      "enum": [
+        "local_files",
+        "external_backend",
+        "derived_summary"
+      ]
+    },
+    "contracts.observability.ObservabilityBackendCapability": {
+      "description": "What the store that answered a query can do: the kinds of data it can\nquery, what it can delete, and whether it is known to answer.",
+      "type": "object",
+      "properties": {
+        "signals": {
+          "description": "What it can do with each kind of data.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalQueryCapability"
+          }
+        },
+        "purge": {
+          "description": "What it can delete.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityPurgeCapability"
+        },
+        "proofStatus": {
+          "description": "Whether it is known to answer.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityCapabilityProofStatus"
+        }
+      },
+      "required": [
+        "purge",
+        "proofStatus"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalQueryCapability": {
+      "description": "What a store can do with one kind of data: whether it can be queried and\nsummarized, how long it is kept, which fields can be searched, and the\nlargest page and time window one query may ask for.",
+      "type": "object",
+      "properties": {
+        "signal": {
+          "description": "The kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+        },
+        "query": {
+          "description": "Whether it can be queried.",
+          "type": "boolean"
+        },
+        "summary": {
+          "description": "Whether it can be summarized.",
+          "type": "boolean"
+        },
+        "retention": {
+          "description": "How long it is kept.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalRetentionCapability"
+          }
+        },
+        "searchableFields": {
+          "description": "The fields a search filter can match.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySearchField"
+          }
+        },
+        "cursorPagination": {
+          "description": "Whether results come in pages read with `nextCursor`.",
+          "type": "boolean"
+        },
+        "textSearch": {
+          "description": "Whether a query can search the text of an entry.",
+          "type": "boolean"
+        },
+        "maxLimit": {
+          "description": "The most entries one page may hold.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxWindowMinutes": {
+          "description": "The longest time window one query may cover, in minutes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "proofStatus": {
+          "description": "Whether the store is known to answer for this kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityCapabilityProofStatus"
+        }
+      },
+      "required": [
+        "signal",
+        "query",
+        "summary",
+        "cursorPagination",
+        "textSearch",
+        "proofStatus"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalKind": {
+      "type": "string",
+      "enum": [
+        "logs",
+        "typed_events",
+        "traces",
+        "metrics",
+        "rollups"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalRetentionCapability": {
+      "description": "How many days a store keeps one kind of data.",
+      "type": "object",
+      "properties": {
+        "signal": {
+          "description": "The kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+        },
+        "retentionClass": {
+          "description": "The class of data the days apply to.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityRetentionClass"
+        },
+        "retentionDays": {
+          "description": "How many days it is kept.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "signal",
+        "retentionClass",
+        "retentionDays"
+      ]
+    },
+    "contracts.observability.ObservabilityRetentionClass": {
+      "type": "string",
+      "enum": [
+        "debug",
+        "operational",
+        "diagnostic",
+        "analytical_rollup"
+      ]
+    },
+    "contracts.observability.ObservabilitySearchField": {
+      "description": "A field a search filter can match. Which fields a store can search is\nlisted in its `searchableFields`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "kind",
+            "stream",
+            "service",
+            "component_id",
+            "operation_id",
+            "route",
+            "resource_trn",
+            "workload_id",
+            "execution_id",
+            "attempt_id",
+            "worker_id",
+            "slot_id",
+            "runtime_id",
+            "trace_id",
+            "span_id",
+            "request_id",
+            "correlation_id",
+            "event_type",
+            "status",
+            "error_code"
+          ]
+        },
+        {
+          "description": "Exact three-digit response code (100–599) on an HTTP completion log.",
+          "type": "string",
+          "const": "http_status_code"
+        }
+      ]
+    },
+    "contracts.observability.ObservabilityCapabilityProofStatus": {
+      "description": "Whether a store is known to answer.",
+      "oneOf": [
+        {
+          "description": "It is set up and answers.",
+          "type": "string",
+          "const": "proven"
+        },
+        {
+          "description": "Whether it answers could not be confirmed.",
+          "type": "string",
+          "const": "unproven"
+        },
+        {
+          "description": "It cannot be reached.",
+          "type": "string",
+          "const": "unavailable"
+        }
+      ]
+    },
+    "contracts.observability.ObservabilityPurgeCapability": {
+      "description": "Which kinds of data a store can delete on request.",
+      "type": "object",
+      "properties": {
+        "supportedSignals": {
+          "description": "The kinds it can delete.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+          }
+        },
+        "unsupportedSignals": {
+          "description": "The kinds it cannot delete.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+          }
+        }
+      }
+    }
+  }
+}

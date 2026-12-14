@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/CancelExecutionResponse.schema.json",
+  "title": "contracts.stepflow.CancelExecutionResponse",
+  "description": "A cancel the execution accepted. The execution is `CANCELLING` until the\nwork in progress stops, then `CANCELLED`.",
+  "type": "object",
+  "properties": {
+    "cancelled": {
+      "description": "Always `true`: the cancel was accepted.",
+      "type": "boolean"
+    },
+    "runTrn": {
+      "description": "The TRN of the execution.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cancelled",
+    "runTrn"
+  ]
+}

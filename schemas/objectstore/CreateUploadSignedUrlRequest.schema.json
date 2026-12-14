@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/CreateUploadSignedUrlRequest.schema.json",
+  "title": "contracts.objectstore.CreateUploadSignedUrlRequest",
+  "description": "Make a link that uploads to one key. It can be used again until it\nexpires, and each upload replaces what is at the key unless `condition`\nsays otherwise. The bucket's rules apply to every upload.",
+  "type": "object",
+  "properties": {
+    "key": {
+      "description": "The key to upload to, the same as in the object TRN of the request.",
+      "type": "string"
+    },
+    "expiresInSeconds": {
+      "description": "How long the link works, from 1 second to a day.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "condition": {
+      "description": "When an upload through the link may write the key; by default it\nalways may.",
+      "$ref": "#/$defs/contracts.objectstore.ObjectWriteCondition",
+      "default": {
+        "kind": "any"
+      }
+    }
+  },
+  "required": [
+    "key",
+    "expiresInSeconds"
+  ],
+  "$defs": {
+    "contracts.objectstore.ObjectWriteCondition": {
+      "description": "When a write may go ahead, judged by what the key holds now. A write that\ndoes not meet it is refused and changes nothing.",
+      "oneOf": [
+        {
+          "description": "Write whatever is at the key.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "any"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Write only if nothing is at the key; an object past its deadline counts\nas nothing. If the key already holds the same content with the same\ncontent type, the write succeeds and returns the object that is there.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ifAbsent"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Write only if the key holds an object whose `version` or `etag` is\nthis value.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ifMatch"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "Write only if the key is empty, or holds an object whose `version` and\n`etag` both differ from this value.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "ifNoneMatch"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    }
+  }
+}

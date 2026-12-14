@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_identity/PlatformEntityView(authn.OidcProviderSpec).schema.json",
+  "title": "contracts.platform_identity.PlatformEntityView<contracts.authn.OidcProviderSpec>",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "occurrence": {
+      "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.authn.OidcProviderSpec"
+    },
+    "stateRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "occurrence",
+    "spec",
+    "stateRevision"
+  ],
+  "$defs": {
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.authn.OidcProviderSpec": {
+      "description": "What an identity provider declares: an OpenID Connect provider that\npeople sign in through.",
+      "type": "object",
+      "properties": {
+        "issuer": {
+          "description": "The provider's issuer exactly, case and trailing slash included. An\norganization has one provider for an issuer.",
+          "$ref": "#/$defs/contracts.authn.OidcProviderIssuer"
+        },
+        "algorithms": {
+          "description": "The signatures accepted on the provider's ID tokens, of `RS256`,\n`ES256` and `EdDSA`.",
+          "$ref": "#/$defs/contracts.authn.OidcProviderAlgorithms"
+        },
+        "clientId": {
+          "description": "The client ID the provider gave you. ID tokens must be issued to it.",
+          "$ref": "#/$defs/contracts.authn.OidcClientId"
+        },
+        "clientAuthMethod": {
+          "description": "How the instance proves itself to the provider: `client_secret_post`\nor `client_secret_basic` with a client secret, or `none` for a public\nclient.",
+          "$ref": "#/$defs/contracts.authn.OidcClientAuthMethod"
+        },
+        "scopes": {
+          "description": "The scopes to ask for. They must include `openid`.",
+          "$ref": "#/$defs/contracts.authn.OidcScopes"
+        },
+        "claimPolicy": {
+          "$ref": "#/$defs/contracts.authn.HumanOidcClaimPolicy"
+        },
+        "requiredAssurance": {
+          "description": "The assurance a sign-in must reach, `aal1` to `aal3`.",
+          "$ref": "#/$defs/contracts.authn.AssuranceLevel"
+        },
+        "redirectProfiles": {
+          "description": "Where the provider is used: `browser` for Studio and for linking\npeople, `cli_pkce` for the CLI.",
+          "$ref": "#/$defs/contracts.authn.OidcRedirectProfiles"
+        },
+        "enabled": {
+          "description": "Whether the provider is offered at sign-in.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "issuer",
+        "algorithms",
+        "clientId",
+        "clientAuthMethod",
+        "scopes",
+        "claimPolicy",
+        "requiredAssurance",
+        "redirectProfiles",
+        "enabled"
+      ]
+    },
+    "contracts.authn.OidcProviderIssuer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "contracts.authn.OidcProviderAlgorithms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcProviderAlgorithm"
+      },
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcProviderAlgorithm": {
+      "type": "string",
+      "enum": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ]
+    },
+    "contracts.authn.OidcClientId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "contracts.authn.OidcClientAuthMethod": {
+      "type": "string",
+      "enum": [
+        "none",
+        "client_secret_basic",
+        "client_secret_post"
+      ]
+    },
+    "contracts.authn.OidcScopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcScope"
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcScope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "contracts.authn.HumanOidcClaimPolicy": {
+      "description": "What a sign-in through the provider must show besides a valid ID token.",
+      "type": "object",
+      "properties": {
+        "requireEmailVerified": {
+          "description": "Whether to refuse an account whose email the provider has not\nverified.",
+          "type": "boolean"
+        },
+        "assuranceAcrValues": {
+          "description": "The provider's `acr` values that reach `requiredAssurance`, when that\nis above `aal1`.",
+          "$ref": "#/$defs/contracts.authn.OidcAcrValues"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "requireEmailVerified",
+        "assuranceAcrValues"
+      ]
+    },
+    "contracts.authn.OidcAcrValues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcAcrValue"
+      },
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcAcrValue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "contracts.authn.AssuranceLevel": {
+      "description": "Internal ordered assurance result. External `acr` strings never enter it.",
+      "type": "string",
+      "enum": [
+        "aal1",
+        "aal2",
+        "aal3"
+      ]
+    },
+    "contracts.authn.OidcRedirectProfiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcRedirectProfile"
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcRedirectProfile": {
+      "type": "string",
+      "enum": [
+        "browser",
+        "cli_pkce"
+      ]
+    },
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    }
+  }
+}

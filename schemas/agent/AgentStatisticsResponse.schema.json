@@ -1,0 +1,537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/AgentStatisticsResponse.schema.json",
+  "title": "contracts.agent.AgentStatisticsResponse",
+  "description": "The Agent statistics of a window, across the tenant or for one Profile.",
+  "type": "object",
+  "properties": {
+    "retention": {
+      "$ref": "#/$defs/contracts.governance.StatisticsRetention"
+    },
+    "window": {
+      "$ref": "#/$defs/contracts.governance.StatisticsWindow"
+    },
+    "computedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "turns": {
+      "$ref": "#/$defs/contracts.agent.AgentTurnFigures"
+    },
+    "active": {
+      "$ref": "#/$defs/contracts.agent.AgentActiveTurnCounts"
+    },
+    "trend": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.agent.AgentStatisticsBucket"
+      }
+    },
+    "recentFailures": {
+      "description": "The latest failed Turns, newest first and at most 5, out of those\n`turns.counts.failed` counts.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.agent.AgentFailedTurnSummary"
+      }
+    },
+    "usage": {
+      "$ref": "#/$defs/contracts.agent.AgentUsageFigures"
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.agent.AgentModelFigures"
+      }
+    },
+    "waits": {
+      "$ref": "#/$defs/contracts.agent.AgentWaitFigures"
+    },
+    "versions": {
+      "description": "Only the statistics of one Profile carry its versions.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.agent.AgentVersionFigures"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "retention",
+    "window",
+    "computedAt",
+    "turns",
+    "active",
+    "trend",
+    "recentFailures",
+    "usage",
+    "models",
+    "waits",
+    "versions"
+  ],
+  "$defs": {
+    "contracts.governance.StatisticsRetention": {
+      "description": "How long run history is kept, which limits the windows statistics can\ncover.",
+      "type": "object",
+      "properties": {
+        "retentionSeconds": {
+          "description": "How long run history is kept, in seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableWindows": {
+          "description": "The windows that fit in it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.governance.StatisticsWindowKind"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retentionSeconds",
+        "availableWindows"
+      ]
+    },
+    "contracts.governance.StatisticsWindowKind": {
+      "description": "How far back statistics look from the query's `end`, and the slices its\ntrend is split into.",
+      "oneOf": [
+        {
+          "description": "24 hours in 24 one-hour buckets.",
+          "type": "string",
+          "const": "last_24h"
+        },
+        {
+          "description": "7 days in 28 six-hour buckets.",
+          "type": "string",
+          "const": "last_7d"
+        },
+        {
+          "description": "30 days in 30 one-day buckets.",
+          "type": "string",
+          "const": "last_30d"
+        }
+      ]
+    },
+    "contracts.governance.StatisticsWindow": {
+      "description": "The span of time the figures cover.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The window asked for.",
+          "$ref": "#/$defs/contracts.governance.StatisticsWindowKind"
+        },
+        "start": {
+          "description": "Where the window starts.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "Where the window ends: the query's `end`, or the time of the query.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "bucketSeconds": {
+          "description": "How long each slice of the trend is, in seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "start",
+        "end",
+        "bucketSeconds"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.agent.AgentTurnFigures": {
+      "description": "Outcomes of the Turns that ended in the window.",
+      "type": "object",
+      "properties": {
+        "counts": {
+          "$ref": "#/$defs/contracts.agent.AgentTurnCounts"
+        },
+        "successRate": {
+          "description": "`completed / (completed + failed)`; none when no Turn completed or\nfailed. Interrupted and cancelled Turns are left out: they were\nstopped, not decided by the Agent.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "counts"
+      ]
+    },
+    "contracts.agent.AgentTurnCounts": {
+      "description": "Turns that ended in the window, by how they ended.",
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "completed": {
+          "description": "Turns that ended normally. It does not say the task was achieved.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "interrupted": {
+          "description": "Turns stopped while they ran, such as by interrupting the thread.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "cancelled": {
+          "description": "Turns cancelled while they were not running, such as before they\nstarted.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "completed",
+        "failed",
+        "interrupted",
+        "cancelled"
+      ]
+    },
+    "contracts.agent.AgentActiveTurnCounts": {
+      "description": "Turns that have not ended, at the moment of the query, by where they\nstand.",
+      "type": "object",
+      "properties": {
+        "queued": {
+          "description": "Turns waiting to start.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "waitingForApproval": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "waitingForUserInput": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "resumable": {
+          "description": "Turns whose approval or question was answered, waiting to run again.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "queued",
+        "running",
+        "waitingForApproval",
+        "waitingForUserInput",
+        "resumable"
+      ]
+    },
+    "contracts.agent.AgentStatisticsBucket": {
+      "description": "One stretch of the window's trend, from `start` up to but not including\n`end` (the last stretch includes its end): the Turns that ended in it,\ntheir tokens and their estimated cost.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "counts": {
+          "$ref": "#/$defs/contracts.agent.AgentTurnCounts"
+        },
+        "totalTokens": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "estimatedCostUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "counts",
+        "totalTokens"
+      ]
+    },
+    "contracts.agent.AgentFailedTurnSummary": {
+      "description": "One failed Turn: its Profile, thread and Turn, when it ended and the error\nit recorded. The message is the error the Turn recorded, not a diagnosis\nworked out from the code; read the Turn and its items for the whole story.",
+      "type": "object",
+      "properties": {
+        "profileTrn": {
+          "type": "string"
+        },
+        "agentProfileName": {
+          "type": "string"
+        },
+        "threadTrn": {
+          "type": "string"
+        },
+        "turnTrn": {
+          "type": "string"
+        },
+        "completedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "errorCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorMessage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "profileTrn",
+        "agentProfileName",
+        "threadTrn",
+        "turnTrn",
+        "completedAt"
+      ]
+    },
+    "contracts.agent.AgentUsageFigures": {
+      "description": "Token usage and its estimated cost.\n\nA Turn reports its usage when it ends. `unreportedTurns` counts Turns that\nstarted and reported none, such as those whose worker was lost, so the\nusage and cost leave out what those Turns used. The estimate applies the\nmodel catalog's standard rates: it ignores context-size tiers and cache\nwrites, and a response that used another model is priced at the Turn's\nmodel, so it can differ from a bill in either direction.",
+      "type": "object",
+      "properties": {
+        "tokenUsage": {
+          "$ref": "#/$defs/contracts.core.LanguageModelUsage"
+        },
+        "unreportedTurns": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "cacheHitRate": {
+          "description": "`cachedInputTokens / inputTokens`; none without input tokens.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "estimatedCostUsd": {
+          "description": "None when no reported usage could be priced.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "costPerCompletedTurnUsd": {
+          "description": "Estimated cost, failed Turns included, per completed Turn.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unpricedTokens": {
+          "description": "Tokens the catalog has no rate for; not zero means the estimate does\nnot cover all reported usage.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tokenUsage",
+        "unreportedTurns",
+        "unpricedTokens"
+      ]
+    },
+    "contracts.core.LanguageModelUsage": {
+      "description": "Tokens the model calls used, as the provider reported them.",
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "description": "Input tokens, cached ones included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "cached_input_tokens": {
+          "description": "The part of `input_tokens` the provider served from its cache.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "output_tokens": {
+          "description": "Output tokens, reasoning included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "reasoning_output_tokens": {
+          "description": "The part of `output_tokens` the model spent reasoning.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "total_tokens": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "cached_input_tokens",
+        "output_tokens",
+        "reasoning_output_tokens",
+        "total_tokens"
+      ]
+    },
+    "contracts.agent.AgentModelFigures": {
+      "description": "The Turns that ended in the window on one language model, with their\ntokens and estimated cost.",
+      "type": "object",
+      "properties": {
+        "languageModel": {
+          "$ref": "#/$defs/contracts.core.LanguageModelTarget"
+        },
+        "turns": {
+          "description": "Turns that ended in the window on this model.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "tokenUsage": {
+          "$ref": "#/$defs/contracts.core.LanguageModelUsage"
+        },
+        "estimatedCostUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unpricedTokens": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "languageModel",
+        "turns",
+        "tokenUsage",
+        "unpricedTokens"
+      ]
+    },
+    "contracts.core.LanguageModelTarget": {
+      "description": "A language model: the provider it is called through and the model's ID\nthere, such as `openai.responses` and `gpt-5.4`.",
+      "type": "object",
+      "properties": {
+        "providerId": {
+          "$ref": "#/$defs/contracts.core.LanguageModelProviderId"
+        },
+        "modelId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "providerId",
+        "modelId"
+      ]
+    },
+    "contracts.core.LanguageModelProviderId": {
+      "description": "Any provider a model call can go to: a catalog provider, or `openai-compatible.chat` for a server you name that speaks the OpenAI Chat Completions API, whatever its address.",
+      "type": "string",
+      "enum": [
+        "openai.responses",
+        "anthropic.messages",
+        "google.generative-ai",
+        "deepseek.chat",
+        "groq.chat",
+        "mistral.chat",
+        "xai.responses",
+        "openai-compatible.chat"
+      ]
+    },
+    "contracts.agent.AgentWaitFigures": {
+      "description": "Requests waiting for people at the moment of the query.",
+      "type": "object",
+      "properties": {
+        "openApprovals": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "openUserInputs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "openApprovals",
+        "openUserInputs"
+      ]
+    },
+    "contracts.agent.AgentVersionFigures": {
+      "description": "Turns of one Profile version. A Prompt or Skill can follow its current\nversion, so one Profile version can mix different ones.",
+      "type": "object",
+      "properties": {
+        "versionTrn": {
+          "type": "string"
+        },
+        "counts": {
+          "$ref": "#/$defs/contracts.agent.AgentTurnCounts"
+        },
+        "successRate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "averageTotalTokens": {
+          "description": "Reported tokens per Turn that reported usage.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "versionTrn",
+        "counts"
+      ]
+    }
+  }
+}

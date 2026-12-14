@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/product/LicenseInstallRequest.schema.json",
+  "title": "contracts.product.LicenseInstallRequest",
+  "description": "An offline lease to install: the License file the Vendor issued for this\ndeployment.",
+  "type": "object",
+  "properties": {
+    "lease": {
+      "description": "The signed lease document exactly as the Vendor issued it.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "lease"
+  ]
+}

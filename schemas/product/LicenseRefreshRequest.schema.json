@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/product/LicenseRefreshRequest.schema.json",
+  "title": "contracts.product.LicenseRefreshRequest",
+  "description": "Renew the License now instead of at its renewal time; the body is empty.",
+  "type": "object",
+  "additionalProperties": false
+}

@@ -13,31 +13,31 @@ export type OpenactActionListResponse = OffsetPage<ActionListItem>;
 /** The query of `openact.action.list`, by wire names. */
 export interface OpenactActionListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the action's tags; every selector must match.
+   * A tag to look for in the action's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
-   * Only actions of this connector variant.
+   * Only actions that use this connector.
    */
   readonly connectorVariant?: ConnectorVariant | null;
 }
@@ -63,15 +63,15 @@ export type OpenactActionVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `openact.action.version_list`, by wire names. */
 export interface OpenactActionVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -88,31 +88,31 @@ export type OpenactConnectionListResponse = OffsetPage<ConnectionListItem>;
 /** The query of `openact.connection.list`, by wire names. */
 export interface OpenactConnectionListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the connection's tags; every selector must match.
+   * A tag to look for in the connection's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
-   * Only connections of this connector variant.
+   * Only connections that use this connector.
    */
   readonly connectorVariant?: ConnectorVariant | null;
 }
@@ -129,11 +129,11 @@ export type OpenactConnectorListResponse = OffsetPage<ConnectorDescriptor>;
 /** The query of `openact.connector.list`, by wire names. */
 export interface OpenactConnectorListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -150,39 +150,41 @@ export type OpenactExecutionListResponse = OffsetPage<ExecutionSummary>;
 /** The query of `openact.execution.list`, by wire names. */
 export interface OpenactExecutionListQuery {
   /**
-   * Case-insensitive literal substring matched against the execution ID.
+   * Text to look for in the execution ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Only executions of this Action or MCP Tool; the TRN must belong to the request tenant.
+   * Only executions of this action or MCP tool, given by its TRN in your
+   * tenant.
    */
   readonly targetTrn?: ResourceTrn | null;
   /**
-   * Only executions of this invoke workload kind.
+   * Only executions of this kind: `openact.action.execution` or
+   * `openact.mcp-tool.execution`.
    */
   readonly workloadKind?: string | null;
   /**
-   * Only executions in this durable status.
+   * Only executions with this status.
    */
   readonly status?: DurableInvocationStatus | null;
   /**
-   * Only executions created at or after this instant.
+   * Only executions created at or after this time.
    */
   readonly since?: string | null;
   /**
-   * Only executions created at or before this instant.
+   * Only executions created at or before this time.
    */
   readonly until?: string | null;
 }
@@ -196,27 +198,27 @@ export type OpenactMcpSourceListResponse = OffsetPage<McpSourceListItem>;
 /** The query of `openact.mcp-source.list`, by wire names. */
 export interface OpenactMcpSourceListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the MCP source's tags; every selector must match.
+   * A tag to look for in the MCP source's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }
@@ -236,19 +238,19 @@ export type OpenactMcpToolListResponse = OffsetPage<McpToolListItem>;
 /** The query of `openact.mcp-tool.list`, by wire names. */
 export interface OpenactMcpToolListQuery {
   /**
-   * Case-insensitive literal substring matched against the tool TRN and description.
+   * Text to look for in the tool TRN and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
@@ -256,7 +258,7 @@ export interface OpenactMcpToolListQuery {
    */
   readonly sourceTrn?: ResourceTrn | null;
   /**
-   * Only tools in this materialization state.
+   * Only tools in this state: `materialized` or `stale`.
    */
   readonly materializationState?: McpToolMaterializationState | null;
 }

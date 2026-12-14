@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamUserDirectoryPage.schema.json",
+  "title": "contracts.iam.IamUserDirectoryPage",
+  "description": "One revision-bound forward page of managed Users.",
+  "type": "object",
+  "properties": {
+    "observedIamRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.iam.IamManagedUserSummary%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "observedIamRevision",
+    "page"
+  ],
+  "$defs": {
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.ForwardCursorPage<contracts.iam.IamManagedUserSummary>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.IamManagedUserSummary"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.iam.IamManagedUserSummary": {
+      "description": "Lean, non-secret directory projection of one managed User.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "$ref": "#/$defs/contracts.core.UserId"
+        },
+        "userTrn": {
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.UserStatus"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "authentication": {
+          "$ref": "#/$defs/contracts.iam.IamUserAuthenticationSummary"
+        },
+        "accessGrantCount": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "userTrn",
+        "status",
+        "updatedAt",
+        "authentication",
+        "accessGrantCount"
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.iam.IamUserAuthenticationSummary": {
+      "description": "How the user can sign in: with a password, through an identity provider,\nor not yet at all.",
+      "type": "object",
+      "properties": {
+        "password": {
+          "description": "The user's password, when they have one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.iam.IamPasswordAuthenticatorSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "activeExternalIdentityCount": {
+          "description": "How many active identity provider links the user can sign in through.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "hasUsableAuthenticator": {
+          "description": "Whether the user has any way to sign in.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "password",
+        "activeExternalIdentityCount",
+        "hasUsableAuthenticator"
+      ]
+    },
+    "contracts.iam.IamPasswordAuthenticatorSummary": {
+      "description": "That the user has a password, and when it was last set. The password\nitself is never returned.",
+      "type": "object",
+      "properties": {
+        "updatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "updatedAt"
+      ]
+    }
+  }
+}

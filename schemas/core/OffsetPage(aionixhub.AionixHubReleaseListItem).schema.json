@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(aionixhub.AionixHubReleaseListItem).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.aionixhub.AionixHubReleaseListItem>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubReleaseListItem"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubReleaseListItem": {
+      "description": "One release in a list, without its manifest and resources.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        },
+        "packageTrn": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "descriptorRef": {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "trn",
+        "packageTrn",
+        "version",
+        "descriptorRef",
+        "createdAt"
+      ]
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

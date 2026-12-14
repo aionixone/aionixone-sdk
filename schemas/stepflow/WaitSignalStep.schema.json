@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/WaitSignalStep.schema.json",
+  "title": "contracts.stepflow.WaitSignalStep",
+  "description": "Pauses a durable execution until a signal is sent to this wait; the\nsignal's payload is the step's `result`.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "end": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": null
+    },
+    "signal": {
+      "description": "What the step waits for. The name shows in the run's list of waits;\na signal is sent to the wait, not to the name.",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "timeoutSeconds": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        {
+          "description": "A mapping expression that resolves to a positive integer timeout.",
+          "type": "string"
+        }
+      ]
+    },
+    "set": true,
+    "output": true,
+    "catch": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.CatchPolicy"
+      },
+      "default": null
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "signal"
+  ],
+  "$defs": {
+    "contracts.stepflow.CatchPolicy": {
+      "description": "Catch policy configuration",
+      "type": "object",
+      "properties": {
+        "errorTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "errorCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "set": {
+          "description": "Workflow variable assignments evaluated on the selected failure path."
+        },
+        "output": {
+          "description": "Input mapping for the Catch target Step."
+        },
+        "next": {
+          "description": "The step to go to after the failure is caught. To end the run there,\nname a `succeed` or `fail` step.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "next"
+      ]
+    }
+  }
+}

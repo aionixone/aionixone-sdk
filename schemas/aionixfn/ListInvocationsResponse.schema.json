@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/ListInvocationsResponse.schema.json",
+  "title": "contracts.aionixfn.ListInvocationsResponse",
+  "description": "One page of a function's invocations.",
+  "$ref": "#/$defs/contracts.core.OffsetPage%3Ccontracts.aionixfn.InvocationSummary%3E",
+  "$defs": {
+    "contracts.core.OffsetPage<contracts.aionixfn.InvocationSummary>": {
+      "description": "One page of a list, with how many rows the whole list has.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixfn.InvocationSummary"
+          }
+        },
+        "totalCount": {
+          "description": "How many rows the whole list has, on every page.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "hasMore": {
+          "description": "Whether there are rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "totalCount",
+        "hasMore"
+      ]
+    },
+    "contracts.aionixfn.InvocationSummary": {
+      "description": "One invocation of a function, without its input and result: what list\noperations return.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The invocation's TRN.",
+          "type": "string"
+        },
+        "invocationId": {
+          "description": "The invocation's ID, the last part of its TRN.",
+          "type": "string"
+        },
+        "versionTrn": {
+          "description": "The function version that runs it.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Where the invocation stands: `queued` or `running`, or how it ended:\n`succeeded`, `failed`, `cancelled` or `timed_out`.",
+          "$ref": "#/$defs/contracts.core.DurableInvocationStatus"
+        },
+        "durationMs": {
+          "description": "How long the function ran, in milliseconds; absent when it has not\nfinished a run.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "createdAt": {
+          "description": "When the invocation was submitted.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "completedAt": {
+          "description": "When the invocation ended; absent while it is queued or running.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "invocationId",
+        "versionTrn",
+        "status",
+        "createdAt"
+      ]
+    },
+    "contracts.core.DurableInvocationStatus": {
+      "description": "Where an invocation is: waiting (`queued`), running (`running`), or ended\nas `succeeded`, `failed`, `cancelled` or `timed_out`.",
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "timed_out"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

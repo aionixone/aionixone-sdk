@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/AgentSkillProperties.schema.json",
+  "title": "contracts.agent.AgentSkillProperties",
+  "description": "The frontmatter of a skill's `SKILL.md`: its name and description, and\nan optional license, compatibility note and metadata.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "description": "The skill's name: lowercase letters and digits in parts joined by\nsingle `-`, at most 64 characters.",
+      "type": "string"
+    },
+    "description": {
+      "description": "What the skill does; at most 1,024 characters.",
+      "type": "string"
+    },
+    "license": {
+      "description": "The terms the skill is offered under.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "compatibility": {
+      "description": "What the skill needs to work; at most 500 characters.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metadata": {
+      "description": "Further keys with text values.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "description"
+  ]
+}

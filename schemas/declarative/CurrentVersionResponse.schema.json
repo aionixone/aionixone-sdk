@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/declarative/CurrentVersionResponse.schema.json",
+  "title": "contracts.declarative.CurrentVersionResponse",
+  "description": "The version this request made current. A later read shows another one if\nthe current version has changed since.",
+  "type": "object",
+  "properties": {
+    "currentVersionTrn": {
+      "description": "The TRN of the version made current.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "currentVersionTrn"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    }
+  }
+}

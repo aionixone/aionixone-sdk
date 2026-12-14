@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/OAuth2CallbackEndpointResponse.schema.json",
+  "title": "contracts.credvault.OAuth2CallbackEndpointResponse",
+  "description": "The callback address to register at a provider.",
+  "type": "object",
+  "properties": {
+    "callbackUrl": {
+      "description": "Register this address as your app's redirect (callback) URL at the\nprovider.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "callbackUrl"
+  ]
+}

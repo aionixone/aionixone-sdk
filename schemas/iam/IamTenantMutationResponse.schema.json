@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamTenantMutationResponse.schema.json",
+  "title": "contracts.iam.IamTenantMutationResponse",
+  "description": "Canonical committed Tenant mutation result.",
+  "type": "object",
+  "properties": {
+    "observedIamRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    },
+    "tenant": {
+      "$ref": "#/$defs/contracts.core.IamTenantSummary"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "observedIamRevision",
+    "tenant"
+  ],
+  "$defs": {
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.IamTenantSummary": {
+      "description": "An organization: its tenant ID, which never changes, and its name.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "description": "The organization's tenant ID.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "displayName": {
+          "description": "The organization's name, 1 to 128 characters. It can be changed, and\nis never part of a TRN.",
+          "$ref": "#/$defs/contracts.core.IamTenantDisplayName"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "displayName"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.IamTenantDisplayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

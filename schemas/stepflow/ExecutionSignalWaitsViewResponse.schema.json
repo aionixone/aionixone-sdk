@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecutionSignalWaitsViewResponse.schema.json",
+  "title": "contracts.stepflow.ExecutionSignalWaitsViewResponse",
+  "type": "object",
+  "properties": {
+    "header": {
+      "$ref": "#/$defs/contracts.stepflow.ExecutionViewHeader"
+    },
+    "waits": {
+      "$ref": "#/$defs/contracts.core.ViewPage%3Ccontracts.stepflow.PendingSignalWaitRow%3E"
+    },
+    "totalCount": {
+      "description": "How many pending waits match, counted up to 10,000; a client picks a\nwait for you only when there is just one.",
+      "$ref": "#/$defs/contracts.core.CappedCount"
+    }
+  },
+  "required": [
+    "header",
+    "waits",
+    "totalCount"
+  ],
+  "$defs": {
+    "contracts.stepflow.ExecutionViewHeader": {
+      "description": "Which execution a history view shows, and up to which point of its\nhistory. The events of an execution's history are numbered from 1, across\nits child workflows and redrives; `watermark` is the number of the last\nevent the view includes. Views read at the same watermark show the same\nhistory.",
+      "type": "object",
+      "properties": {
+        "workflowRunId": {
+          "description": "The ID of the execution the view shows.",
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "historyTreeRootRunId": {
+          "description": "The ID of the top-level execution whose history this is; the same as\n`workflowRunId` unless the execution is a child workflow.",
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "historySchemaVersion": {
+          "description": "The version of the history format.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "watermark": {
+          "description": "The number of the last history event the view includes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "generatedAt": {
+          "description": "When the view was read.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workflowRunId",
+        "historyTreeRootRunId",
+        "historySchemaVersion",
+        "watermark",
+        "generatedAt"
+      ]
+    },
+    "contracts.core.ExecutionName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ViewPage<contracts.stepflow.PendingSignalWaitRow>": {
+      "description": "One page of a view, with its items in the view's order whichever way it\nwas read.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The items.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.stepflow.PendingSignalWaitRow"
+          }
+        },
+        "pageInfo": {
+          "description": "Where the page starts and ends.",
+          "$ref": "#/$defs/contracts.core.ViewPageInfo"
+        }
+      },
+      "required": [
+        "items",
+        "pageInfo"
+      ]
+    },
+    "contracts.stepflow.PendingSignalWaitRow": {
+      "description": "One wait of a WaitSignal step that a signal can be sent to.",
+      "type": "object",
+      "properties": {
+        "stepAttemptId": {
+          "description": "The ID to send a signal to, as `stepAttemptId`.",
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+        },
+        "runId": {
+          "description": "The ID of the run the wait is in: the execution, or a Map item or\nParallel branch inside it.",
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "definitionNodeKey": {
+          "description": "The WaitSignal step's key in the workflow version.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        },
+        "displayName": {
+          "description": "The WaitSignal step's name.",
+          "type": "string"
+        },
+        "memberPath": {
+          "description": "The Map items and Parallel branches the wait is in, from the outside\nin.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.stepflow.MemberPathSegment"
+          }
+        },
+        "signalName": {
+          "description": "The name the step waits for.",
+          "type": "string"
+        },
+        "registeredAt": {
+          "description": "When the wait started.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "timeoutAt": {
+          "description": "When the wait times out, if the step has a timeout.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "control": {
+          "description": "Whether a signal can be sent to the wait now.",
+          "$ref": "#/$defs/contracts.stepflow.ExecutionControlAvailability"
+        },
+        "revision": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "stepAttemptId",
+        "runId",
+        "definitionNodeKey",
+        "displayName",
+        "memberPath",
+        "signalName",
+        "registeredAt",
+        "control",
+        "revision"
+      ]
+    },
+    "contracts.stepflow.StepAttemptId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.DefinitionNodeKey": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.MemberPathSegment": {
+      "description": "One Map item or Parallel branch on the way from the execution to a step\ninside it.",
+      "type": "object",
+      "properties": {
+        "containerStepOccurrenceId": {
+          "description": "The entry into the Map or Parallel step.",
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "containerStepAttemptId": {
+          "description": "The attempt of the Map or Parallel step.",
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+        },
+        "containerDefinitionNodeKey": {
+          "description": "The Map or Parallel step's key in the workflow version.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        },
+        "containerDisplayName": {
+          "description": "The Map or Parallel step's name.",
+          "type": "string"
+        },
+        "memberKind": {
+          "description": "Whether this is a Map item or a Parallel branch.",
+          "$ref": "#/$defs/contracts.stepflow.MemberKind"
+        },
+        "memberIndex": {
+          "description": "The item's position in the array, or the branch's position among the\nbranches, counted from 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "containerStepOccurrenceId",
+        "containerStepAttemptId",
+        "containerDefinitionNodeKey",
+        "containerDisplayName",
+        "memberKind",
+        "memberIndex"
+      ]
+    },
+    "contracts.stepflow.StepOccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.MemberKind": {
+      "description": "Whether a run inside a step is an item of a Map step or a branch of a\nParallel step.",
+      "type": "string",
+      "enum": [
+        "mapItem",
+        "parallelBranch"
+      ]
+    },
+    "contracts.stepflow.ExecutionControlAvailability": {
+      "description": "Whether the execution's current state allows a control command. It does\nnot say whether you may use it: the command checks your permission, and\nthe state again, when you send it.",
+      "type": "object",
+      "properties": {
+        "available": {
+          "description": "Whether the state allows the command.",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "Why it does not, when the state rules it out.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionControlRejectionReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "available"
+      ]
+    },
+    "contracts.stepflow.ExecutionControlRejectionReason": {
+      "description": "Why an execution's current state does not allow a control command:\ncancel, redrive or signal. An `InvalidState` error gives the same reason\nin its details.",
+      "oneOf": [
+        {
+          "description": "The execution is a child workflow that a Task step started, or a run\ninside another execution; only an execution started on its own is\nredriven.",
+          "type": "string",
+          "const": "unsupportedScope"
+        },
+        {
+          "description": "The execution is still queued, running or waiting.",
+          "type": "string",
+          "const": "executionActive"
+        },
+        {
+          "description": "The execution is already being cancelled.",
+          "type": "string",
+          "const": "cancellationInProgress"
+        },
+        {
+          "description": "The execution succeeded; only a failed or cancelled execution is\nredriven.",
+          "type": "string",
+          "const": "executionSucceeded"
+        },
+        {
+          "description": "The execution already ended. Sending a request that was already\naccepted again still returns its result.",
+          "type": "string",
+          "const": "alreadyTerminal"
+        },
+        {
+          "description": "The execution changed while the request was being made, or\n`expectedRedriveCount` is not its redrive count any more. Read it\nagain and retry.",
+          "type": "string",
+          "const": "staleTarget"
+        },
+        {
+          "description": "A value the redrive needs, such as a step's input, is no longer\nstored.",
+          "type": "string",
+          "const": "sourceDataUnavailable"
+        },
+        {
+          "description": "The execution stopped at a point that a redrive cannot continue from.",
+          "type": "string",
+          "const": "recoveryBoundaryUnavailable"
+        },
+        {
+          "description": "The wait already received a signal, and this request is not that\nsignal sent again.",
+          "type": "string",
+          "const": "waitAlreadyResolved"
+        },
+        {
+          "description": "The execution's history holds the most events one execution may hold;\na redrive would only add to it.",
+          "type": "string",
+          "const": "historyLimitReached"
+        }
+      ]
+    },
+    "contracts.core.ViewPageInfo": {
+      "description": "Where a page of a view starts and ends, and whether the view has more\nitems on either side. The cursors are there whenever the page has items.",
+      "type": "object",
+      "properties": {
+        "hasPrevious": {
+          "description": "Whether the view has items before this page.",
+          "type": "boolean"
+        },
+        "hasNext": {
+          "description": "Whether the view has items after this page.",
+          "type": "boolean"
+        },
+        "firstCursor": {
+          "description": "The cursor of the first item; read `backward` from it for the items\nbefore the page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastCursor": {
+          "description": "The cursor of the last item; read `forward` from it for the items\nafter the page.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "hasPrevious",
+        "hasNext"
+      ]
+    },
+    "contracts.core.CappedCount": {
+      "description": "A count that stops at a limit. Below the limit it is `exact`, with the\nnumber as `value`; at the limit it is `at_least`, with the limit as\n`value`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "exact"
+            },
+            "value": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "at_least"
+            },
+            "value": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/InstanceLogTailQuery.schema.json",
+  "title": "contracts.observability.InstanceLogTailQuery",
+  "type": "object",
+  "properties": {
+    "filter": {
+      "description": "Fixed or forward-sliding window of public host facts. Omit limit, order and history cursor.",
+      "$ref": "#/$defs/contracts.observability.InstanceLogQuery"
+    },
+    "watermark": {
+      "description": "Omit for an initial snapshot. Use only the watermark returned by your last poll.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "filter"
+  ],
+  "$defs": {
+    "contracts.observability.InstanceLogQuery": {
+      "description": "Filters over public instance facts only. No tenant, raw body or arbitrary field selectors.",
+      "type": "object",
+      "properties": {
+        "timeRange": {
+          "description": "Inclusive start and exclusive end.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+        },
+        "levels": {
+          "description": "Values within a dimension are alternatives. Empty lists impose no constraint.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.LogLevel"
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "componentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.ComponentId"
+          }
+        },
+        "clusterId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ClusterId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nodeId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.NodeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eventNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exitClasses": {
+          "description": "Only supervised exits have a class. Empty or omitted matches all public facts.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ProcessSupervisorExitClass"
+          }
+        },
+        "text": {
+          "description": "Case-insensitive substring of the public, templated message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "cursor": {
+          "description": "Continue this platform user's fixed history query on the same reader.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.SortOrder"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "timeRange"
+      ]
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.observability.LogLevel": {
+      "type": "string",
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.core.ClusterId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.NodeId": {
+      "description": "The ID of one platform process.",
+      "type": "string"
+    },
+    "contracts.observability.ProcessSupervisorExitClass": {
+      "type": "string",
+      "enum": [
+        "orderly",
+        "nonzero",
+        "signal"
+      ]
+    },
+    "contracts.observability.SortOrder": {
+      "description": "Whether the oldest or the newest entries come first.",
+      "oneOf": [
+        {
+          "description": "Oldest first.",
+          "type": "string",
+          "const": "asc"
+        },
+        {
+          "description": "Newest first.",
+          "type": "string",
+          "const": "desc"
+        }
+      ]
+    }
+  }
+}

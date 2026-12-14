@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/providerhub/ResolveProviderChipsResponse.schema.json",
+  "title": "contracts.providerhub.ResolveProviderChipsResponse",
+  "description": "The name and icon to show for each Provider found, keyed by TRN. A TRN\nthat names no Provider is left out.",
+  "type": "object",
+  "properties": {
+    "chips": {
+      "description": "The name and icon of each Provider, keyed by its TRN.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/contracts.core.ProviderChip"
+      }
+    }
+  },
+  "required": [
+    "chips"
+  ],
+  "$defs": {
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    }
+  }
+}

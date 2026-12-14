@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(stepflow.WorkflowStatisticsRow).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.stepflow.WorkflowStatisticsRow>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.WorkflowStatisticsRow"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.stepflow.WorkflowStatisticsRow": {
+      "description": "Statistics of one workflow identity over the window.",
+      "type": "object",
+      "properties": {
+        "workflowName": {
+          "type": "string"
+        },
+        "workflow": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.WorkflowStatisticsWorkflow"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finished": {
+          "$ref": "#/$defs/contracts.stepflow.FinishedExecutionCounts"
+        },
+        "successRate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "p95DurationMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "currentFailureStreak": {
+          "description": "Consecutive failures counted backwards from the workflow's last\nfinished execution in the window; a success or cancellation ends it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "latestExecution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.WorkflowStatisticsLatestExecution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "workflowName",
+        "finished",
+        "currentFailureStreak"
+      ]
+    },
+    "contracts.stepflow.WorkflowStatisticsWorkflow": {
+      "description": "The workflow a statistics row belongs to, when a workflow of that name\nstill exists with the same identity. Absent after the workflow was deleted\nor recreated under the same name.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn"
+      ]
+    },
+    "contracts.stepflow.FinishedExecutionCounts": {
+      "description": "Executions that ended in the window, by how they ended. A redriven\nexecution counts once, by how it ended last.",
+      "type": "object",
+      "properties": {
+        "total": {
+          "description": "All executions that ended in the window.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "succeeded": {
+          "description": "Those that succeeded.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "failed": {
+          "description": "Those that failed.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "timedOut": {
+          "description": "Those that failed because they ran past the workflow's\n`timeoutSeconds`; they also count in `failed`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "cancelled": {
+          "description": "Those that were cancelled.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "succeeded",
+        "failed",
+        "timedOut",
+        "cancelled"
+      ]
+    },
+    "contracts.stepflow.WorkflowStatisticsLatestExecution": {
+      "description": "The execution of the row's workflow that started last, finished or not.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionStatus"
+        },
+        "startTime": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "closeTime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "status",
+        "startTime"
+      ]
+    },
+    "contracts.stepflow.ExecutionStatus": {
+      "description": "Where an execution stands. `QUEUED`: started, no step entered yet.\n`RUNNING`: moving through its steps. `WAITING`: a step waits for\nsomething to finish or arrive, such as a task's call, a timer, a signal,\na child workflow, or the items of a Map step. `CANCELLING`: stopping the\nwork in progress after a cancel request or a deadline. `SUCCEEDED`,\n`FAILED` and `CANCELLED` are final.",
+      "type": "string",
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "SUCCEEDED",
+        "FAILED",
+        "CANCELLED",
+        "CANCELLING",
+        "WAITING"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

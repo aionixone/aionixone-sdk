@@ -249,7 +249,7 @@ McpToolListItem = TypedDict("McpToolListItem", {
     "updatedAt": Required["Timestamp"],
 })
 
-type McpToolMaterializationState = Literal["materialized", "stale"]
+type McpToolMaterializationState = Literal["materialized"] | Literal["stale"]
 
 McpToolView = TypedDict("McpToolView", {
     "contract": Required["ToolContractSpec"],

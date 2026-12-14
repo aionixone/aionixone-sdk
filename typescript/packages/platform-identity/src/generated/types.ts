@@ -38,11 +38,12 @@ export type PlatformIdentityGroupListResponse = ForwardCursorPage<PlatformEntity
 /** The query of `platform-identity.group.list`, by wire names. */
 export interface PlatformIdentityGroupListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -62,11 +63,12 @@ export type PlatformIdentityIdentityProviderListResponse = ForwardCursorPage<Pla
 /** The query of `platform-identity.identity-provider.list`, by wire names. */
 export interface PlatformIdentityIdentityProviderListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -92,11 +94,12 @@ export type PlatformIdentityRoleBindingListResponse = ForwardCursorPage<Platform
 /** The query of `platform-identity.role-binding.list`, by wire names. */
 export interface PlatformIdentityRoleBindingListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -116,11 +119,12 @@ export type PlatformIdentityTenantDirectoryListResponse = ForwardCursorPage<IamT
 /** The query of `platform-identity.tenant-directory.list`, by wire names. */
 export interface PlatformIdentityTenantDirectoryListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -155,11 +159,12 @@ export type PlatformIdentityUserListResponse = ForwardCursorPage<PlatformUserVie
 /** The query of `platform-identity.user.list`, by wire names. */
 export interface PlatformIdentityUserListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**

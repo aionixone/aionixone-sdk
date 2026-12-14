@@ -10,31 +10,31 @@ export type CredvaultCredentialListResponse = OffsetPage<CredentialResponse>;
 /** The query of `credvault.credential.list`, by wire names. */
 export interface CredvaultCredentialListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the credential's tags; every selector must match.
+   * A tag to look for in the credential's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
-   * Only credentials whose computed status is this one.
+   * Only credentials with this status.
    */
   readonly status?: CredentialStatus | null;
   /**
@@ -58,15 +58,15 @@ export type CredvaultCredentialVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `credvault.credential.version_list`, by wire names. */
 export interface CredvaultCredentialVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -88,9 +88,24 @@ export type CredvaultOauth2AuthorizationCallbackReceiveResponse = OAuth2Callback
 
 /** The query of `credvault.oauth2-authorization.callback_receive`, by wire names. */
 export interface CredvaultOauth2AuthorizationCallbackReceiveQuery {
+  /**
+   * The one-time code to exchange for tokens; absent when the provider
+   * reports an error.
+   */
   readonly code?: string | null;
+  /**
+   * The value CredVault sent with the sign-in; it identifies the sign-in
+   * attempt.
+   */
   readonly state: string;
+  /**
+   * The provider's error code, such as `access_denied`, when sign-in
+   * failed.
+   */
   readonly error?: string | null;
+  /**
+   * The provider's description of the error.
+   */
   readonly error_description?: string | null;
 }
 
@@ -106,27 +121,27 @@ export type CredvaultOauth2AuthorizationListResponse = OffsetPage<OAuth2Authoriz
 /** The query of `credvault.oauth2-authorization.list`, by wire names. */
 export interface CredvaultOauth2AuthorizationListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the authorization's tags; every selector must match.
+   * A tag to look for in the authorization's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
@@ -134,7 +149,7 @@ export interface CredvaultOauth2AuthorizationListQuery {
    */
   readonly clientRef?: ResourceTrn | null;
   /**
-   * Only authorizations observed in this phase.
+   * Only authorizations in this phase.
    */
   readonly phase?: OAuth2AuthorizationPhase | null;
 }
@@ -169,27 +184,27 @@ export type CredvaultOauth2ClientListResponse = OffsetPage<OAuth2ClientResponse>
 /** The query of `credvault.oauth2-client.list`, by wire names. */
 export interface CredvaultOauth2ClientListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the OAuth2 client's tags; every selector must match.
+   * A tag to look for in the OAuth2 client's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }

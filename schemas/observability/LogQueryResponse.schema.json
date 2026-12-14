@@ -1,0 +1,3920 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/LogQueryResponse.schema.json",
+  "title": "contracts.observability.LogQueryResponse",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.LogRecord"
+      }
+    },
+    "candidateLimit": {
+      "description": "Present only when the source excluded older visible records before filtering.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "oldestCandidateAt": {
+      "description": "Earliest retained visible candidate before filtering. Only present with candidateLimit.\nOther records at this same microsecond may have been excluded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nextCursor": {
+      "description": "Pass as cursor with the same scope, range, filters and order. Absent at the last page.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityQuerySource"
+    },
+    "capability": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityBackendCapability"
+    }
+  },
+  "required": [
+    "items",
+    "source",
+    "capability"
+  ],
+  "$defs": {
+    "contracts.observability.LogRecord": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "timestamp": {
+              "description": "When the entry was written.",
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "severityText": {
+              "description": "How serious the entry is.",
+              "$ref": "#/$defs/contracts.observability.LogLevel"
+            },
+            "resource": {
+              "description": "The program that wrote it.",
+              "$ref": "#/$defs/contracts.observability.LogResource"
+            },
+            "traceId": {
+              "description": "The trace of the request it was written for, if any.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.TraceId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "spanId": {
+              "description": "The step of that trace it was written in, if any.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attributes": {
+              "$ref": "#/$defs/contracts.observability.DiagnosticAttributes"
+            },
+            "eventName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "body": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "kind": {
+              "type": "string",
+              "const": "diagnostic"
+            }
+          },
+          "required": [
+            "kind",
+            "timestamp",
+            "severityText",
+            "resource",
+            "attributes",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "timestamp": {
+              "description": "When the entry was written.",
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "severityText": {
+              "description": "How serious the entry is.",
+              "$ref": "#/$defs/contracts.observability.LogLevel"
+            },
+            "resource": {
+              "description": "The program that wrote it.",
+              "$ref": "#/$defs/contracts.observability.LogResource"
+            },
+            "traceId": {
+              "description": "The trace of the request it was written for, if any.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.TraceId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "spanId": {
+              "description": "The step of that trace it was written in, if any.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "eventName": {
+              "type": "string"
+            },
+            "attributes": {
+              "$ref": "#/$defs/contracts.observability.EventAttributes"
+            },
+            "body": {
+              "$ref": "#/$defs/contracts.observability.PlatformTelemetryPayload"
+            },
+            "kind": {
+              "type": "string",
+              "const": "event"
+            }
+          },
+          "required": [
+            "kind",
+            "timestamp",
+            "severityText",
+            "resource",
+            "eventName",
+            "attributes",
+            "body"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "timestamp": {
+              "description": "When the entry was written.",
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "severityText": {
+              "description": "How serious the entry is.",
+              "$ref": "#/$defs/contracts.observability.LogLevel"
+            },
+            "resource": {
+              "description": "The program that wrote it.",
+              "$ref": "#/$defs/contracts.observability.LogResource"
+            },
+            "traceId": {
+              "description": "The trace of the request it was written for, if any.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.TraceId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "spanId": {
+              "description": "The step of that trace it was written in, if any.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attributes": {
+              "$ref": "#/$defs/contracts.observability.FunctionOutputAttributes"
+            },
+            "body": {
+              "type": "string"
+            },
+            "userFields": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "kind": {
+              "type": "string",
+              "const": "function_output"
+            }
+          },
+          "required": [
+            "kind",
+            "timestamp",
+            "severityText",
+            "resource",
+            "attributes",
+            "body"
+          ]
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.observability.LogLevel": {
+      "type": "string",
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    },
+    "contracts.observability.LogResource": {
+      "description": "The program that wrote a log entry.",
+      "type": "object",
+      "properties": {
+        "service.name": {
+          "description": "The name the program reports itself under.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service.name"
+      ]
+    },
+    "contracts.core.TraceId": {
+      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+      "type": "string"
+    },
+    "contracts.observability.DiagnosticAttributes": {
+      "description": "Who may read the entry: only the instance's operators, or also the\ntenant it is about.",
+      "type": "object",
+      "properties": {
+        "aionix.service": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.component": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.operation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.request.id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.workload.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.attempt.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.worker.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.slot.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.runtime.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.trn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.execution.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "http.request.method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "http.route": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "http.response.status_code": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "aionix.outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.duration.ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "aionix.error.code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.error.message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.failure.stage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.FailureStage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "log.iostream": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.LogStream"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "description": "Only the instance's operators.",
+          "type": "object",
+          "properties": {
+            "aionix.tenant": {
+              "description": "The tenant the entry is about, if any.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.TenantId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "aionix.visibility": {
+              "type": "string",
+              "const": "operator_only"
+            }
+          },
+          "required": [
+            "aionix.visibility"
+          ]
+        },
+        {
+          "description": "The instance's operators and this tenant.",
+          "type": "object",
+          "properties": {
+            "aionix.tenant": {
+              "description": "The tenant that may read the entry.",
+              "$ref": "#/$defs/contracts.core.TenantId"
+            },
+            "aionix.visibility": {
+              "type": "string",
+              "const": "tenant_visible"
+            }
+          },
+          "required": [
+            "aionix.visibility",
+            "aionix.tenant"
+          ]
+        }
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.observability.FailureStage": {
+      "description": "Where a piece of work failed.",
+      "oneOf": [
+        {
+          "description": "Before it was accepted or started, such as when it did not start in\ntime or was refused.",
+          "type": "string",
+          "const": "admission"
+        },
+        {
+          "description": "In its input.",
+          "type": "string",
+          "const": "input"
+        },
+        {
+          "description": "While it was being made ready to run.",
+          "type": "string",
+          "const": "preparation"
+        },
+        {
+          "description": "While it ran.",
+          "type": "string",
+          "const": "execution"
+        },
+        {
+          "description": "In a system it called.",
+          "type": "string",
+          "const": "downstream"
+        },
+        {
+          "description": "While its result was being recorded or confirmed.",
+          "type": "string",
+          "const": "settlement"
+        },
+        {
+          "description": "Not known.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "contracts.observability.LogStream": {
+      "type": "string",
+      "enum": [
+        "stdout",
+        "stderr",
+        "system"
+      ]
+    },
+    "contracts.observability.EventAttributes": {
+      "description": "Who may read the entry: only the instance's operators, or also the\ntenant it is about.",
+      "type": "object",
+      "properties": {
+        "aionix.service": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.component": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.operation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.request.id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.workload.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.attempt.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.worker.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.slot.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.runtime.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.trn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.event.id": {
+          "type": "string"
+        },
+        "aionix.correlation.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.execution.occurrence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.LogExecutionOccurrence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.execution.terminal": {
+          "description": "True only for terminal facts proved by the execution owner.",
+          "type": "boolean"
+        },
+        "aionix.execution.id": {
+          "description": "The execution named by the event payload, independent of request and trace identity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.duration.ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "aionix.error.code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.error.message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.failure.stage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.FailureStage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "description": "Only the instance's operators.",
+          "type": "object",
+          "properties": {
+            "aionix.tenant": {
+              "description": "The tenant the entry is about, if any.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.TenantId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "aionix.visibility": {
+              "type": "string",
+              "const": "operator_only"
+            }
+          },
+          "required": [
+            "aionix.visibility"
+          ]
+        },
+        {
+          "description": "The instance's operators and this tenant.",
+          "type": "object",
+          "properties": {
+            "aionix.tenant": {
+              "description": "The tenant that may read the entry.",
+              "$ref": "#/$defs/contracts.core.TenantId"
+            },
+            "aionix.visibility": {
+              "type": "string",
+              "const": "tenant_visible"
+            }
+          },
+          "required": [
+            "aionix.visibility",
+            "aionix.tenant"
+          ]
+        }
+      ],
+      "required": [
+        "aionix.event.id"
+      ]
+    },
+    "contracts.observability.LogExecutionOccurrence": {
+      "description": "The owner supplies the existing identity of this occurrence, never its target TRN.\nExpress execution names are themselves minted per run.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "resource"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "assignment"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.EphemeralAssignmentId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agent_run"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.RunId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "express"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.EphemeralAssignmentId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.RunId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.observability.PlatformTelemetryPayload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "worker"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.WorkerTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "process"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.ProcessTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.ExecutionTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "invocation"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.InvocationTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "auth"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.AuthTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cred_vault"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.CredVaultTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "param_store"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.ParamStoreTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "open_act"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.OpenActTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "aionix_hub"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.AionixHubTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agent"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.AgentTurnTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "stepflow"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.StepflowTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "igniter"
+            },
+            "data": {
+              "$ref": "#/$defs/contracts.observability.IgniterTelemetryEvent"
+            }
+          },
+          "required": [
+            "kind",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.WorkerTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "lease_accepted"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "directive": {
+                  "$ref": "#/$defs/contracts.observability.WorkerLeaseDirective"
+                },
+                "entity_kind": {
+                  "$ref": "#/$defs/contracts.observability.WorkerTelemetryEntityKind"
+                },
+                "entity_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "directive",
+                "entity_kind",
+                "entity_id"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "lease_rejected"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "entity_kind": {
+                  "$ref": "#/$defs/contracts.observability.WorkerTelemetryEntityKind"
+                },
+                "entity_id": {
+                  "type": "string"
+                },
+                "reason_code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "entity_kind",
+                "entity_id",
+                "reason_code"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "activity_acquisition"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "$ref": "#/$defs/contracts.observability.WorkerActivityAcquisitionOutcome"
+                },
+                "occurrence_id": {
+                  "type": "string"
+                },
+                "slot_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "activity_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "occurrence_id"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "reconcile_completed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "inspected": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                },
+                "transitioned": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                },
+                "fenced_activities": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "inspected",
+                "transitioned",
+                "fenced_activities"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "description": "A process's registration was refused before anything was stored, such\nas for a Pool the process was not granted, or a Pool definition that\ndoes not match the granted one.",
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "registration_rejected"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "owner_component_id": {
+                  "type": "string"
+                },
+                "pool_version": {
+                  "type": "string"
+                },
+                "reason_code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "owner_component_id",
+                "pool_version",
+                "reason_code"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.WorkerLeaseDirective": {
+      "type": "string",
+      "enum": [
+        "renewed",
+        "drain_requested"
+      ]
+    },
+    "contracts.observability.WorkerTelemetryEntityKind": {
+      "type": "string",
+      "enum": [
+        "occurrence",
+        "activity"
+      ]
+    },
+    "contracts.observability.WorkerActivityAcquisitionOutcome": {
+      "type": "string",
+      "enum": [
+        "created",
+        "replayed",
+        "slot_unavailable",
+        "idempotency_conflict",
+        "fenced"
+      ]
+    },
+    "contracts.observability.ProcessTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "started"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "security_posture": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "worker_plane": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "service"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "ready"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "security_posture": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "worker_plane": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "service"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "shutdown_requested"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "service"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "shutdown_completed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "duration_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "service"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "startup_failed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "error_code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "service",
+                "error_code"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "worker_registration_failed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "worker_plane": {
+                  "type": "string"
+                },
+                "error_code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "service",
+                "worker_plane",
+                "error_code"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "supervisor_child_exited"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "exit_class": {
+                  "$ref": "#/$defs/contracts.observability.ProcessSupervisorExitClass"
+                },
+                "exit_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "signal": {
+                  "description": "The signal that stopped the process, as the operating system\nreported it.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                }
+              },
+              "required": [
+                "service",
+                "process",
+                "exit_class"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "supervisor_restart_scheduled"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "restart_attempt": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                },
+                "restart_delay_ms": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "service",
+                "process",
+                "restart_attempt",
+                "restart_delay_ms"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "supervisor_restart_spawn_succeeded"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "restart_attempt": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "service",
+                "process",
+                "restart_attempt"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "supervisor_restart_spawn_failed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "restart_attempt": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                },
+                "stage": {
+                  "$ref": "#/$defs/contracts.observability.ProcessSupervisorRestartFailureStage"
+                }
+              },
+              "required": [
+                "service",
+                "process",
+                "restart_attempt",
+                "stage"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "supervisor_restart_escalated"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "restart_attempts": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "service",
+                "process",
+                "restart_attempts"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "supervisor_child_started"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "restart_attempt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "service",
+                "process"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "supervisor_child_ready"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "restart_attempt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint32",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "service",
+                "process"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "worker_role_started"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "role_component": {
+                  "$ref": "#/$defs/contracts.core.ComponentId"
+                }
+              },
+              "required": [
+                "service",
+                "process",
+                "role_component"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "worker_role_stopped"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string"
+                },
+                "process": {
+                  "$ref": "#/$defs/contracts.observability.OperationalMetricProcessTarget"
+                },
+                "role_component": {
+                  "$ref": "#/$defs/contracts.core.ComponentId"
+                },
+                "reason": {
+                  "$ref": "#/$defs/contracts.observability.WorkerRoleStopReason"
+                }
+              },
+              "required": [
+                "service",
+                "process",
+                "role_component",
+                "reason"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.OperationalMetricProcessTarget": {
+      "description": "One running platform process: which part of the platform it is, the\ncluster it runs in, and its own ID.",
+      "type": "object",
+      "properties": {
+        "identity": {
+          "description": "Which part of the platform it is.",
+          "$ref": "#/$defs/contracts.principal.PlatformProcessIdentity"
+        },
+        "clusterId": {
+          "description": "The cluster it runs in.",
+          "$ref": "#/$defs/contracts.core.ClusterId"
+        },
+        "nodeId": {
+          "description": "The ID of this one process, which tells it apart from the other\nprocesses of the same component.",
+          "$ref": "#/$defs/contracts.core.NodeId"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "clusterId",
+        "nodeId"
+      ]
+    },
+    "contracts.principal.PlatformProcessIdentity": {
+      "description": "Which part of the platform a process is: its component, such as\n`control-api`, and its kind. It stays the same when the process restarts.",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.principal.PlatformProcessKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "kind"
+      ]
+    },
+    "contracts.principal.PlatformProcessKind": {
+      "description": "The kind of a platform process: `control-api`, `worker`, `runtime`,\n`local-operator` or `supervisor`.",
+      "type": "string",
+      "enum": [
+        "control-api",
+        "worker",
+        "runtime",
+        "local-operator",
+        "supervisor"
+      ]
+    },
+    "contracts.core.ClusterId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.NodeId": {
+      "description": "The ID of one platform process.",
+      "type": "string"
+    },
+    "contracts.observability.ProcessSupervisorExitClass": {
+      "type": "string",
+      "enum": [
+        "orderly",
+        "nonzero",
+        "signal"
+      ]
+    },
+    "contracts.observability.ProcessSupervisorRestartFailureStage": {
+      "type": "string",
+      "enum": [
+        "spawn",
+        "startup"
+      ]
+    },
+    "contracts.observability.WorkerRoleStopReason": {
+      "type": "string",
+      "enum": [
+        "process_shutdown",
+        "construction_failed",
+        "readiness_failed",
+        "returned",
+        "failed",
+        "panicked",
+        "join_failed"
+      ]
+    },
+    "contracts.observability.ExecutionTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "started"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "execution_id": {
+                  "type": "string"
+                },
+                "attempt_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "execution_id"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "completed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "execution_id": {
+                  "type": "string"
+                },
+                "attempt_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "duration_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "execution_id"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "timed_out"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                },
+                "execution_id": {
+                  "type": "string"
+                },
+                "attempt_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "duration_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "error_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "failure",
+                "execution_id"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "failed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                },
+                "execution_id": {
+                  "type": "string"
+                },
+                "attempt_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "duration_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "error_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "failure",
+                "execution_id"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "cancelled"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "execution_id": {
+                  "type": "string"
+                },
+                "attempt_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "duration_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                }
+              },
+              "required": [
+                "execution_id",
+                "failure"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.PublicFailure": {
+      "description": "Why a piece of work failed, in words meant for the people who read the\nentry, and where it failed.",
+      "type": "object",
+      "properties": {
+        "message": {
+          "description": "What went wrong and what to do, up to 1024 bytes.",
+          "type": "string"
+        },
+        "stage": {
+          "description": "Where it failed.",
+          "$ref": "#/$defs/contracts.observability.FailureStage"
+        }
+      },
+      "required": [
+        "message",
+        "stage"
+      ]
+    },
+    "contracts.observability.InvocationTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "accepted"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "invocation_id": {
+                  "type": "string"
+                },
+                "target_trn": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "invocation_id",
+                "target_trn"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "disposition"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "invocation_id": {
+                  "type": "string"
+                },
+                "target_trn": {
+                  "type": "string"
+                },
+                "attempt_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "attempt_number": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint32",
+                  "minimum": 0
+                },
+                "disposition": {
+                  "$ref": "#/$defs/contracts.observability.InvocationTelemetryDisposition"
+                },
+                "error_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                }
+              },
+              "required": [
+                "invocation_id",
+                "target_trn",
+                "disposition",
+                "failure"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "claimed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "invocation_id_hash": {
+                  "type": "string"
+                },
+                "attempt_id_hash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "invocation_id_hash"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.InvocationTelemetryDisposition": {
+      "type": "string",
+      "enum": [
+        "schedule_to_start_timed_out",
+        "pre_effect_requeued",
+        "outcome_unknown",
+        "cancelled_before_execution"
+      ]
+    },
+    "contracts.observability.AuthTelemetryEvent": {
+      "oneOf": [
+        {
+          "description": "A request refused because the caller could not be signed in, or was\nnot allowed. The event is sent on a best-effort basis; refusing the\nrequest never waits for it.",
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "security_rejection"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "$ref": "#/$defs/contracts.observability.SecurityRejectionStage"
+                },
+                "reason": {
+                  "$ref": "#/$defs/contracts.observability.SecurityRejectionReason"
+                },
+                "attempted_operation_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/contracts.core.OperationId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authentication": {
+                  "$ref": "#/$defs/contracts.observability.SecurityRejectionAuthentication"
+                }
+              },
+              "required": [
+                "stage",
+                "reason",
+                "authentication"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "description": "The compiled access rules were rebuilt for the running version of the\naccess engine; no identity or rule changed.",
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "snapshot_rebaselined"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "authority": {
+                  "$ref": "#/$defs/contracts.observability.SnapshotRebaselineAuthority"
+                },
+                "state_revision": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "previous_snapshot_revision": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "snapshot_revision": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "authority",
+                "state_revision",
+                "previous_snapshot_revision",
+                "snapshot_revision"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.SecurityRejectionStage": {
+      "type": "string",
+      "enum": [
+        "authentication",
+        "authorization"
+      ]
+    },
+    "contracts.observability.SecurityRejectionReason": {
+      "type": "string",
+      "enum": [
+        "missing_credential",
+        "ambiguous_credential",
+        "credential_rejected",
+        "authentication_unavailable",
+        "provenance_rejected",
+        "authentication_required",
+        "authorization_denied",
+        "malformed_authorization_contract"
+      ]
+    },
+    "contracts.observability.SecurityRejectionAuthentication": {
+      "description": "Who the caller was signed in as when the request was refused:\n`unverified` when the caller could not be signed in, and then no caller is\nnamed.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "unverified"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effective": {
+              "$ref": "#/$defs/contracts.principal.Principal"
+            },
+            "transportClass": {
+              "$ref": "#/$defs/contracts.authn.TransportClass"
+            },
+            "state": {
+              "type": "string",
+              "const": "verified"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "effective",
+            "transportClass"
+          ]
+        }
+      ]
+    },
+    "contracts.principal.Principal": {
+      "description": "Who did something: a user, a service account, or a process of the\nplatform itself. It names them, never how they signed in.",
+      "oneOf": [
+        {
+          "description": "A user.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "user"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.UserPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        },
+        {
+          "description": "A service account.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "service_account"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.ServiceAccountPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        },
+        {
+          "description": "A process of the platform itself.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "process"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.ProcessPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        }
+      ]
+    },
+    "contracts.principal.UserPrincipal": {
+      "description": "A user: which user, and which account it was exactly.",
+      "type": "object",
+      "properties": {
+        "identity": {
+          "description": "Which user: a platform user, or a user of one organization.",
+          "$ref": "#/$defs/contracts.principal.UserIdentity"
+        },
+        "state": {
+          "description": "The user's UID and security epoch.",
+          "$ref": "#/$defs/contracts.principal.PrincipalSecurityState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "state"
+      ]
+    },
+    "contracts.principal.UserIdentity": {
+      "description": "A user by its ID: a platform user, who manages the instance itself, or a user of one organization, given with the organization's tenant ID.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "authority": {
+              "const": "platform"
+            },
+            "userId": {
+              "$ref": "#/$defs/contracts.core.UserId"
+            }
+          },
+          "required": [
+            "authority",
+            "userId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "authority": {
+              "const": "tenant"
+            },
+            "tenantId": {
+              "$ref": "#/$defs/contracts.core.TenantId"
+            },
+            "userId": {
+              "$ref": "#/$defs/contracts.core.UserId"
+            }
+          },
+          "required": [
+            "authority",
+            "tenantId",
+            "userId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.principal.PrincipalSecurityState": {
+      "description": "Which account it was exactly: its UID, which an account deleted and\ncreated again under the same name does not share, and its security epoch.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "description": "The account's UID.",
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "securityEpoch": {
+          "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "securityEpoch"
+      ]
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "contracts.principal.ServiceAccountPrincipal": {
+      "description": "A service account: its organization, its ID, and which account it was\nexactly.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "description": "The tenant ID of the organization the service account belongs to.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "serviceAccountId": {
+          "description": "The service account's ID, which is its name, such as `orders/runner`.",
+          "$ref": "#/$defs/contracts.core.ServiceAccountId"
+        },
+        "state": {
+          "description": "The service account's UID and security epoch.",
+          "$ref": "#/$defs/contracts.principal.PrincipalSecurityState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "serviceAccountId",
+        "state"
+      ]
+    },
+    "contracts.core.ServiceAccountId": {
+      "description": "The ID of a service account: its name, such as `orders/runner`.",
+      "type": "string"
+    },
+    "contracts.principal.ProcessPrincipal": {
+      "description": "A process of the platform itself, such as a worker: what it works for,\nwhich part of the platform it is, and which process it was exactly.",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "description": "What the process works for: the whole instance, or one organization.",
+          "$ref": "#/$defs/contracts.principal.ProcessScope"
+        },
+        "localIdentity": {
+          "description": "Which part of the platform the process is.",
+          "$ref": "#/$defs/contracts.principal.PlatformProcessIdentity"
+        },
+        "state": {
+          "description": "The process's UID and security epoch.",
+          "$ref": "#/$defs/contracts.principal.PrincipalSecurityState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "localIdentity",
+        "state"
+      ]
+    },
+    "contracts.principal.ProcessScope": {
+      "description": "What a platform process works for: the whole instance, or one\norganization in it.",
+      "oneOf": [
+        {
+          "description": "The whole instance.",
+          "type": "object",
+          "properties": {
+            "deployment_id": {
+              "$ref": "#/$defs/contracts.core.DeploymentId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "deployment"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "deployment_id"
+          ]
+        },
+        {
+          "description": "One organization in the instance.",
+          "type": "object",
+          "properties": {
+            "deployment_id": {
+              "$ref": "#/$defs/contracts.core.DeploymentId"
+            },
+            "tenant_id": {
+              "$ref": "#/$defs/contracts.core.TenantId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "tenant"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "deployment_id",
+            "tenant_id"
+          ]
+        }
+      ]
+    },
+    "contracts.core.DeploymentId": {
+      "description": "The ID of an AionixOne instance, given when the instance is first set up.",
+      "type": "string"
+    },
+    "contracts.authn.TransportClass": {
+      "description": "Credential source classification derived from verified evidence, never a principal.",
+      "type": "string",
+      "enum": [
+        "external_user",
+        "external_service_account",
+        "workload_service_account",
+        "process"
+      ]
+    },
+    "contracts.observability.SnapshotRebaselineAuthority": {
+      "type": "string",
+      "enum": [
+        "tenant",
+        "platform"
+      ]
+    },
+    "contracts.observability.CredVaultTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "credential_lifecycle"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/contracts.observability.CredVaultCredentialTelemetryAction"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "credential_revealed"
+            }
+          },
+          "required": [
+            "event"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "key_rotation"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/$defs/contracts.observability.CredVaultKeyRotationTelemetryStatus"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "oauth2_refresh_failed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "disposition": {
+                  "$ref": "#/$defs/contracts.observability.CredVaultRefreshFailureDisposition"
+                },
+                "error_code": {
+                  "type": "string"
+                },
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                }
+              },
+              "required": [
+                "disposition",
+                "error_code",
+                "failure"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "scheduler_refresh"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/$defs/contracts.observability.CredVaultSchedulerRefreshTelemetryStatus"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.CredVaultCredentialTelemetryAction": {
+      "type": "string",
+      "enum": [
+        "created",
+        "updated",
+        "deleted"
+      ]
+    },
+    "contracts.observability.CredVaultKeyRotationTelemetryStatus": {
+      "type": "string",
+      "enum": [
+        "requested",
+        "completed",
+        "failed"
+      ]
+    },
+    "contracts.observability.CredVaultRefreshFailureDisposition": {
+      "description": "What happens after a refresh failed.",
+      "oneOf": [
+        {
+          "description": "The refresh is tried again later.",
+          "type": "object",
+          "properties": {
+            "next_attempt_at": {
+              "description": "When it is tried again.",
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "disposition": {
+              "type": "string",
+              "const": "backoff"
+            }
+          },
+          "required": [
+            "disposition",
+            "next_attempt_at"
+          ]
+        },
+        {
+          "description": "The authorization must be granted again.",
+          "type": "object",
+          "properties": {
+            "disposition": {
+              "type": "string",
+              "const": "reauthorization_required"
+            }
+          },
+          "required": [
+            "disposition"
+          ]
+        },
+        {
+          "description": "Refreshing has stopped until the authorization is repaired.",
+          "type": "object",
+          "properties": {
+            "disposition": {
+              "type": "string",
+              "const": "terminal"
+            }
+          },
+          "required": [
+            "disposition"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.CredVaultSchedulerRefreshTelemetryStatus": {
+      "type": "string",
+      "enum": [
+        "started",
+        "completed",
+        "failed"
+      ]
+    },
+    "contracts.observability.ParamStoreTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "parameter_lifecycle"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/contracts.observability.ParamStoreParameterTelemetryAction"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "parameter_evaluation_failed"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "error_code": {
+                  "type": "string"
+                },
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                }
+              },
+              "required": [
+                "error_code",
+                "failure"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "evaluator_timeout"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "error_code": {
+                  "type": "string"
+                },
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                }
+              },
+              "required": [
+                "error_code",
+                "failure"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "version_created"
+            }
+          },
+          "required": [
+            "event"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.ParamStoreParameterTelemetryAction": {
+      "type": "string",
+      "enum": [
+        "created",
+        "updated",
+        "deleted"
+      ]
+    },
+    "contracts.observability.OpenActTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "resource_lifecycle"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/contracts.observability.OpenActResourceTelemetryAction"
+                },
+                "resource_type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action",
+                "resource_type"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.OpenActResourceTelemetryAction": {
+      "type": "string",
+      "enum": [
+        "created",
+        "updated",
+        "deleted"
+      ]
+    },
+    "contracts.observability.AionixHubTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "install_lifecycle"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/$defs/contracts.observability.AionixHubInstallTelemetryStatus"
+                },
+                "duration_ms": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "error_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "failure": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/contracts.observability.PublicFailure"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "duration_ms"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.AionixHubInstallTelemetryStatus": {
+      "type": "string",
+      "enum": [
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "contracts.observability.AgentTurnTelemetryEvent": {
+      "type": "object",
+      "properties": {
+        "turnId": {
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/contracts.observability.AgentTurnTerminalOutcome"
+        },
+        "durationMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "errorCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.PublicFailure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "turnId",
+        "outcome"
+      ]
+    },
+    "contracts.observability.AgentTurnTerminalOutcome": {
+      "description": "How a Turn ended, once, at the commit that ended it.",
+      "type": "string",
+      "enum": [
+        "completed",
+        "failed",
+        "interrupted",
+        "cancelled"
+      ]
+    },
+    "contracts.observability.StepflowTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "workflow"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "$ref": "#/$defs/contracts.operation.StepflowExecutionMode"
+                },
+                "run_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/$defs/contracts.observability.StepflowWorkflowTelemetryStatus"
+                },
+                "duration_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "failure": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/contracts.observability.StepflowFailureSummary"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "mode",
+                "run_id",
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "step_decision"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": "string"
+                },
+                "step_occurrence_id": {
+                  "type": "string"
+                },
+                "step_attempt_id": {
+                  "type": "string"
+                },
+                "decision": {
+                  "$ref": "#/$defs/contracts.observability.StepflowStepDecision"
+                },
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.StepflowFailureSummary"
+                }
+              },
+              "required": [
+                "run_id",
+                "step_occurrence_id",
+                "step_attempt_id",
+                "decision",
+                "failure"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        }
+      ]
+    },
+    "contracts.operation.StepflowExecutionMode": {
+      "description": "How a workflow runs. A `durable` run is recorded, with its steps and\nevents, so it can wait for a signal or for a call that goes on working,\nand can be read back later. An `express` run answers its caller with the\nresult within 300 seconds, and nothing of it is kept afterwards.",
+      "type": "string",
+      "enum": [
+        "durable",
+        "express"
+      ]
+    },
+    "contracts.observability.StepflowWorkflowTelemetryStatus": {
+      "type": "string",
+      "enum": [
+        "started",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "contracts.observability.StepflowFailureSummary": {
+      "type": "object",
+      "properties": {
+        "origin_event_id": {
+          "description": "Only a durable failure has a canonical History event.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failure": {
+          "$ref": "#/$defs/contracts.observability.PublicFailure"
+        }
+      },
+      "required": [
+        "failure"
+      ]
+    },
+    "contracts.observability.StepflowStepDecision": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "next_attempt_no": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "delay_ms": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "decision": {
+              "type": "string",
+              "const": "retry_scheduled"
+            }
+          },
+          "required": [
+            "decision",
+            "next_attempt_no",
+            "delay_ms"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "target_node_key": {
+              "type": "string"
+            },
+            "decision": {
+              "type": "string",
+              "const": "caught"
+            }
+          },
+          "required": [
+            "decision",
+            "target_node_key"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "decision": {
+              "type": "string",
+              "const": "abandoned"
+            }
+          },
+          "required": [
+            "decision"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.IgniterTelemetryEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "delivery_disposition"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "delivery_id": {
+                  "type": "string"
+                },
+                "attempt_id": {
+                  "type": "string"
+                },
+                "attempt_number": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "target_operation_id": {
+                  "$ref": "#/$defs/contracts.core.OperationId"
+                },
+                "target_resource_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "disposition": {
+                  "$ref": "#/$defs/contracts.observability.IgniterDeliveryDisposition"
+                },
+                "duration_ms": {
+                  "description": "Present only when the worker reported a measured attempt duration.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0
+                },
+                "error_code": {
+                  "type": "string"
+                },
+                "failure": {
+                  "$ref": "#/$defs/contracts.observability.PublicFailure"
+                }
+              },
+              "required": [
+                "delivery_id",
+                "attempt_id",
+                "attempt_number",
+                "target_operation_id",
+                "disposition",
+                "error_code",
+                "failure"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "runtime_lifecycle"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/$defs/contracts.observability.IgniterRuntimeTelemetryStatus"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "scheduler_lifecycle"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/$defs/contracts.observability.IgniterSchedulerTelemetryStatus"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "trigger_lifecycle"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/$defs/contracts.observability.IgniterTriggerTelemetryStatus"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "trigger_fired"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "delivery_id": {
+                  "type": "string"
+                },
+                "target_operation_id": {
+                  "$ref": "#/$defs/contracts.core.OperationId"
+                },
+                "target_resource_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "error_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rejection": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/contracts.observability.PublicFailure"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "delivery_id",
+                "target_operation_id"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "lease"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "$ref": "#/$defs/contracts.observability.IgniterLeaseTelemetryAction"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "idempotency"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "$ref": "#/$defs/contracts.observability.IgniterIdempotencyTelemetryResult"
+                }
+              },
+              "required": [
+                "result"
+              ]
+            }
+          },
+          "required": [
+            "event",
+            "data"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string",
+              "const": "checkpoint_conflict"
+            }
+          },
+          "required": [
+            "event"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.IgniterDeliveryDisposition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "next_attempt_at": {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "disposition": {
+              "type": "string",
+              "const": "retry_scheduled"
+            }
+          },
+          "required": [
+            "disposition",
+            "next_attempt_at"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "disposition": {
+              "type": "string",
+              "const": "dead_letter"
+            }
+          },
+          "required": [
+            "disposition"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "disposition": {
+              "type": "string",
+              "const": "outcome_unknown"
+            }
+          },
+          "required": [
+            "disposition"
+          ]
+        }
+      ]
+    },
+    "contracts.observability.IgniterRuntimeTelemetryStatus": {
+      "type": "string",
+      "enum": [
+        "started",
+        "stopped"
+      ]
+    },
+    "contracts.observability.IgniterSchedulerTelemetryStatus": {
+      "type": "string",
+      "enum": [
+        "started",
+        "stopped"
+      ]
+    },
+    "contracts.observability.IgniterTriggerTelemetryStatus": {
+      "type": "string",
+      "enum": [
+        "activated",
+        "deactivated"
+      ]
+    },
+    "contracts.observability.IgniterLeaseTelemetryAction": {
+      "type": "string",
+      "enum": [
+        "acquired",
+        "renewed",
+        "released",
+        "lost"
+      ]
+    },
+    "contracts.observability.IgniterIdempotencyTelemetryResult": {
+      "type": "string",
+      "enum": [
+        "cleanup_completed",
+        "rejected"
+      ]
+    },
+    "contracts.observability.FunctionOutputAttributes": {
+      "description": "What the entry was written for, when known: the service, component and\noperation, the request, and the work, worker and slot that ran it.",
+      "type": "object",
+      "properties": {
+        "aionix.visibility": {
+          "$ref": "#/$defs/contracts.observability.TenantLogVisibility"
+        },
+        "aionix.service": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.component": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.operation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.request.id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "aionix.workload.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.attempt.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.worker.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.slot.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.runtime.id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionix.tenant": {
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "aionix.trn": {
+          "$ref": "#/$defs/contracts.core.Trn"
+        },
+        "aionixfn.execution.id": {
+          "type": "string"
+        },
+        "aionix.attempt.number": {
+          "description": "For a submitted call, the number of the attempt that printed the\nline; `aionix.attempt.id` names the attempt.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "aionixfn.assignment.id": {
+          "description": "For a call that was waited for, the run that printed the line.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aionixfn.log.stream": {
+          "description": "Where the line went.",
+          "$ref": "#/$defs/contracts.observability.LogStream"
+        },
+        "aionixfn.log.sequence": {
+          "description": "The line's place among the lines of the one attempt or run.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "aionixfn.runtime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "aionix.visibility",
+        "aionix.tenant",
+        "aionix.trn",
+        "aionixfn.execution.id",
+        "aionixfn.log.stream",
+        "aionixfn.log.sequence"
+      ]
+    },
+    "contracts.observability.TenantLogVisibility": {
+      "type": "string",
+      "enum": [
+        "tenant_visible"
+      ]
+    },
+    "contracts.observability.ObservabilityQuerySource": {
+      "type": "string",
+      "enum": [
+        "local_files",
+        "external_backend",
+        "derived_summary"
+      ]
+    },
+    "contracts.observability.ObservabilityBackendCapability": {
+      "description": "What the store that answered a query can do: the kinds of data it can\nquery, what it can delete, and whether it is known to answer.",
+      "type": "object",
+      "properties": {
+        "signals": {
+          "description": "What it can do with each kind of data.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalQueryCapability"
+          }
+        },
+        "purge": {
+          "description": "What it can delete.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityPurgeCapability"
+        },
+        "proofStatus": {
+          "description": "Whether it is known to answer.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityCapabilityProofStatus"
+        }
+      },
+      "required": [
+        "purge",
+        "proofStatus"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalQueryCapability": {
+      "description": "What a store can do with one kind of data: whether it can be queried and\nsummarized, how long it is kept, which fields can be searched, and the\nlargest page and time window one query may ask for.",
+      "type": "object",
+      "properties": {
+        "signal": {
+          "description": "The kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+        },
+        "query": {
+          "description": "Whether it can be queried.",
+          "type": "boolean"
+        },
+        "summary": {
+          "description": "Whether it can be summarized.",
+          "type": "boolean"
+        },
+        "retention": {
+          "description": "How long it is kept.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalRetentionCapability"
+          }
+        },
+        "searchableFields": {
+          "description": "The fields a search filter can match.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySearchField"
+          }
+        },
+        "cursorPagination": {
+          "description": "Whether results come in pages read with `nextCursor`.",
+          "type": "boolean"
+        },
+        "textSearch": {
+          "description": "Whether a query can search the text of an entry.",
+          "type": "boolean"
+        },
+        "maxLimit": {
+          "description": "The most entries one page may hold.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxWindowMinutes": {
+          "description": "The longest time window one query may cover, in minutes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "proofStatus": {
+          "description": "Whether the store is known to answer for this kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityCapabilityProofStatus"
+        }
+      },
+      "required": [
+        "signal",
+        "query",
+        "summary",
+        "cursorPagination",
+        "textSearch",
+        "proofStatus"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalKind": {
+      "type": "string",
+      "enum": [
+        "logs",
+        "typed_events",
+        "traces",
+        "metrics",
+        "rollups"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalRetentionCapability": {
+      "description": "How many days a store keeps one kind of data.",
+      "type": "object",
+      "properties": {
+        "signal": {
+          "description": "The kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+        },
+        "retentionClass": {
+          "description": "The class of data the days apply to.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityRetentionClass"
+        },
+        "retentionDays": {
+          "description": "How many days it is kept.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "signal",
+        "retentionClass",
+        "retentionDays"
+      ]
+    },
+    "contracts.observability.ObservabilityRetentionClass": {
+      "type": "string",
+      "enum": [
+        "debug",
+        "operational",
+        "diagnostic",
+        "analytical_rollup"
+      ]
+    },
+    "contracts.observability.ObservabilitySearchField": {
+      "description": "A field a search filter can match. Which fields a store can search is\nlisted in its `searchableFields`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "kind",
+            "stream",
+            "service",
+            "component_id",
+            "operation_id",
+            "route",
+            "resource_trn",
+            "workload_id",
+            "execution_id",
+            "attempt_id",
+            "worker_id",
+            "slot_id",
+            "runtime_id",
+            "trace_id",
+            "span_id",
+            "request_id",
+            "correlation_id",
+            "event_type",
+            "status",
+            "error_code"
+          ]
+        },
+        {
+          "description": "Exact three-digit response code (100–599) on an HTTP completion log.",
+          "type": "string",
+          "const": "http_status_code"
+        }
+      ]
+    },
+    "contracts.observability.ObservabilityCapabilityProofStatus": {
+      "description": "Whether a store is known to answer.",
+      "oneOf": [
+        {
+          "description": "It is set up and answers.",
+          "type": "string",
+          "const": "proven"
+        },
+        {
+          "description": "Whether it answers could not be confirmed.",
+          "type": "string",
+          "const": "unproven"
+        },
+        {
+          "description": "It cannot be reached.",
+          "type": "string",
+          "const": "unavailable"
+        }
+      ]
+    },
+    "contracts.observability.ObservabilityPurgeCapability": {
+      "description": "Which kinds of data a store can delete on request.",
+      "type": "object",
+      "properties": {
+        "supportedSignals": {
+          "description": "The kinds it can delete.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+          }
+        },
+        "unsupportedSignals": {
+          "description": "The kinds it cannot delete.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+          }
+        }
+      }
+    }
+  }
+}

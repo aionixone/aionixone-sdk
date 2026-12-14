@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/WaitStep.schema.json",
+  "title": "contracts.stepflow.WaitStep",
+  "description": "Pauses the execution for a number of seconds or until a point in time.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "end": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": null
+    },
+    "seconds": true,
+    "timestamp": true
+  },
+  "additionalProperties": false
+}

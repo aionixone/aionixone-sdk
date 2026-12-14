@@ -10,27 +10,27 @@ export type ObjectstoreBucketListResponse = OffsetPage<BucketResponse>;
 /** The query of `objectstore.bucket.list`, by wire names. */
 export interface ObjectstoreBucketListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the bucket's tags; every selector must match.
+   * A tag to look for in the bucket's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }
@@ -55,6 +55,10 @@ export type ObjectstoreObjectDeleteResponse = void;
 
 /** The query of `objectstore.object.delete`, by wire names. */
 export interface ObjectstoreObjectDeleteQuery {
+  /**
+   * `any` deletes whatever is at the key; `ifMatch` deletes only a given
+   * version.
+   */
   readonly condition: ObjectDeleteCondition;
 }
 
@@ -67,9 +71,14 @@ export type ObjectstoreObjectDownloadResponse = BinaryResponse<GetObjectResponse
 /** The query of `objectstore.object.download`, by wire names. */
 export interface ObjectstoreObjectDownloadQuery {
   /**
-   * Require the current version to equal this value, including on range reads.
+   * Read only if the object is still this version, including for a
+   * range; otherwise the read fails with `object version changed`.
    */
   readonly version?: string | null;
+  /**
+   * A file name for the download; the response gives it back in
+   * `downloadName`.
+   */
   readonly downloadName?: string | null;
   /**
    * First byte of a bounded or open-ended range.
@@ -84,9 +93,22 @@ export interface ObjectstoreObjectDownloadQuery {
    * `rangeStart` and `rangeEnd`.
    */
   readonly rangeSuffix?: bigint | null;
+  /**
+   * Download only if the object's `version` or `etag` is this value.
+   */
   readonly ifMatch?: string | null;
+  /**
+   * Download only if neither the object's `version` nor its `etag` is
+   * this value.
+   */
   readonly ifNoneMatch?: string | null;
+  /**
+   * Download only if the object was written after this time.
+   */
   readonly ifModifiedSince?: string | null;
+  /**
+   * Download only if the object was not written after this time.
+   */
   readonly ifUnmodifiedSince?: string | null;
 }
 
@@ -96,28 +118,30 @@ export type ObjectstoreObjectListResponse = OffsetPage<ObjectListEntry>;
 /** The query of `objectstore.object.list`, by wire names. */
 export interface ObjectstoreObjectListQuery {
   /**
-   * Case-insensitive literal substring matched against the object key.
+   * Text to look for in the object key, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: ObjectSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Only objects whose key starts with this prefix, bytewise.
+   * Only objects whose key starts with this prefix, such as `daily/`;
+   * letter case counts.
    */
   readonly prefix?: PathPrefix | null;
   /**
-   * Folds every key with this delimiter after the prefix into one
-   * common prefix entry; must not be empty.
+   * Groups the keys that continue past the prefix up to this text,
+   * such as `/`, into one common prefix entry each; must not be
+   * empty.
    */
   readonly delimiter?: string | null;
 }
@@ -143,23 +167,24 @@ export type ObjectstoreObjectMultipartListResponse = OffsetPage<MultipartUploadR
 /** The query of `objectstore.object.multipart_list`, by wire names. */
 export interface ObjectstoreObjectMultipartListQuery {
   /**
-   * Case-insensitive literal substring matched against the upload ID and object key.
+   * Text to look for in the upload ID and object key, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Only uploads whose object key starts with this prefix, bytewise.
+   * Only uploads whose object key starts with this prefix, such as
+   * `daily/`; letter case counts.
    */
   readonly prefix?: PathPrefix | null;
   /**
@@ -177,19 +202,19 @@ export type ObjectstoreObjectMultipartPartListResponse = OffsetPage<MultipartPar
 /** The query of `objectstore.object.multipart_part_list`, by wire names. */
 export interface ObjectstoreObjectMultipartPartListQuery {
   /**
-   * Case-insensitive literal substring matched against the part number.
+   * Text to look for in the part number, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: MultipartPartSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -199,6 +224,10 @@ export type ObjectstoreObjectMultipartPartUploadResponse = UploadMultipartPartRe
 
 /** The query of `objectstore.object.multipart_part_upload`, by wire names. */
 export interface ObjectstoreObjectMultipartPartUploadQuery {
+  /**
+   * The part's size in bytes, if known; a size that would take the object
+   * over the bucket's `fileSizeLimit` is refused before anything is stored.
+   */
   readonly contentLength?: bigint | null;
 }
 
@@ -207,10 +236,25 @@ export type ObjectstoreObjectReadResponse = HeadObjectResponse;
 
 /** The query of `objectstore.object.read`, by wire names. */
 export interface ObjectstoreObjectReadQuery {
+  /**
+   * The object must still be this version.
+   */
   readonly version?: string | null;
+  /**
+   * The object's `version` or `etag` must be this value.
+   */
   readonly ifMatch?: string | null;
+  /**
+   * Neither the object's `version` nor its `etag` may be this value.
+   */
   readonly ifNoneMatch?: string | null;
+  /**
+   * The object must have been written after this time.
+   */
   readonly ifModifiedSince?: string | null;
+  /**
+   * The object must not have been written after this time.
+   */
   readonly ifUnmodifiedSince?: string | null;
 }
 
@@ -228,11 +272,37 @@ export type ObjectstoreObjectUploadResponse = PutObjectResponse;
 
 /** The query of `objectstore.object.upload`, by wire names. */
 export interface ObjectstoreObjectUploadQuery {
+  /**
+   * The size of the upload in bytes, if known; a size over the bucket's
+   * `fileSizeLimit` is refused before anything is stored.
+   */
   readonly contentLength?: bigint | null;
+  /**
+   * The content type, such as `text/csv`. A bucket with
+   * `allowedMimeTypes` needs one it accepts.
+   */
   readonly contentType?: string | null;
+  /**
+   * The `Cache-Control` value to store with the object.
+   */
   readonly cacheControl?: string | null;
+  /**
+   * The `X-Robots-Tag` value to store with the object.
+   */
   readonly xRobotsTag?: string | null;
+  /**
+   * Your own key and value pairs to store with the object. Keys must not
+   * be empty or start or end with spaces, and neither may hold control
+   * characters.
+   */
   readonly userMetadata?: Record<string, string> | null;
+  /**
+   * The SHA-256 of the upload, written `sha256:` and lowercase hex; the
+   * upload fails if the bytes do not match it.
+   */
   readonly checksum?: ObjectChecksum | null;
+  /**
+   * When the upload may write the key; by default it always may.
+   */
   readonly condition?: ObjectWriteCondition | null;
 }

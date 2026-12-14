@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/AgentProfileContextBudgetRequest.schema.json",
+  "title": "contracts.agent.AgentProfileContextBudgetRequest",
+  "description": "The settings of an unsaved Profile that decide its context budgets.\nWorking them out reads no credential and calls no model.",
+  "type": "object",
+  "properties": {
+    "target": {
+      "$ref": "#/$defs/contracts.core.LanguageModelProviderTarget"
+    },
+    "maxOutputTokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0,
+      "default": null
+    },
+    "contextCompaction": {
+      "$ref": "#/$defs/contracts.agent.ContextCompactionPolicy",
+      "default": {
+        "enabled": true
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "target"
+  ],
+  "$defs": {
+    "contracts.core.LanguageModelProviderTarget": {
+      "description": "Which model to call. `integrated` names a model of a catalog provider,\nwhose limits the catalog knows. `openAiCompatible` names a model on a\nserver you run or rent that speaks the OpenAI Chat Completions API; you\ngive its address and limits.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "$ref": "#/$defs/contracts.core.IntegratedLanguageModelProviderId"
+            },
+            "modelId": {
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "const": "integrated"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "providerId",
+            "modelId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "modelId": {
+              "type": "string"
+            },
+            "endpoint": {
+              "$ref": "#/$defs/contracts.core.OpenAiCompatibleLanguageModelEndpoint"
+            },
+            "limits": {
+              "description": "The model's token limits, as you give them. They are not taken\nfrom a catalog model of the same name.",
+              "$ref": "#/$defs/contracts.core.LanguageModelLimits"
+            },
+            "inputModalities": {
+              "description": "What the model accepts as input, such as `text` and `image`; text\nonly unless you list more.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [
+                "text"
+              ]
+            },
+            "mode": {
+              "type": "string",
+              "const": "openAiCompatible"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "modelId",
+            "endpoint",
+            "limits"
+          ]
+        }
+      ]
+    },
+    "contracts.core.IntegratedLanguageModelProviderId": {
+      "description": "A provider whose models the platform supports and lists in its model catalog, named `<vendor>.<protocol>`: the vendor's endpoint and the API it speaks, such as `openai.responses`.",
+      "type": "string",
+      "enum": [
+        "openai.responses",
+        "anthropic.messages",
+        "google.generative-ai",
+        "deepseek.chat",
+        "groq.chat",
+        "mistral.chat",
+        "xai.responses"
+      ]
+    },
+    "contracts.core.OpenAiCompatibleLanguageModelEndpoint": {
+      "description": "The address of a server that speaks the OpenAI Chat Completions API, and\nwhat it supports.",
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "description": "The API's base URL, such as `https://models.example/v1`.",
+          "type": "string"
+        },
+        "queryParams": {
+          "description": "Query parameters added to every request.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "includeUsage": {
+          "description": "Whether to ask the server for token usage in streamed answers. Turn\nit on when the server supports it, so usage can be reported.",
+          "type": "boolean"
+        },
+        "supportsStructuredOutputs": {
+          "description": "Whether the server accepts a JSON schema as the answer format. When\nit does not, an answer that should follow a schema is asked for as\nplain JSON.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "baseUrl"
+      ]
+    },
+    "contracts.core.LanguageModelLimits": {
+      "description": "A model's token limits: the context window that input and output share,\na separate input limit if the model has one, and the output limit. At\nleast one of the first two is known.",
+      "type": "object",
+      "properties": {
+        "contextWindowTokens": {
+          "description": "How many tokens input and output can take together.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxInputTokens": {
+          "description": "How many tokens one request's input can take.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxOutputTokens": {
+          "description": "How many tokens one answer can take.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "maxOutputTokens"
+      ]
+    },
+    "contracts.agent.ContextCompactionPolicy": {
+      "description": "When a thread's history grows long, the Agent summarizes its older part\nso the model can keep going. These settings say when and how; a Turn\nkeeps the settings it started with.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether history is summarized. On by default.",
+          "type": "boolean",
+          "default": true
+        },
+        "triggerTokens": {
+          "description": "The history size, in tokens, above which the Agent summarizes. It can\nbe at most the safe input budget, which is also the default.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "keepRecentTokens": {
+          "description": "How many tokens of the latest history to keep as they are, in whole\nmessages, next to the summary. Less than `triggerTokens`; by default\n2000 or a quarter of `triggerTokens`, whichever is less.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "summaryMaxOutputTokens": {
+          "description": "The most tokens the summary can be, reasoning included where the model\ncounts it. By default 2048 or the model's output limit, whichever is\nless.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "instructions": {
+          "description": "What else the summary must cover, added to the platform's own\nsummary instructions.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

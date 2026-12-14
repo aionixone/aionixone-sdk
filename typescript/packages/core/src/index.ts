@@ -254,6 +254,7 @@ export type RegisteredErrorCode =
   | "Internal_Unauthorized"
   | "Internal_UnsupportedMediaType"
   | "Internal_ValidationFailed"
+  | "Internal_VersionMismatch"
   | "License_ActivationConflict"
   | "License_ActivationInProgress"
   | "License_HistoryRetentionSelectionNotAllowed"

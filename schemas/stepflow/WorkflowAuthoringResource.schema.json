@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/WorkflowAuthoringResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "stepflow"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "workflow"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.WorkflowAuthoringSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.WorkflowAuthoringSpec": {
+      "title": "StepflowWorkflowAuthoringSpec",
+      "description": "A workflow as you declare it: its settings, and the file in the package\nthat holds its definition.\n\n# Example\n\n```yaml\nservice: stepflow\nresourceType: workflow\nmetadata:\n  name: orders/triage\nspec:\n  executionMode: durable\n  serviceAccountRef: trn:iam:tenant:test0001:service-account/orders/runner\n  definition: triage.yml\n```",
+      "type": "object",
+      "properties": {
+        "executionMode": {
+          "description": "How the workflow runs: `durable` (started with `workflow.start`) or\n`express` (called with `workflow.execute`). Fixed once the workflow\nexists; changing it requires a new workflow.",
+          "$ref": "#/$defs/contracts.operation.StepflowExecutionMode"
+        },
+        "definition": {
+          "description": "The file that holds the workflow definition, relative to the package\nroot. The file follows the schema of `contracts.stepflow.WorkflowDSL`.",
+          "$ref": "#/$defs/contracts.declarative.PackagePath"
+        },
+        "inputSchema": {
+          "description": "The schema of the execution input. Every execution's input is checked\nagainst it when the execution starts; input that does not match fails\nwith `Stepflow_InputSchemaViolation` before any step runs.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "serviceAccountRef": {
+          "description": "The service account the workflow's steps call the platform as, such\nas a `task` step calling a function or an action. A workflow with a\n`task` step at any depth needs one: applying it without one is refused\nwith `Stepflow_RuntimeIdentityRequired`. Its permissions come from the\naccount's role bindings and policies, not from here.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.authz.RuntimeServiceAccountTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "executionMode",
+        "definition"
+      ]
+    },
+    "contracts.operation.StepflowExecutionMode": {
+      "description": "How a workflow runs. A `durable` run is recorded, with its steps and\nevents, so it can wait for a signal or for a call that goes on working,\nand can be read back later. An `express` run answers its caller with the\nresult within 300 seconds, and nothing of it is kept afterwards.",
+      "type": "string",
+      "enum": [
+        "durable",
+        "express"
+      ]
+    },
+    "contracts.declarative.PackagePath": {
+      "description": "A path inside a package, relative to its root, with `/` between its parts, such as `src/main.ts`. It cannot be absolute, start with a drive letter, use `\\`, contain `.`, `..` or empty parts, end with `/`, or have spaces around it; it is at most 1024 bytes and 32 parts long.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$"
+    },
+    "contracts.declarative.SchemaSpec": {
+      "description": "A JSON Schema (draft 2020-12), written in place: an object, or `true` or `false`. It may refer only to its own parts, with `$ref` values that start with `#`. `format` is not checked.",
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "contracts.authz.RuntimeServiceAccountTrn": {
+      "type": "string",
+      "x-aionix-reference": true
+    }
+  }
+}

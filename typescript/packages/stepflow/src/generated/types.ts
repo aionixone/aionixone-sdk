@@ -48,32 +48,33 @@ export type StepflowExecutionListResponse = CountedCursorPage<ExecutionSummary>;
 /** The query of `stepflow.execution.list`, by wire names. */
 export interface StepflowExecutionListQuery {
   /**
-   * Case-insensitive literal substring matched against the execution ID.
+   * Text to look for in the execution ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Ordering; omitted means the collection's default order. A cursor
-   * continues the order it was issued in.
+   * The order of the rows; without it, the list's usual order. Keep
+   * the same order on every page you read with a cursor.
    */
   readonly sort?: ExecutionSort | null;
   /**
-   * Only executions of this Workflow; the TRN must belong to the request tenant.
+   * Only executions of this workflow, named by its TRN in your organization.
    */
   readonly workflowTrn?: ResourceTrn | null;
   /**
-   * Find one execution by its exact execution id.
+   * Only the execution with this ID.
    */
   readonly executionId?: string | null;
   /**
-   * Only executions in this lifecycle status.
+   * Only executions in this status.
    */
   readonly status?: ExecutionStatus | null;
   /**
@@ -85,11 +86,11 @@ export interface StepflowExecutionListQuery {
    */
   readonly startTimeBefore?: string | null;
   /**
-   * Only executions closed at or after this instant.
+   * Only executions that ended at or after this instant.
    */
   readonly endTimeAfter?: string | null;
   /**
-   * Only executions closed at or before this instant.
+   * Only executions that ended at or before this instant.
    */
   readonly endTimeBefore?: string | null;
 }
@@ -108,10 +109,13 @@ export type StepflowExecutionStatisticsReadResponse = ExecutionStatisticsRespons
 
 /** The query of `stepflow.execution.statistics_read`, by wire names. */
 export interface StepflowExecutionStatisticsReadQuery {
+  /**
+   * How far back to look.
+   */
   readonly window: StatisticsWindowKind;
   /**
-   * Window end; absent means the server clock. Given so that the requests
-   * of one page load describe the same instant.
+   * Where the window ends; absent means now. Give several requests the
+   * same `end` so that they describe the same moment.
    */
   readonly end?: string | null;
 }
@@ -134,27 +138,27 @@ export type StepflowWorkflowListResponse = OffsetPage<WorkflowSummary>;
 /** The query of `stepflow.workflow.list`, by wire names. */
 export interface StepflowWorkflowListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the workflow's tags; every selector must match.
+   * A tag to look for in the workflow's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }
@@ -174,25 +178,25 @@ export type StepflowWorkflowStatisticsListResponse = OffsetPage<WorkflowStatisti
 /** The query of `stepflow.workflow.statistics_list`, by wire names. */
 export interface StepflowWorkflowStatisticsListQuery {
   /**
-   * Case-insensitive literal substring matched against the workflow name.
+   * Text to look for in the workflow name, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: WorkflowStatisticsSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   readonly window?: StatisticsWindowKind | null;
   /**
-   * Window end; absent means the server clock. Given so that the
-   * requests of one page load describe the same instant.
+   * Where the window ends; absent means now. Give several requests
+   * the same `end` so that they describe the same moment.
    */
   readonly end?: string | null;
 }
@@ -206,15 +210,15 @@ export type StepflowWorkflowVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `stepflow.workflow.version_list`, by wire names. */
 export interface StepflowWorkflowVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }

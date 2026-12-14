@@ -9,11 +9,12 @@ export type WorkerActivityListResponse = ObservedPage<ActivityView>;
 /** The query of `worker.activity.list`, by wire names. */
 export interface WorkerActivityListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -21,7 +22,7 @@ export interface WorkerActivityListQuery {
    */
   readonly occurrenceId?: OccurrenceId | null;
   /**
-   * Only activities bound to this slot.
+   * Only activities in this slot.
    */
   readonly slotId?: SlotId | null;
   /**
@@ -41,6 +42,9 @@ export type WorkerFleetStreamResponse = WorkerFleetEvent;
 
 /** The query of `worker.fleet.stream`, by wire names. */
 export interface WorkerFleetStreamQuery {
+  /**
+   * The `observationToken` of the fleet you last read.
+   */
   readonly observationToken: string;
 }
 
@@ -50,11 +54,12 @@ export type WorkerIncidentListResponse = WorkerFleetIncidentPage;
 /** The query of `worker.incident.list`, by wire names. */
 export interface WorkerIncidentListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -70,7 +75,7 @@ export interface WorkerIncidentListQuery {
    */
   readonly componentId?: ComponentId | null;
   /**
-   * Only incidents on this node.
+   * Only incidents of the process with this ID.
    */
   readonly nodeId?: string | null;
   /**
@@ -94,11 +99,12 @@ export type WorkerOccurrenceListResponse = ObservedPage<OccurrenceView>;
 /** The query of `worker.occurrence.list`, by wire names. */
 export interface WorkerOccurrenceListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -106,7 +112,7 @@ export interface WorkerOccurrenceListQuery {
    */
   readonly poolKey?: PoolKey | null;
   /**
-   * Only occurrences of this exact Pool version.
+   * Only occurrences of this Pool version.
    */
   readonly poolVersion?: PoolVersionRef | null;
   /**
@@ -114,11 +120,11 @@ export interface WorkerOccurrenceListQuery {
    */
   readonly state?: OccurrenceState | null;
   /**
-   * Only occurrences owned by this component.
+   * Only occurrences of Workers of this platform component.
    */
   readonly ownerComponentId?: ComponentId | null;
   /**
-   * Only occurrences whose lease has expired.
+   * Only occurrences that have not ended but whose lease has run out.
    */
   readonly staleOnly?: boolean | null;
 }
@@ -135,11 +141,12 @@ export type WorkerPoolVersionListResponse = ObservedPage<PoolVersionView>;
 /** The query of `worker.pool-version.list`, by wire names. */
 export interface WorkerPoolVersionListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -156,7 +163,13 @@ export type WorkerPoolCapacityReadResponse = CapacityReport;
 
 /** The query of `worker.pool.capacity_read`, by wire names. */
 export interface WorkerPoolCapacityReadQuery {
+  /**
+   * Only the slots of this Pool.
+   */
   readonly poolKey?: PoolKey | null;
+  /**
+   * Only the slots of this Pool version.
+   */
   readonly poolVersion?: PoolVersionRef | null;
 }
 
@@ -172,11 +185,12 @@ export type WorkerSlotListResponse = ObservedPage<SlotView>;
 /** The query of `worker.slot.list`, by wire names. */
 export interface WorkerSlotListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -202,11 +216,12 @@ export type WorkerStaleListResponse = ObservedPage<StaleOccurrenceView>;
 /** The query of `worker.stale.list`, by wire names. */
 export interface WorkerStaleListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -214,7 +229,7 @@ export interface WorkerStaleListQuery {
    */
   readonly poolKey?: PoolKey | null;
   /**
-   * Only occurrences of this exact Pool version.
+   * Only occurrences of this Pool version.
    */
   readonly poolVersion?: PoolVersionRef | null;
   /**
@@ -222,11 +237,11 @@ export interface WorkerStaleListQuery {
    */
   readonly state?: OccurrenceState | null;
   /**
-   * Only occurrences owned by this component.
+   * Only occurrences of Workers of this platform component.
    */
   readonly ownerComponentId?: ComponentId | null;
   /**
-   * Only occurrences whose lease has expired.
+   * Only occurrences that have not ended but whose lease has run out.
    */
   readonly staleOnly?: boolean | null;
 }
@@ -240,23 +255,24 @@ export type WorkerTransitionListResponse = ObservedPage<TransitionView>;
 /** The query of `worker.transition.list`, by wire names. */
 export interface WorkerTransitionListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Only transitions of this entity kind.
+   * Only changes to this kind of item.
    */
   readonly entityKind?: WorkerEntityKind | null;
   /**
-   * Only transitions of this exact entity.
+   * Only changes to the item with this ID.
    */
   readonly entityId?: string | null;
   /**
-   * Only transitions recorded by this operation.
+   * Only changes made by this operation.
    */
   readonly operationId?: OperationId | null;
 }

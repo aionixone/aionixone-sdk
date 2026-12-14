@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamClientAuthorizationAttemptView.schema.json",
+  "title": "contracts.iam.IamClientAuthorizationAttemptView",
+  "description": "One attempt as the signed-in User who took it up may see it.\n\nWhat the client asks is shown only to a User who may use the resource. A\nUser who may not learns that and nothing else. A User who may, for a\nresource that is no longer there, learns that it is gone and can only\ndeny.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "description": "The name the client gives itself in its own metadata document.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clientHost": {
+          "description": "The host that publishes the client's metadata document.",
+          "type": "string"
+        },
+        "redirectHost": {
+          "description": "The host the authorization code is returned to.",
+          "type": "string"
+        },
+        "resourceTrn": {
+          "description": "The resource the client asks to use.",
+          "$ref": "#/$defs/contracts.core.Trn"
+        },
+        "resourceUid": {
+          "description": "The UID of that resource as you see it in the request. Allowing\nsends it back, so that what is allowed is the resource that was\nthere to see, not one created later under the same name.",
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "expiresAt": {
+          "description": "When the attempt can no longer be answered.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "access": {
+          "type": "string",
+          "const": "allowed"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "access",
+        "clientHost",
+        "redirectHost",
+        "resourceTrn",
+        "resourceUid",
+        "expiresAt"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "access": {
+          "type": "string",
+          "const": "denied"
+        }
+      },
+      "required": [
+        "access"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "access": {
+          "type": "string",
+          "const": "absent"
+        }
+      },
+      "required": [
+        "access"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

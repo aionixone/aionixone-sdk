@@ -56,15 +56,15 @@ class OpenactActionResource:
     ) -> _types_openact.OpenActExecuteResponse:
         """Execute action
 
-        Execute an OpenAct action without creating a durable invocation
+        Call an action and wait for its result, without keeping an execution
 
-        Execute one OpenAct action within the request deadline and return its business output without creating a durable invocation.
+        Call one action and return its result in the response. Nothing of the call is kept except a file the action stores.
 
         Replay: not idempotent; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Execution_PayloadLimitExceeded`, `OpenAct_InputSchemaValidationFailed`, `OpenAct_ActionConfigBindingFailed`, `OpenAct_ConnectionConfigBindingFailed`, `OpenAct_OutputMappingFailed`, `OpenAct_ConnectorNotFound`, `OpenAct_ConnectionFailed`, `OpenAct_HostKeyVerificationFailed`, `OpenAct_InvalidRemotePath`, `OpenAct_InvalidResponse`, `OpenAct_RateLimited`, `OpenAct_Timeout`, `OpenAct_ExecutionFailed`, `OpenAct_UnknownEffectOutcome`, `Execution_RemoteRejected`, `Http_Timeout`, `Http_BadGateway`, `Http_ServiceUnavailable`, `Http_GatewayTimeout`, `Internal_ConfigurationError`, `Internal_Cancelled`, `OpenAct_ActionNotFound`, `OpenAct_ConnectionNotFound`, `OpenAct_FileStorageRequired`, `OpenAct_FileReadDenied`, `OpenAct_FileWriteDenied`, `OpenAct_FileNotGranted`, `OpenAct_FileUnavailable`, `OpenAct_ExecuteCapacityExceeded`, `OpenAct_WorkloadConcurrencyLimitExceeded`, `Internal_IdempotencyKeyReused`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The action's TRN, such as trn:openact:tenant:test0001:action/orders/charge; end it with :v<n>, as in trn:openact:tenant:test0001:action/orders/charge:v1, to use that version instead of the current one
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -100,13 +100,13 @@ class OpenactActionResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the action's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            connector_variant: Only actions of this connector variant.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the action's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            connector_variant: Only actions that use this connector.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -137,13 +137,13 @@ class OpenactActionResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the action's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            connector_variant: Only actions of this connector variant.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the action's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            connector_variant: Only actions that use this connector.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -167,13 +167,13 @@ class OpenactActionResource:
 
         Read OpenAct action
 
-        Read one OpenAct action definition by TRN, including connection binding and runtime metadata.
+        Read one action by TRN: its declaration, which version is current, and its Provider.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ActionNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The action's TRN, such as trn:openact:tenant:test0001:action/orders/charge
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -197,15 +197,15 @@ class OpenactActionResource:
     ) -> _types_core.ToolContractSpec:
         """Read an OpenAct action schema
 
-        Read OpenAct action schema
+        Read how to call an action as a tool: its name, description and input schema
 
-        Read the frozen tool schema for one OpenAct action so callers can inspect its input and output contract before invocation.
+        Read how to call one action as a tool: its name, description and input schema. Needs permission to read, submit or execute the action.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ActionNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The action's TRN, such as trn:openact:tenant:test0001:action/orders/charge; end it with :v<n>, as in trn:openact:tenant:test0001:action/orders/charge:v1, to use that version instead of the current one
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -233,15 +233,15 @@ class OpenactActionResource:
     ) -> _types_core.DurableInvocationCreateResponse:
         """Submit action
 
-        Submit a durable OpenAct action invocation
+        Start an action execution that is kept, and return at once
 
-        Create one durable OpenAct action invocation and return its handle immediately.
+        Start one action execution and return at once with which execution it is; read the execution to follow it.
 
         Replay: the idempotency key replays the accepted execution for 3600 seconds. An attempt answered with `OpenAct_ActionNotFound` was not admitted.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Timeout`, `OpenAct_ActionNotFound`, `OpenAct_ConnectionNotFound`, `OpenAct_FileStorageRequired`, `OpenAct_FileReadDenied`, `OpenAct_FileWriteDenied`, `OpenAct_InputSchemaValidationFailed`, `Execution_PayloadLimitExceeded`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`, `Internal_ConfigurationError`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The action's TRN, such as trn:openact:tenant:test0001:action/orders/charge; end it with :v<n>, as in trn:openact:tenant:test0001:action/orders/charge:v1, to use that version instead of the current one
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -273,15 +273,15 @@ class OpenactActionResource:
     ) -> _types_openact.OpenActValidationResponse:
         """Validate an OpenAct action execution
 
-        Validate an OpenAct action execution without creating or running it
+        Check an action call the way a submit would, without running the action
 
-        Validate and freeze one OpenAct action execution without creating an invocation or running its effect.
+        Check one action call the way a submit would, without running the action or keeping anything.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `OpenAct_ActionNotFound`, `OpenAct_ConnectionNotFound`, `OpenAct_FileStorageRequired`, `OpenAct_FileReadDenied`, `OpenAct_FileWriteDenied`, `OpenAct_InputSchemaValidationFailed`, `Execution_PayloadLimitExceeded`, `Internal_ConfigurationError`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The action's TRN, such as trn:openact:tenant:test0001:action/orders/charge; end it with :v<n>, as in trn:openact:tenant:test0001:action/orders/charge:v1, to use that version instead of the current one
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -346,9 +346,9 @@ class OpenactActionResource:
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -379,9 +379,9 @@ class OpenactActionResource:
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -403,9 +403,9 @@ class OpenactActionResource:
     ) -> _types_openact.ActionVersionResponse:
         """Read action version
 
-        Get action version
+        Read one action version
 
-        Read one action version and its spec by exact version TRN.
+        Read one action version, with the declaration it published, by its version TRN, which ends in `:v<n>`.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ActionNotFound`.
@@ -435,7 +435,7 @@ class OpenactActionResource:
     ) -> _types_declarative.CurrentVersionResponse:
         """Set the current action version
 
-        Point a action at one of its versions; new invocations use it from now on.
+        Make one version of an action current; calls that name no version run it from now on.
 
         Replay: not idempotent; an attempt answered with `OpenAct_ActionNotFound` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ActionNotFound`, `Internal_Conflict`.
@@ -486,13 +486,13 @@ class OpenactConnectionResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the connection's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            connector_variant: Only connections of this connector variant.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the connection's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            connector_variant: Only connections that use this connector.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -523,13 +523,13 @@ class OpenactConnectionResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the connection's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
-            connector_variant: Only connections of this connector variant.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the connection's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            connector_variant: Only connections that use this connector.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -553,13 +553,13 @@ class OpenactConnectionResource:
 
         Read OpenAct connection
 
-        Read one OpenAct connection definition by TRN, including connector variant, health status, and metadata.
+        Read one connection by TRN: its declaration, including its connector and settings, and its Provider.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ConnectionNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The connection's TRN, such as trn:openact:tenant:test0001:connection/orders/payment-api
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -584,15 +584,15 @@ class OpenactConnectionResource:
     ) -> _types_openact.TestConnectionResponse:
         """Test OpenAct connection connectivity
 
-        Test connection connectivity
+        Test whether a connection can reach its system
 
-        Run the connector-defined health check for one OpenAct connection and return whether it is currently reachable and usable.
+        Check that one connection can reach its system now, signing in with the credential you name when the connection reads one.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Execution_PayloadLimitExceeded`, `OpenAct_InputSchemaValidationFailed`, `OpenAct_ActionConfigBindingFailed`, `OpenAct_ConnectionConfigBindingFailed`, `OpenAct_OutputMappingFailed`, `OpenAct_ConnectorNotFound`, `OpenAct_ConnectionFailed`, `OpenAct_HostKeyVerificationFailed`, `OpenAct_InvalidRemotePath`, `OpenAct_InvalidResponse`, `OpenAct_RateLimited`, `OpenAct_Timeout`, `OpenAct_ExecutionFailed`, `OpenAct_UnknownEffectOutcome`, `Execution_RemoteRejected`, `Http_Timeout`, `Http_BadGateway`, `Http_ServiceUnavailable`, `Http_GatewayTimeout`, `Internal_ConfigurationError`, `Internal_Cancelled`, `OpenAct_ConnectionNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The connection's TRN, such as trn:openact:tenant:test0001:connection/orders/payment-api
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -627,14 +627,14 @@ class OpenactConnectorResource:
     ) -> _types_core.OffsetPage[_types_openact.ConnectorDescriptor]:
         """List OpenAct connectors
 
-        List built-in OpenAct connector definitions with pagination across the connector catalog.
+        List the built-in connectors (http, postgresql, sftp and smtp) and the settings each accepts.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -660,8 +660,8 @@ class OpenactConnectorResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -683,13 +683,15 @@ class OpenactConnectorResource:
     ) -> _types_openact.ConnectorDescriptor:
         """Read OpenAct connector metadata
 
-        Read one OpenAct connector definition by TRN, including variant metadata and supported transport details.
+        Read one connector and the settings it accepts
+
+        Read one connector by TRN: what its connections and actions accept as `config`, and for http which headers it sets itself.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ConnectorNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The connector's TRN, such as trn:openact:tenant:test0001:connector/http
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -726,13 +728,13 @@ class OpenactExecutionResource:
 
         Cancel a running execution
 
-        Cancel one OpenAct execution by TRN. This is safe to call repeatedly when the execution is already finished or missing.
+        Ask one execution to stop. Cancelling an execution that has already ended changes nothing and says so in `alreadyTerminal`.
 
         Replay: repeating it has no further effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ExecutionNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The execution's TRN, as starting it returned, such as trn:openact:tenant:test0001:execution/ae1908d5eef6b8c28eabe4fa8de4651e
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -764,21 +766,23 @@ class OpenactExecutionResource:
     ) -> _types_core.OffsetPage[_types_openact.ExecutionSummary]:
         """List OpenAct executions
 
-        List OpenAct executions with optional action, status, time-range, and pagination filters.
+        List action and MCP tool executions, filtered by action or tool, kind, status, or time.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against the execution ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            target_trn: Only executions of this Action or MCP Tool; the TRN must belong to the request tenant.
-            workload_kind: Only executions of this invoke workload kind.
-            status: Only executions in this durable status.
-            since: Only executions created at or after this instant.
-            until: Only executions created at or before this instant.
+            search: Text to look for in the execution ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            target_trn: Only executions of this action or MCP tool, given by its TRN in your
+                tenant.
+            workload_kind: Only executions of this kind: `openact.action.execution` or
+                `openact.mcp-tool.execution`.
+            status: Only executions with this status.
+            since: Only executions created at or after this time.
+            until: Only executions created at or before this time.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -811,15 +815,17 @@ class OpenactExecutionResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against the execution ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            target_trn: Only executions of this Action or MCP Tool; the TRN must belong to the request tenant.
-            workload_kind: Only executions of this invoke workload kind.
-            status: Only executions in this durable status.
-            since: Only executions created at or after this instant.
-            until: Only executions created at or before this instant.
+            search: Text to look for in the execution ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            target_trn: Only executions of this action or MCP tool, given by its TRN in your
+                tenant.
+            workload_kind: Only executions of this kind: `openact.action.execution` or
+                `openact.mcp-tool.execution`.
+            status: Only executions with this status.
+            since: Only executions created at or after this time.
+            until: Only executions created at or before this time.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -843,13 +849,13 @@ class OpenactExecutionResource:
 
         Read OpenAct execution
 
-        Read one OpenAct execution by TRN, including status, input, output, and connector runtime metadata when available.
+        Read one execution by TRN: its status, the input it was called with, and its result or error.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_ExecutionNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The execution's TRN, as starting it returned, such as trn:openact:tenant:test0001:execution/ae1908d5eef6b8c28eabe4fa8de4651e
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -887,18 +893,18 @@ class OpenactMcpSourceResource:
     ) -> _types_core.OffsetPage[_types_openact.McpSourceListItem]:
         """List OpenAct MCP sources
 
-        List OpenAct MCP source definitions with pagination across the configured source catalog.
+        List the MCP sources in your tenant, with how many tools each has.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the MCP source's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the MCP source's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -928,12 +934,12 @@ class OpenactMcpSourceResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the MCP source's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the MCP source's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -957,13 +963,13 @@ class OpenactMcpSourceResource:
 
         Read OpenAct MCP source
 
-        Read one OpenAct MCP source definition by TRN, including transport configuration and materialization status.
+        Read one MCP source by TRN: its declaration, and how many of its tools there are and how many are stale.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_McpSourceNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The MCP source's TRN, such as trn:openact:tenant:test0001:mcp-source/support/deepwiki
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -988,15 +994,15 @@ class OpenactMcpSourceResource:
     ) -> _types_openact.McpSourceView:
         """Refresh MCP source tools
 
-        Refresh tools derived from an OpenAct MCP source
+        Ask an MCP source's server for its tools again
 
-        Discover the saved MCP source again and atomically replace its derived tool snapshot.
+        Ask the MCP source's server for its tools again and replace the source's tools in one step. Tools the server no longer offers turn stale.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Execution_PayloadLimitExceeded`, `OpenAct_InputSchemaValidationFailed`, `OpenAct_ActionConfigBindingFailed`, `OpenAct_ConnectionConfigBindingFailed`, `OpenAct_OutputMappingFailed`, `OpenAct_ConnectorNotFound`, `OpenAct_ConnectionFailed`, `OpenAct_HostKeyVerificationFailed`, `OpenAct_InvalidRemotePath`, `OpenAct_InvalidResponse`, `OpenAct_RateLimited`, `OpenAct_Timeout`, `OpenAct_ExecutionFailed`, `OpenAct_UnknownEffectOutcome`, `Execution_RemoteRejected`, `Http_Timeout`, `Http_BadGateway`, `Http_ServiceUnavailable`, `Http_GatewayTimeout`, `Internal_ConfigurationError`, `Internal_Cancelled`, `OpenAct_McpSourceNotFound`, `OpenAct_ExecuteCapacityExceeded`, `Internal_Conflict`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The MCP source's TRN, such as trn:openact:tenant:test0001:mcp-source/support/deepwiki
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1032,15 +1038,15 @@ class OpenactMcpToolResource:
     ) -> _types_openact.OpenActExecuteResponse:
         """Execute MCP tool
 
-        Execute an OpenAct MCP tool without creating a durable invocation
+        Call an MCP tool and wait for its result, without keeping an execution
 
-        Execute one OpenAct MCP tool within the request deadline and return its business output without creating a durable invocation.
+        Call one MCP tool and return its result in the response. Nothing of the call is kept.
 
         Replay: not idempotent; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Execution_PayloadLimitExceeded`, `OpenAct_InputSchemaValidationFailed`, `OpenAct_ActionConfigBindingFailed`, `OpenAct_ConnectionConfigBindingFailed`, `OpenAct_OutputMappingFailed`, `OpenAct_ConnectorNotFound`, `OpenAct_ConnectionFailed`, `OpenAct_HostKeyVerificationFailed`, `OpenAct_InvalidRemotePath`, `OpenAct_InvalidResponse`, `OpenAct_RateLimited`, `OpenAct_Timeout`, `OpenAct_ExecutionFailed`, `OpenAct_UnknownEffectOutcome`, `Execution_RemoteRejected`, `Http_Timeout`, `Http_BadGateway`, `Http_ServiceUnavailable`, `Http_GatewayTimeout`, `Internal_ConfigurationError`, `Internal_Cancelled`, `OpenAct_McpToolNotFound`, `OpenAct_McpToolStale`, `OpenAct_ExecuteCapacityExceeded`, `OpenAct_WorkloadConcurrencyLimitExceeded`, `Internal_IdempotencyKeyReused`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The MCP tool's TRN, such as trn:openact:tenant:test0001:mcp-tool/support/deepwiki/read_wiki_structure
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1069,18 +1075,18 @@ class OpenactMcpToolResource:
     ) -> _types_core.OffsetPage[_types_openact.McpToolListItem]:
         """List OpenAct MCP tools
 
-        List materialized OpenAct MCP tools.
+        List the MCP tools taken from your MCP sources, with whether each can be called.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against the tool TRN and description.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in the tool TRN and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             source_trn: Only tools of this MCP source.
-            materialization_state: Only tools in this materialization state.
+            materialization_state: Only tools in this state: `materialized` or `stale`.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1110,12 +1116,12 @@ class OpenactMcpToolResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against the tool TRN and description.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in the tool TRN and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             source_trn: Only tools of this MCP source.
-            materialization_state: Only tools in this materialization state.
+            materialization_state: Only tools in this state: `materialized` or `stale`.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1137,13 +1143,13 @@ class OpenactMcpToolResource:
     ) -> _types_openact.McpToolView:
         """Read an OpenAct MCP tool
 
-        Read one persisted MCP tool contract and its exact materialization lifecycle facts.
+        Read one MCP tool: how to call it, when it was last taken from the server, and why it is stale if it is.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_McpToolNotFound`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The MCP tool's TRN, such as trn:openact:tenant:test0001:mcp-tool/support/deepwiki/read_wiki_structure
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1165,17 +1171,17 @@ class OpenactMcpToolResource:
         *,
         timeout: float | None = None,
     ) -> _types_core.ToolContractSpec:
-        """Read an MCP tool invocation contract
+        """Read an MCP tool schema
 
-        Read the resource invocation contract
+        Read how to call an MCP tool: its name, description and input schema
 
-        Read the frozen invocation contract for one materialized MCP tool using its Invoke permission.
+        Read how to call one MCP tool: its name, description and input schema. Needs permission to read, submit or execute the tool.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `OpenAct_McpToolNotFound`, `OpenAct_McpToolStale`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The MCP tool's TRN, such as trn:openact:tenant:test0001:mcp-tool/support/deepwiki/read_wiki_structure
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1203,15 +1209,15 @@ class OpenactMcpToolResource:
     ) -> _types_core.DurableInvocationCreateResponse:
         """Submit MCP tool
 
-        Submit a durable OpenAct MCP tool invocation
+        Start an MCP tool execution that is kept, and return at once
 
-        Create one durable OpenAct MCP tool invocation and return its handle immediately.
+        Start one MCP tool execution and return at once with which execution it is; read the execution to follow it.
 
         Replay: the idempotency key replays the accepted execution for 3600 seconds.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Timeout`, `OpenAct_McpToolNotFound`, `OpenAct_McpToolStale`, `OpenAct_InputSchemaValidationFailed`, `Execution_PayloadLimitExceeded`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`, `Internal_ConfigurationError`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The MCP tool's TRN, such as trn:openact:tenant:test0001:mcp-tool/support/deepwiki/read_wiki_structure
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -1243,15 +1249,15 @@ class OpenactMcpToolResource:
     ) -> _types_openact.OpenActValidationResponse:
         """Validate an OpenAct MCP tool execution
 
-        Validate an OpenAct MCP tool execution without creating or running it
+        Check an MCP tool call the way a submit would, without calling the tool
 
-        Validate and freeze one OpenAct MCP tool execution without creating an invocation or running its effect.
+        Check one MCP tool call the way a submit would, without calling the tool or keeping anything.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `OpenAct_McpToolNotFound`, `OpenAct_McpToolStale`, `OpenAct_InputSchemaValidationFailed`, `Execution_PayloadLimitExceeded`, `Internal_ConfigurationError`.
 
         Args:
-            trn: OpenAct resource TRN in the route path, for example trn:openact:tenant:test0001:action/request-main
+            trn: The MCP tool's TRN, such as trn:openact:tenant:test0001:mcp-tool/support/deepwiki/read_wiki_structure
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 

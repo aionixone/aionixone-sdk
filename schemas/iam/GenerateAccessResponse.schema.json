@@ -1,0 +1,803 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/GenerateAccessResponse.schema.json",
+  "title": "contracts.iam.GenerateAccessResponse",
+  "type": "object",
+  "properties": {
+    "account": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.iam.GeneratedAccountDraft"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "policy": {
+      "$ref": "#/$defs/contracts.iam.AccessPolicyChange"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.GenerateAccessWarning"
+      }
+    },
+    "scopePrefills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.ScopePrefill"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "policy"
+  ],
+  "$defs": {
+    "contracts.iam.GeneratedAccountDraft": {
+      "description": "The account to create, as the resource to apply.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "resource": {
+          "$ref": "#/$defs/contracts.iam.AuthServiceAccountResource"
+        },
+        "precondition": {
+          "$ref": "#/$defs/contracts.declarative.DeclarativePrecondition"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trn",
+        "resource",
+        "precondition"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.iam.AuthServiceAccountResource": {
+      "title": "Resource",
+      "description": "One declared resource: its service and kind, its metadata, and its spec.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "The version of the declaration format: `v1`.",
+          "type": "string",
+          "const": "v1"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "type": "string",
+          "const": "iam"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string",
+          "const": "service-account"
+        },
+        "metadata": {
+          "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+        },
+        "spec": {
+          "$ref": "#/$defs/contracts.iam.ServiceAccountSpec"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec"
+      ],
+      "additionalProperties": false
+    },
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.iam.ServiceAccountSpec": {
+      "description": "What a service account declares: whether work can run as it.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether work can run as the account. While it is `false`, runs as the\naccount fail and declarations that name it are refused.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ]
+    },
+    "contracts.declarative.DeclarativePrecondition": {
+      "description": "What the resource must be for a write to go ahead: not there yet, or still\nthe one last read. Otherwise the write is refused, so it never overwrites\na change it has not seen.",
+      "oneOf": [
+        {
+          "description": "The resource must not exist yet.",
+          "type": "object",
+          "properties": {
+            "condition": {
+              "type": "string",
+              "const": "mustBeAbsent"
+            }
+          },
+          "required": [
+            "condition"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The resource must still be the one `expected` names, with that UID and\ngeneration.",
+          "type": "object",
+          "properties": {
+            "condition": {
+              "type": "string",
+              "const": "mustMatch"
+            },
+            "expected": {
+              "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+            }
+          },
+          "required": [
+            "condition",
+            "expected"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.iam.AccessPolicyChange": {
+      "description": "What this generation does to its policy. Each action carries what applying\nit needs: a create or update carries the whole resource to apply, with an\nupdated policy keeping the metadata it has.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resource": {
+              "$ref": "#/$defs/contracts.iam.AuthAccessPolicyResource"
+            },
+            "precondition": {
+              "$ref": "#/$defs/contracts.declarative.DeclarativePrecondition"
+            },
+            "diff": {
+              "$ref": "#/$defs/contracts.iam.AccessGrantDiff"
+            },
+            "action": {
+              "type": "string",
+              "const": "create"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "trn",
+            "resource",
+            "precondition",
+            "diff"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resource": {
+              "$ref": "#/$defs/contracts.iam.AuthAccessPolicyResource"
+            },
+            "precondition": {
+              "$ref": "#/$defs/contracts.declarative.DeclarativePrecondition"
+            },
+            "diff": {
+              "$ref": "#/$defs/contracts.iam.AccessGrantDiff"
+            },
+            "action": {
+              "type": "string",
+              "const": "update"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "trn",
+            "resource",
+            "precondition",
+            "diff"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "action": {
+              "type": "string",
+              "const": "unchanged"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "trn"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "precondition": {
+              "$ref": "#/$defs/contracts.declarative.DeclarativePrecondition"
+            },
+            "diff": {
+              "$ref": "#/$defs/contracts.iam.AccessGrantDiff"
+            },
+            "action": {
+              "type": "string",
+              "const": "delete"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "trn",
+            "precondition",
+            "diff"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.iam.AuthAccessPolicyResource": {
+      "title": "Resource",
+      "description": "One declared resource: its service and kind, its metadata, and its spec.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "The version of the declaration format: `v1`.",
+          "type": "string",
+          "const": "v1"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "type": "string",
+          "const": "iam"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string",
+          "const": "access-policy"
+        },
+        "metadata": {
+          "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+        },
+        "spec": {
+          "$ref": "#/$defs/contracts.iam.AccessPolicySpec"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec"
+      ],
+      "additionalProperties": false
+    },
+    "contracts.iam.AccessPolicySpec": {
+      "description": "What an access policy declares: who it applies to, and what it allows or\ndenies them.",
+      "type": "object",
+      "properties": {
+        "subjects": {
+          "description": "Who the policy applies to.",
+          "$ref": "#/$defs/contracts.iam.SubjectSet"
+        },
+        "statements": {
+          "description": "The policy's statements, each with its own `sid`.",
+          "$ref": "#/$defs/contracts.iam.NonEmptyVec%3Ccontracts.iam.AccessPolicyStatement%3E"
+        }
+      },
+      "required": [
+        "subjects",
+        "statements"
+      ]
+    },
+    "contracts.iam.SubjectSet": {
+      "description": "Who a role binding or an access policy applies to: users, service\naccounts and access groups, each named by its TRN. An access group stands\nfor each of its members.",
+      "type": "object",
+      "properties": {
+        "users": {
+          "description": "Users, such as `trn:iam:tenant:test0001:user/alex`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        },
+        "serviceAccounts": {
+          "description": "Service accounts, such as\n`trn:iam:tenant:test0001:service-account/orders/runner`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        },
+        "accessGroups": {
+          "description": "Access groups, such as `trn:iam:tenant:test0001:access-group/orders/team`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        }
+      }
+    },
+    "contracts.iam.NonEmptyVec<contracts.iam.AccessPolicyStatement>": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.AccessPolicyStatement"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "contracts.iam.AccessPolicyStatement": {
+      "description": "One rule of an access policy: whether it allows or denies the operations\nit names on the targets it names.",
+      "type": "object",
+      "properties": {
+        "sid": {
+          "description": "The statement's name within the policy. An explanation of a decision\nnames the statement that made it by this name.",
+          "type": "string"
+        },
+        "effect": {
+          "description": "`allow` or `deny`. A deny wins over every allow.",
+          "$ref": "#/$defs/contracts.authz.PolicyEffect"
+        },
+        "operations": {
+          "description": "The operations the statement covers, by name, such as\n`stepflow.workflow.start`. There is no wildcard for operations.",
+          "$ref": "#/$defs/contracts.iam.NonEmptySet%3Ccontracts.core.OperationId%3E"
+        },
+        "targets": {
+          "description": "The resources the statement covers. Each target has to apply to at\nleast one of the operations, and each operation needs a target that\napplies to it.",
+          "$ref": "#/$defs/contracts.iam.NonEmptySet%3Ccontracts.authz.PolicyTargetPattern%3E"
+        }
+      },
+      "required": [
+        "sid",
+        "effect",
+        "operations",
+        "targets"
+      ]
+    },
+    "contracts.authz.PolicyEffect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "contracts.iam.NonEmptySet<contracts.core.OperationId>": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.OperationId"
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.iam.NonEmptySet<contracts.authz.PolicyTargetPattern>": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authz.PolicyTargetPattern"
+      },
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "contracts.authz.PolicyTargetPattern": {
+      "description": "A target of a policy statement. `*` covers every resource the statement's operations can act on. A TRN, such as `trn:paramstore:tenant:test0001:param/orders/currency`, covers that resource. A TRN that ends in `*` covers every resource whose name starts with what comes before the `*`: `param/orders/*` covers `orders/currency` and `orders/shipping/eu` but not `orders`, which needs a target of its own, and `param/orders*` also covers `orders-old`. The `*` comes once, last, after the resource type and `/`. A TRN with a version, such as `:v2`, is refused. Write a `*` that is part of a name as `%2A`; every other character stands for itself.",
+      "type": "string"
+    },
+    "contracts.iam.AccessGrantDiff": {
+      "type": "object",
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.AccessGrantPair"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.AccessGrantPair"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "removed"
+      ]
+    },
+    "contracts.iam.AccessGrantPair": {
+      "description": "One operation granted on one target.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "target"
+      ]
+    },
+    "contracts.iam.GenerateAccessWarning": {
+      "description": "A result the caller should see, none of which stops the drafts. `item` is\nthe index in the request.",
+      "oneOf": [
+        {
+          "description": "No grant is generated for it, so the call may be refused at run time.",
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "unselectedScope"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "item",
+            "operationId"
+          ]
+        },
+        {
+          "description": "It cannot be granted to this account and is left out of the draft.",
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "notGrantable"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "item",
+            "operationId"
+          ]
+        },
+        {
+          "description": "A Deny still refuses it after applying.",
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "disclosedProvenance": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.iam.DisclosedStatementProvenance"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "denied"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "item",
+            "operationId",
+            "disclosedProvenance"
+          ]
+        }
+      ]
+    },
+    "contracts.iam.DisclosedStatementProvenance": {
+      "description": "Where a statement that took part in a decision comes from: an access\npolicy, a role binding, the grants every user has on their own account, or\nthe grants of one of the platform's own service accounts.",
+      "oneOf": [
+        {
+          "description": "A statement of an access policy.",
+          "type": "object",
+          "properties": {
+            "policyTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "policyUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "statementId": {
+              "description": "The statement's `sid`.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "accessPolicy"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "policyTrn",
+            "policyUid",
+            "statementId"
+          ]
+        },
+        {
+          "description": "A role binding, through the role it binds.",
+          "type": "object",
+          "properties": {
+            "bindingTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "bindingUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "roleTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "builtinPolicyRevision": {
+              "description": "The version of the built-in roles that gave the grant.",
+              "type": "string"
+            },
+            "ruleId": {
+              "description": "The rule of the role that gave the grant.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "roleBinding"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "bindingTrn",
+            "bindingUid",
+            "roleTrn",
+            "builtinPolicyRevision",
+            "ruleId"
+          ]
+        },
+        {
+          "description": "A grant every user has on their own account, such as changing their\nown password.",
+          "type": "object",
+          "properties": {
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "revision": {
+              "description": "The version of these grants.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "identitySelf"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "operationId",
+            "revision"
+          ]
+        },
+        {
+          "description": "A grant of one of the platform's own service accounts.",
+          "type": "object",
+          "properties": {
+            "serviceAccountTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "grant": {
+              "$ref": "#/$defs/contracts.authz.ServiceAccountTemplateGrant"
+            },
+            "ruleId": {
+              "description": "The rule that gave the grant.",
+              "type": "string"
+            },
+            "revision": {
+              "description": "The version of the platform's service account grants.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "serviceAccountTemplate"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "serviceAccountTrn",
+            "grant",
+            "ruleId",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.authz.ServiceAccountTemplateGrant": {
+      "description": "Where the permissions of one of the platform's own service accounts come\nfrom: grants of its own, or all of one built-in role.",
+      "oneOf": [
+        {
+          "description": "Grants of its own.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "directGrants"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "All of one built-in role.",
+          "type": "object",
+          "properties": {
+            "roleRef": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "builtinRole"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "roleRef"
+          ]
+        }
+      ]
+    },
+    "contracts.iam.ScopePrefill": {
+      "description": "A target the existing policy already grants for an operation that has an\nunresolved target, offered as its scope.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "target"
+      ]
+    }
+  }
+}

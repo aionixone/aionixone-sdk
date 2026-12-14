@@ -33,14 +33,14 @@ export class AionixfnFunctionResource {
   /**
    * Execute function
    *
-   * Execute the current function version or an exact qualified version without creating a durable invocation
+   * Run a function and wait for its result, without recording an invocation
    *
-   * Run the current version selected by a stable Function TRN, or the exact version selected by a qualified Function TRN, without creating a durable invocation
+   * Run a function and wait for its result. No invocation is recorded; read the run's logs with the returned `executionId`. A function TRN runs the current version; a TRN ending in `:v<n>` runs that version.
    *
    * Replay: not idempotent; an attempt answered with `AionixFn_ExecutionCapacityUnavailable` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Execution_PayloadLimitExceeded`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`, `AionixFn_LayerNotFound`, `AionixFn_LayerVersionNotFound`, `AionixFn_InputSchemaViolation`, `AionixFn_ExecutionProfileUnsupported`, `AionixFn_ExecutionBackendUnavailable`, `AionixFn_ExecutionCapacityUnavailable`, `AionixFn_WorkloadConcurrencyLimitExceeded`, `AionixFn_Timeout`, `AionixFn_ExecutionCancelled`, `AionixFn_UnknownEffectOutcome`, `AionixFn_ExecutionFailed`, `AionixFn_OutputLimitExceeded`, `AionixFn_OutOfMemory`, `AionixFn_ProcessLimitExceeded`, `AionixFn_ExecutionEnvelopeCleanupFailed`, `AionixFn_InvocationFailed`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`, `Internal_ConfigurationError`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The function's TRN, such as trn:aionixfn:tenant:test0001:function/orders/total; end it with :v<n>, as in trn:aionixfn:tenant:test0001:function/orders/total:v1, to use that version instead of the current one
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -52,9 +52,9 @@ export class AionixfnFunctionResource {
   /**
    * List functions
    *
-   * Read AionixFn resource
+   * List functions with their current versions
    *
-   * List functions with bounded offset pagination
+   * List functions, a page at a time, each with its current version.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`.
@@ -90,12 +90,12 @@ export class AionixfnFunctionResource {
    *
    * Read a function's output
    *
-   * Read one function's stdout, stderr and system records, optionally for one call. An empty result only means nothing currently matches.
+   * Read what a function wrote to stdout and stderr, and its system messages, for one call or for a time range. An empty result only means nothing matches yet.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`, `Observability_CursorUnsupported`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_RateLimited`, `Internal_Timeout`, `AionixFn_FunctionNotFound`, `Observability_CursorUnsupported`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`.
    *
-   * @param trn AionixFn Function TRN whose output will be read
+   * @param trn The TRN of the function whose output is read
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -108,7 +108,7 @@ export class AionixfnFunctionResource {
    * Every item of `aionixfn.function.log_query`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn AionixFn Function TRN whose output will be read
+   * @param trn The TRN of the function whose output is read
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -126,14 +126,14 @@ export class AionixfnFunctionResource {
   /**
    * Read function
    *
-   * Read AionixFn resource
+   * Read a function with its current version
    *
-   * Read one function definition, including runtime metadata, status, and version summary fields
+   * Read one function: its declaration, its TRN and its current version.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The function's TRN, such as trn:aionixfn:tenant:test0001:function/orders/total
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -142,16 +142,16 @@ export class AionixfnFunctionResource {
   }
 
   /**
-   * Read a function invocation contract
+   * Read function tool definition
    *
-   * Read the resource invocation contract
+   * Read the tool definition for calling a function
    *
-   * Export the frozen tool contract resolved from a stable or qualified Function TRN
+   * Read the tool definition for calling a function: its name, description and input schema. A function TRN reads the current version's; a TRN ending in `:v<n>` reads that version's.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The function's TRN, such as trn:aionixfn:tenant:test0001:function/orders/total; end it with :v<n>, as in trn:aionixfn:tenant:test0001:function/orders/total:v1, to use that version instead of the current one
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -160,12 +160,16 @@ export class AionixfnFunctionResource {
   }
 
   /**
-   * List authored file metadata for one immutable Function version
+   * List function source files
+   *
+   * List the files of a function version's source
+   *
+   * List the files in the source of one function version, with their paths, sizes and digests. Name the version with a TRN ending in `:v<n>`.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_RateLimited`, `Internal_PayloadTooLarge`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`, `Internal_NotFound`, `Internal_Conflict`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The TRN of one version of the function: the function's TRN ending in :v<n>, such as trn:aionixfn:tenant:test0001:function/orders/total:v1
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -178,7 +182,7 @@ export class AionixfnFunctionResource {
    * Every item of `aionixfn.function.source_file_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The TRN of one version of the function: the function's TRN ending in :v<n>, such as trn:aionixfn:tenant:test0001:function/orders/total:v1
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -194,12 +198,16 @@ export class AionixfnFunctionResource {
   }
 
   /**
-   * Read one verified source file; large files require explicit download
+   * Read function source file
+   *
+   * Read one file of a function version's source
+   *
+   * Read one file from the source of a function version, named by a TRN ending in `:v<n>`. A file over 2 MiB is returned only when `download` is set.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_RateLimited`, `Internal_PayloadTooLarge`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`, `Internal_NotFound`, `Internal_Conflict`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The TRN of one version of the function: the function's TRN ending in :v<n>, such as trn:aionixfn:tenant:test0001:function/orders/total:v1
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -211,12 +219,14 @@ export class AionixfnFunctionResource {
   /**
    * Download function source
    *
-   * Read a canonical function source package
+   * Download a function's source as a ZIP file
+   *
+   * Download the source of a function version as a ZIP file. A function TRN downloads the current version's source; a TRN ending in `:v<n>` downloads that version's.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_RateLimited`, `Internal_PayloadTooLarge`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`, `Internal_NotFound`, `Internal_Conflict`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The function's TRN, such as trn:aionixfn:tenant:test0001:function/orders/total; end it with :v<n>, as in trn:aionixfn:tenant:test0001:function/orders/total:v1, to use that version instead of the current one
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -227,14 +237,14 @@ export class AionixfnFunctionResource {
   /**
    * Submit function
    *
-   * Submit a durable invocation for the current function version or an exact qualified version
+   * Run a function in the background, recorded as an invocation
    *
-   * Create a durable invocation for the current version selected by a stable Function TRN, or the exact version selected by a qualified Function TRN
+   * Run a function in the background, recorded as an invocation whose status and result you can read. The call does not wait for the run. A function TRN runs the current version; a TRN ending in `:v<n>` runs that version.
    *
    * Replay: the idempotency key replays the accepted execution for 3600 seconds.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Timeout`, `Execution_PayloadLimitExceeded`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`, `AionixFn_LayerNotFound`, `AionixFn_LayerVersionNotFound`, `AionixFn_InputSchemaViolation`, `AionixFn_ExecutionProfileUnsupported`, `AionixFn_ExecutionBackendUnavailable`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`, `Internal_ConfigurationError`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The function's TRN, such as trn:aionixfn:tenant:test0001:function/orders/total; end it with :v<n>, as in trn:aionixfn:tenant:test0001:function/orders/total:v1, to use that version instead of the current one
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -246,9 +256,9 @@ export class AionixfnFunctionResource {
   /**
    * Delete function version
    *
-   * Delete Function version
+   * Delete a version of a function; the current version cannot be deleted
    *
-   * Delete one immutable function version; the current version is refused
+   * Delete one version of a function. The current version cannot be deleted; make another version current first.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`, `Declarative_RemovalBlocked`.
@@ -264,9 +274,9 @@ export class AionixfnFunctionResource {
   /**
    * List function versions
    *
-   * Read AionixFn resource
+   * List the versions of a function
    *
-   * List published versions for one function TRN
+   * List the versions published for a function.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`.
@@ -302,9 +312,9 @@ export class AionixfnFunctionResource {
   /**
    * Read function version
    *
-   * Read AionixFn resource
+   * Read one version of a function
    *
-   * Read one immutable function version and its frozen runtime metadata
+   * Read one version of a function: what it runs, its runtime target and its settings, fixed when it was published.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`.
@@ -320,9 +330,9 @@ export class AionixfnFunctionResource {
   /**
    * Set the current function version
    *
-   * Set the current Function version
+   * Set the current version of a function
    *
-   * Point a function at one of its versions; stable invocations run it from now on
+   * Make one version the function's current version. Calls that name the function without a version run it from then on.
    *
    * Replay: not idempotent; an attempt answered with `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`, `AionixFn_VersionNotFound`.
@@ -348,14 +358,14 @@ export class AionixfnInvocationResource {
   /**
    * Cancel invocation
    *
-   * Cancel a running invocation
+   * Cancel an invocation that is queued or running
    *
-   * Request cancellation for one invocation by its exact TRN
+   * Cancel an invocation by its TRN. A queued invocation is cancelled at once; a running one is asked to stop.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_InvocationNotFound`, `Internal_Conflict`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The invocation's TRN, as submitting the call returned, such as trn:aionixfn:tenant:test0001:invocation/orders/total/7fb927ac14d4b692e30f43074497cd91
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -367,14 +377,14 @@ export class AionixfnInvocationResource {
   /**
    * List invocations
    *
-   * Read AionixFn resource
+   * List the invocations of a function
    *
-   * List invocations recorded for one function or version lineage depending on the TRN you query
+   * List the invocations of a function, a page at a time, optionally only those with one status or of one version. An invocation is listed until one hour after it ends.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_FunctionNotFound`.
    *
-   * @param trn AionixFn Function TRN whose invocations will be listed
+   * @param trn The TRN of the function whose invocations are listed
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -387,7 +397,7 @@ export class AionixfnInvocationResource {
    * Every item of `aionixfn.invocation.list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn AionixFn Function TRN whose invocations will be listed
+   * @param trn The TRN of the function whose invocations are listed
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -405,14 +415,14 @@ export class AionixfnInvocationResource {
   /**
    * Read invocation
    *
-   * Read AionixFn resource
+   * Read an invocation with its input and result
    *
-   * Read one invocation record, including status, input/output payloads, and execution metadata
+   * Read one invocation: its status, input, output or error, and when it ran.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_InvocationNotFound`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The invocation's TRN, as submitting the call returned, such as trn:aionixfn:tenant:test0001:invocation/orders/total/7fb927ac14d4b692e30f43074497cd91
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -433,9 +443,9 @@ export class AionixfnLayerResource {
   /**
    * List layers
    *
-   * List declaratively managed AionixFn Layers
+   * List Layers with their current versions
    *
-   * List declaratively managed layers with their current status
+   * List Layers, a page at a time, each with its current version.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`.
@@ -469,14 +479,14 @@ export class AionixfnLayerResource {
   /**
    * Read layer
    *
-   * Read one declaratively managed AionixFn Layer
+   * Read a Layer with its current version
    *
-   * Read one declaratively managed layer and its current status
+   * Read one Layer: its declaration, its TRN and its current version.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_LayerNotFound`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The Layer's TRN, such as trn:aionixfn:tenant:test0001:layer/orders/text-deps
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -487,9 +497,9 @@ export class AionixfnLayerResource {
   /**
    * Delete layer version
    *
-   * Delete one immutable AionixFn Layer version
+   * Delete a version of a Layer; the current version cannot be deleted
    *
-   * Delete one immutable layer version; the current version is refused
+   * Delete one version of a Layer. The current version cannot be deleted; make another version current first.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_LayerNotFound`, `AionixFn_LayerVersionNotFound`, `Declarative_RemovalBlocked`.
@@ -505,14 +515,14 @@ export class AionixfnLayerResource {
   /**
    * Download layer version
    *
-   * Download one immutable AionixFn Layer bundle
+   * Download the archive of one Layer version
    *
-   * Download the verified bundle for one exact layer version
+   * Download the archive of one Layer version, with its digest and size.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_LayerVersionNotFound`, `Internal_NotFound`, `Internal_Conflict`.
    *
-   * @param trn AionixFn resource TRN in the route path, for example trn:aionixfn:tenant:test0001:function/smoke/echo or trn:aionixfn:tenant:test0001:function/smoke/echo:v1 depending on the command
+   * @param trn The TRN of one version of the Layer: the Layer's TRN ending in :v<n>, such as trn:aionixfn:tenant:test0001:layer/orders/text-deps:v1
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -523,9 +533,9 @@ export class AionixfnLayerResource {
   /**
    * List layer versions
    *
-   * List immutable versions for one AionixFn Layer
+   * List the versions of a Layer
    *
-   * List immutable versions published for one layer
+   * List the versions published for a Layer.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_LayerNotFound`.
@@ -561,9 +571,9 @@ export class AionixfnLayerResource {
   /**
    * Read layer version
    *
-   * Read one immutable AionixFn Layer version
+   * Read one version of a Layer and what it provides
    *
-   * Read one immutable layer version and what it contributes to a function composition
+   * Read one version of a Layer and the files and packages it provides to the functions that use it.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_LayerVersionNotFound`.
@@ -579,9 +589,9 @@ export class AionixfnLayerResource {
   /**
    * Set the current layer version
    *
-   * Set the current Layer version
+   * Set the current version of a Layer
    *
-   * Point a layer at one of its versions; stable references resolve to it from now on
+   * Make one version the Layer's current version. Functions that name the Layer without a version use it from their next call.
    *
    * Replay: not idempotent; an attempt answered with `AionixFn_LayerNotFound`, `AionixFn_LayerVersionNotFound` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `AionixFn_LayerNotFound`, `AionixFn_LayerVersionNotFound`.

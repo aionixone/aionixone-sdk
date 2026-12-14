@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/paramstore/ParameterVersionResponse.schema.json",
+  "title": "contracts.paramstore.ParameterVersionResponse",
+  "description": "One published version of a parameter: its type and value. A version\nnever changes.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version's TRN, such as `…:v3`.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "parameterTrn": {
+      "description": "The TRN of the resource this is a version of.",
+      "type": "string"
+    },
+    "publishedAt": {
+      "description": "When the version was published.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "type": {
+      "description": "The type of the value in this version.",
+      "$ref": "#/$defs/contracts.paramstore.ParamType"
+    },
+    "value": {
+      "description": "The value as this version published it; an expression is shown as\nwritten."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "parameterTrn",
+    "publishedAt",
+    "type",
+    "value"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.paramstore.ParamType": {
+      "description": "The type of a parameter's value: `string`, `number`, `boolean`,\n`stringList` or `json`.",
+      "oneOf": [
+        {
+          "description": "A JSON string.",
+          "type": "string",
+          "const": "string"
+        },
+        {
+          "description": "A JSON number.",
+          "type": "string",
+          "const": "number"
+        },
+        {
+          "description": "`true` or `false`.",
+          "type": "string",
+          "const": "boolean"
+        },
+        {
+          "description": "A list of strings.",
+          "type": "string",
+          "const": "stringList"
+        },
+        {
+          "description": "Any JSON value.",
+          "type": "string",
+          "const": "json"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ThreadStatusEventWire.schema.json",
+  "title": "contracts.agent.ThreadStatusEventWire",
+  "description": "One change of a thread's status.",
+  "type": "object",
+  "properties": {
+    "durability": {
+      "$ref": "#/$defs/contracts.agent.ThreadNotificationDurability"
+    },
+    "threadTrn": {
+      "type": "string"
+    },
+    "seq": {
+      "description": "The event's position in the thread's history.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/contracts.agent.ThreadStatus"
+    }
+  },
+  "required": [
+    "durability",
+    "threadTrn",
+    "seq",
+    "timestamp",
+    "status"
+  ],
+  "$defs": {
+    "contracts.agent.ThreadNotificationDurability": {
+      "description": "Whether an event comes from the thread's saved history.\n`persisted_backed`: it does, and reading the history again shows it.\n`live_projection_backed`: it comes live from the running Turn and may not\nbe saved yet, such as text still streaming; the saved history is the\nrecord.",
+      "type": "string",
+      "enum": [
+        "persisted_backed",
+        "live_projection_backed"
+      ]
+    },
+    "contracts.agent.ThreadStatus": {
+      "description": "Where a thread stands, from its latest Turn: `idle` before its first\nTurn; `running` while a Turn runs or waits to start or continue; waiting\nfor a person to approve a tool call or to answer a question; or how the\nlatest Turn ended: `completed`, `failed`, or `interrupted`, which includes a\ncancelled Turn.",
+      "type": "string",
+      "enum": [
+        "idle",
+        "running",
+        "waiting_for_approval",
+        "waiting_for_user_input",
+        "completed",
+        "failed",
+        "interrupted"
+      ]
+    }
+  }
+}

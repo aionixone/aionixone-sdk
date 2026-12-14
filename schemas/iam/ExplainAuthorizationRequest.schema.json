@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/ExplainAuthorizationRequest.schema.json",
+  "title": "contracts.iam.ExplainAuthorizationRequest",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "$ref": "#/$defs/contracts.core.OperationId"
+    },
+    "targetTrn": {
+      "$ref": "#/$defs/contracts.core.Trn"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "operationId",
+    "targetTrn"
+  ],
+  "$defs": {
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/DrainRequest.schema.json",
+  "title": "contracts.worker.DrainRequest",
+  "type": "object",
+  "properties": {
+    "expectedStateVersion": {
+      "description": "The `stateVersion` you last read; the change is refused if the item\nhas changed since.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "reason": {
+      "description": "A short code saying why, such as `maintenance`: 1 to 128 bytes,\nwithout control characters or surrounding spaces.",
+      "type": "string"
+    },
+    "deadlineSeconds": {
+      "description": "How many seconds the drain should take at most. A drain still going\nafter that shows as overdue in the Worker fleet; nothing is stopped.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "expectedStateVersion",
+    "reason"
+  ]
+}

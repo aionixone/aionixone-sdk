@@ -56,7 +56,7 @@ class PlatformIdentityAuthResource:
     ) -> _types_platform_identity.AuthenticatePlatformUserResponse:
         """Exchange platform OIDC code
 
-        Consume a platform OIDC authorization code and issue the platform user's credential
+        Finish signing a platform user in with the identity provider's authorization code
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_Conflict`, `Internal_ServiceUnavailable`, `Product_CapabilityUnavailable`, `Internal_RateLimited`.
@@ -111,7 +111,7 @@ class PlatformIdentityAuthResource:
     ) -> _types_authn.OidcAuthorizationStartResponse:
         """Start platform OIDC login
 
-        Create one purpose-bound OIDC login attempt for a platform user
+        Start signing a platform user in through an identity provider
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_Conflict`, `Internal_ServiceUnavailable`, `Product_CapabilityUnavailable`.
@@ -169,7 +169,7 @@ class PlatformIdentityAuthResource:
     ) -> _types_platform_identity.AuthenticatePlatformUserResponse:
         """Sign in to the platform with password
 
-        Authenticate an active platform user with its password
+        Sign a platform user in with their password
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Product_CapabilityUnavailable`, `Internal_RateLimited`.
@@ -196,7 +196,7 @@ class PlatformIdentityAuthResource:
     ) -> _types_authn.PasswordPolicyView:
         """Read platform password policy
 
-        Read the password-policy bounds stated to platform password-authoring surfaces
+        Read the password rules platform users' passwords must meet
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`.
@@ -224,7 +224,7 @@ class PlatformIdentityAuthResource:
     ) -> _types_platform_identity.AuthenticatePlatformUserResponse:
         """Complete platform password reset
 
-        Consume a password-reset proof and replace the platform user's password
+        Set a platform user's new password with their password reset link
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Auth_IamPasswordPolicyViolation`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_Conflict`, `Product_CapabilityUnavailable`, `Internal_RateLimited`.
@@ -270,7 +270,7 @@ class PlatformIdentityGroupResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            group_id: Canonical platform group name
+            group_id: The access group's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -301,7 +301,7 @@ class PlatformIdentityGroupResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
 
         Args:
-            group_id: Canonical platform group name
+            group_id: The access group's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -329,8 +329,9 @@ class PlatformIdentityGroupResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -356,8 +357,9 @@ class PlatformIdentityGroupResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -385,7 +387,7 @@ class PlatformIdentityGroupResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
 
         Args:
-            group_id: Canonical platform group name
+            group_id: The access group's name
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -425,7 +427,7 @@ class PlatformIdentityIdentityProviderResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            provider_id: Canonical platform provider name
+            provider_id: The identity provider's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -456,7 +458,7 @@ class PlatformIdentityIdentityProviderResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
 
         Args:
-            provider_id: Canonical platform provider name
+            provider_id: The identity provider's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -486,8 +488,9 @@ class PlatformIdentityIdentityProviderResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -513,8 +516,9 @@ class PlatformIdentityIdentityProviderResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -542,7 +546,7 @@ class PlatformIdentityIdentityProviderResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
 
         Args:
-            provider_id: Canonical platform provider name
+            provider_id: The identity provider's name
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -572,7 +576,7 @@ class PlatformIdentityIdentityProviderResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            provider_id: Canonical platform provider name
+            provider_id: The identity provider's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -603,7 +607,7 @@ class PlatformIdentityIdentityProviderResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
 
         Args:
-            provider_id: Canonical platform provider name
+            provider_id: The identity provider's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -669,7 +673,7 @@ class PlatformIdentityRoleResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
 
         Args:
-            role_name: Canonical platform role name
+            role_name: The role's name, such as `platform-viewer`
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -709,7 +713,7 @@ class PlatformIdentityRoleBindingResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            binding_id: Canonical platform binding name
+            binding_id: The role binding's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -740,7 +744,7 @@ class PlatformIdentityRoleBindingResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
 
         Args:
-            binding_id: Canonical platform binding name
+            binding_id: The role binding's name
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -768,8 +772,9 @@ class PlatformIdentityRoleBindingResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -795,8 +800,9 @@ class PlatformIdentityRoleBindingResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -824,7 +830,7 @@ class PlatformIdentityRoleBindingResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`, `Internal_NotFound`.
 
         Args:
-            binding_id: Canonical platform binding name
+            binding_id: The role binding's name
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -863,8 +869,9 @@ class PlatformIdentityTenantDirectoryResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -890,8 +897,9 @@ class PlatformIdentityTenantDirectoryResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1012,7 +1020,7 @@ class PlatformIdentityUserResource:
     ) -> _types_platform_identity.CurrentPlatformUserResponse:
         """Read current platform user
 
-        Read the authenticated platform user
+        Read the platform user you are signed in as
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
@@ -1103,7 +1111,7 @@ class PlatformIdentityUserResource:
     ) -> _types_authn.OidcAuthorizationStartResponse:
         """Start platform external identity link
 
-        Start an OIDC link attempt that binds an external identity to one platform user
+        Start linking a platform user to their account at an identity provider
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
@@ -1170,8 +1178,9 @@ class PlatformIdentityUserResource:
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             username_prefix: Only Users whose id starts with this prefix, bytewise.
             status: Only Users in this status.
             timeout: The time budget of the whole call in seconds, retries and waits included.
@@ -1201,8 +1210,9 @@ class PlatformIdentityUserResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             username_prefix: Only Users whose id starts with this prefix, bytewise.
             status: Only Users in this status.
             timeout: The time budget of each page's call in seconds, retries and waits included.
@@ -1224,7 +1234,7 @@ class PlatformIdentityUserResource:
     ) -> _types_authn.LogoutResponse:
         """Sign out of the platform
 
-        Revoke the authenticated platform user's current credential
+        Sign out: end the platform credential you signed in with
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_Conflict`.
@@ -1252,7 +1262,7 @@ class PlatformIdentityUserResource:
     ) -> _types_platform_identity.AuthenticatePlatformUserResponse:
         """Change platform password
 
-        Replace the authenticated platform user's password and its current credential
+        Change your platform password; the credential you signed in with is replaced
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamPasswordPolicyViolation`, `Internal_Conflict`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IdentityProviderCallbackEndpointResponse.schema.json",
+  "title": "contracts.iam.IdentityProviderCallbackEndpointResponse",
+  "description": "The URL members' sign-in returns to: register it with every identity\nprovider the Tenant signs in through.",
+  "type": "object",
+  "properties": {
+    "callbackUrl": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "callbackUrl"
+  ]
+}

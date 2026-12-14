@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/AuthenticateUserResponse.schema.json",
+  "title": "contracts.iam.AuthenticateUserResponse",
+  "type": "object",
+  "properties": {
+    "user": {
+      "$ref": "#/$defs/contracts.iam.IamUserView"
+    },
+    "issuance": {
+      "$ref": "#/$defs/contracts.authn.CredentialIssuance"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "user",
+    "issuance"
+  ],
+  "$defs": {
+    "contracts.iam.IamUserView": {
+      "description": "A person's account in an organization: who they are and whether they can\nsign in.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "userId": {
+          "description": "The username the person signs in with.",
+          "$ref": "#/$defs/contracts.core.UserId"
+        },
+        "userTrn": {
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.UserStatus"
+        },
+        "securityEpoch": {
+          "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "userId",
+        "userTrn",
+        "resourceUid",
+        "status",
+        "securityEpoch"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "contracts.authn.CredentialIssuance": {
+      "description": "What a sign-in gives: a credential to send in the `Authorization` header,\nshown only here, once; or, for a browser, a cookie the response sets, with\nthe secret that goes with it against cross-site requests.",
+      "oneOf": [
+        {
+          "description": "Send `credential` as `Authorization: Bearer …` until `expiresAt`.",
+          "type": "object",
+          "properties": {
+            "credential": {
+              "$ref": "#/$defs/contracts.authn.AccessCredential"
+            },
+            "expiresAt": {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "presentation": {
+              "type": "string",
+              "const": "authorization_header"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "presentation",
+            "credential",
+            "expiresAt"
+          ]
+        },
+        {
+          "description": "The credential is in an HttpOnly cookie the response sets, valid until\n`expiresAt`.",
+          "type": "object",
+          "properties": {
+            "csrfSecret": {
+              "$ref": "#/$defs/contracts.authn.CsrfSecret"
+            },
+            "expiresAt": {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "presentation": {
+              "type": "string",
+              "const": "browser_cookie"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "presentation",
+            "csrfSecret",
+            "expiresAt"
+          ]
+        }
+      ]
+    },
+    "contracts.authn.AccessCredential": {
+      "type": "string",
+      "pattern": "^aio2\\.(platform|tenant|process)\\.[A-Za-z0-9_-]{16}\\.[A-Za-z0-9_-]{43}$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.authn.CsrfSecret": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+  }
+}

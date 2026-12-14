@@ -11,11 +11,12 @@ export type IamAccessGroupAccessGrantListResponse = IamAccessGrantPage;
 /** The query of `iam.access-group.access_grant_list`, by wire names. */
 export interface IamAccessGroupAccessGrantListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -26,23 +27,24 @@ export type IamAccessGroupListResponse = IamResourceSummaryPage;
 /** The query of `iam.access-group.list`, by wire names. */
 export interface IamAccessGroupListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the resource's tags; every selector must match.
+   * A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
@@ -60,11 +62,12 @@ export type IamAccessGroupReferenceListResponse = IamPrincipalReferencePage;
 /** The query of `iam.access-group.reference_list`, by wire names. */
 export interface IamAccessGroupReferenceListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -75,23 +78,24 @@ export type IamAccessPolicyListResponse = IamResourceSummaryPage;
 /** The query of `iam.access-policy.list`, by wire names. */
 export interface IamAccessPolicyListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the resource's tags; every selector must match.
+   * A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
@@ -127,15 +131,16 @@ export type IamAuthorizationAccessPolicyTargetListResponse = IamAccessPolicyTarg
 /** The query of `iam.authorization.access_policy_target_list`, by wire names. */
 export interface IamAuthorizationAccessPolicyTargetListQuery {
   /**
-   * Case-insensitive literal substring matched against the operation ID.
+   * Text to look for in the operation ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -161,23 +166,24 @@ export type IamIdentityProviderListResponse = IamResourceSummaryPage;
 /** The query of `iam.identity-provider.list`, by wire names. */
 export interface IamIdentityProviderListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the resource's tags; every selector must match.
+   * A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
@@ -201,23 +207,24 @@ export type IamRoleBindingListResponse = IamResourceSummaryPage;
 /** The query of `iam.role-binding.list`, by wire names. */
 export interface IamRoleBindingListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the resource's tags; every selector must match.
+   * A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
@@ -241,11 +248,12 @@ export type IamServiceAccountAccessGrantListResponse = IamAccessGrantPage;
 /** The query of `iam.service-account.access_grant_list`, by wire names. */
 export interface IamServiceAccountAccessGrantListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -259,19 +267,19 @@ export type IamServiceAccountAccessKeyListResponse = OffsetPage<IamServiceAccoun
 /** The query of `iam.service-account.access_key_list`, by wire names. */
 export interface IamServiceAccountAccessKeyListQuery {
   /**
-   * Case-insensitive literal substring matched against the access key name.
+   * Text to look for in the access key name, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -288,23 +296,24 @@ export type IamServiceAccountListResponse = IamResourceSummaryPage;
 /** The query of `iam.service-account.list`, by wire names. */
 export interface IamServiceAccountListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the resource's tags; every selector must match.
+   * A tag to look for in the resource's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
@@ -322,11 +331,12 @@ export type IamServiceAccountReferenceListResponse = IamPrincipalReferencePage;
 /** The query of `iam.service-account.reference_list`, by wire names. */
 export interface IamServiceAccountReferenceListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -352,11 +362,12 @@ export type IamUserAccessGrantListResponse = IamAccessGrantPage;
 /** The query of `iam.user.access_grant_list`, by wire names. */
 export interface IamUserAccessGrantListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -385,11 +396,12 @@ export type IamUserCurrentAccessGrantListResponse = IamAccessGrantPage;
 /** The query of `iam.user.current_access_grant_list`, by wire names. */
 export interface IamUserCurrentAccessGrantListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -400,15 +412,15 @@ export type IamUserCurrentClientAuthorizationListResponse = OffsetPage<IamClient
 /** The query of `iam.user.current_client_authorization_list`, by wire names. */
 export interface IamUserCurrentClientAuthorizationListQuery {
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
@@ -444,15 +456,16 @@ export type IamUserListResponse = IamUserDirectoryPage;
 /** The query of `iam.user.list`, by wire names. */
 export interface IamUserListQuery {
   /**
-   * Case-insensitive literal substring matched against the user ID.
+   * Text to look for in the user ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
@@ -483,11 +496,12 @@ export type IamUserRemovalBlockerListResponse = IamPrincipalReferencePage;
 /** The query of `iam.user.removal_blocker_list`, by wire names. */
 export interface IamUserRemovalBlockerListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }

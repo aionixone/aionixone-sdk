@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/ObservabilityPurgeSelector.schema.json",
+  "title": "contracts.core.ObservabilityPurgeSelector",
+  "description": "What to delete: data recorded before `olderThan`, optionally only one kind\nof data or one service's. Only the calling tenant's data is deleted.",
+  "type": "object",
+  "properties": {
+    "signal": {
+      "description": "Only this kind of data; absent asks for every kind.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "olderThan": {
+      "description": "Data recorded before this time is deleted. Required: a purge without\nit is refused.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "service": {
+      "description": "Only this service's data.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "$defs": {
+    "contracts.observability.ObservabilitySignalKind": {
+      "type": "string",
+      "enum": [
+        "logs",
+        "typed_events",
+        "traces",
+        "metrics",
+        "rollups"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

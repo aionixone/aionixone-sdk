@@ -59,15 +59,15 @@ class AgentMcpEndpointResource:
     ) -> _types_core.AccessRequirementSet:
         """List MCP endpoint access requirements
 
-        List the permissions an MCP endpoint's runtime identity needs
+        List the permissions an MCP endpoint's service account needs
 
-        List the permissions an MCP endpoint's runtime identity needs, calculated from the saved endpoint or unsaved content.
+        List the permissions an MCP endpoint's service account needs, worked out from the saved endpoint or from unsaved content you send.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_McpEndpointNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The MCP endpoint's TRN, such as trn:agent:tenant:test0001:mcp-endpoint/sales/mcp
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -96,18 +96,18 @@ class AgentMcpEndpointResource:
     ) -> _types_core.OffsetPage[_types_agent.McpEndpointResponse]:
         """List MCP endpoints
 
-        List declarative agent MCP endpoints with optional tag filters and pagination.
+        List MCP endpoints a page at a time, optionally filtered by tags.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the MCP endpoint's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the MCP endpoint's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -137,12 +137,12 @@ class AgentMcpEndpointResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the MCP endpoint's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the MCP endpoint's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -166,13 +166,13 @@ class AgentMcpEndpointResource:
 
         Get MCP endpoint
 
-        Read one declarative MCP endpoint by TRN, including its tools and runtime ServiceAccount.
+        Read one MCP endpoint by TRN: its tools, the service account its calls run as, and the URL MCP clients connect to.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_McpEndpointNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The MCP endpoint's TRN, such as trn:agent:tenant:test0001:mcp-endpoint/sales/mcp
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -207,15 +207,15 @@ class AgentProfileResource:
     ) -> _types_core.AccessRequirementSet:
         """List agent profile access requirements
 
-        List the permissions an agent profile's runtime identity needs
+        List the permissions a Profile's service account needs
 
-        List the permissions an agent profile's runtime identity needs, calculated from the saved profile or unsaved content.
+        List the permissions a Profile's service account needs, worked out from the saved Profile or from unsaved content you send.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ProfileNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -281,7 +281,7 @@ class AgentProfileResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_ProfileNotFound`, `Agent_PromptNotFound`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst; end it with :v<n>, as in trn:agent:tenant:test0001:profile/sales/analyst:v1, to use that version instead of the current one
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -316,18 +316,18 @@ class AgentProfileResource:
     ) -> _types_core.OffsetPage[_types_agent.AgentProfileResponse]:
         """List agent profiles
 
-        List runtime-ready agent profiles with optional tag filters and pagination.
+        List Agent Profiles a page at a time, optionally filtered by tags.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the profile's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the profile's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -357,12 +357,12 @@ class AgentProfileResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the profile's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the profile's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -386,13 +386,13 @@ class AgentProfileResource:
 
         Get agent profile
 
-        Read one agent profile resource by TRN, including language model, prompt, skills, tools, and runtime policy.
+        Read one Agent Profile by TRN: its language model, Prompt, Skills, tools and settings.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -426,10 +426,10 @@ class AgentProfileResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_StatisticsWindowRejected`, `Agent_QueryDeadlineExceeded`.
 
         Args:
-            search: Case-insensitive literal substring matched against the profile name.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in the profile name, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             window: The `window` query parameter.
             end: Window end; absent means the server clock. Given so that the
                 requests of one page load describe the same instant.
@@ -462,10 +462,10 @@ class AgentProfileResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against the profile name.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in the profile name, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             window: The `window` query parameter.
             end: Window end; absent means the server clock. Given so that the
                 requests of one page load describe the same instant.
@@ -498,7 +498,7 @@ class AgentProfileResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_StatisticsWindowRejected`, `Agent_QueryDeadlineExceeded`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
             window: The `window` query parameter.
             end: Window end; absent means the server clock. Given so that the requests
                 of one page load describe the same instant.
@@ -525,7 +525,7 @@ class AgentProfileResource:
     ) -> _types_agent.AgentThreadCreationRequirementsResponse:
         """Read Thread creation requirements
 
-        Get new Thread creation requirements for an Agent Profile
+        Get what a new thread of a Profile needs
 
         Read the workspace requirements for creating a new Thread under one Agent Profile.
 
@@ -533,7 +533,7 @@ class AgentProfileResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -565,7 +565,7 @@ class AgentProfileResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_StatisticsWindowRejected`, `Agent_QueryDeadlineExceeded`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst
             window: The `window` query parameter.
             end: Window end; absent means the server clock. Given so that the requests
                 of one page load describe the same instant.
@@ -592,7 +592,7 @@ class AgentProfileResource:
     ) -> None:
         """Delete agent profile version
 
-        Delete one Agent profile version that is not current; make another version current first to delete the current one.
+        Delete one Agent Profile version that is not current; make another version current first to delete the current one.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_VersionNotFound`, `Declarative_RemovalBlocked`, `Internal_Conflict`.
@@ -625,16 +625,16 @@ class AgentProfileResource:
     ) -> _types_core.OffsetPage[_types_declarative.VersionSummary]:
         """List agent profile versions
 
-        List the versions of one Agent profile.
+        List the versions of one Agent Profile.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -665,9 +665,9 @@ class AgentProfileResource:
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -691,7 +691,7 @@ class AgentProfileResource:
 
         Get agent profile version
 
-        Read one Agent profile version and its spec by exact version TRN.
+        Read one Agent Profile version and its spec by its version TRN.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_VersionNotFound`.
@@ -721,7 +721,7 @@ class AgentProfileResource:
     ) -> _types_declarative.CurrentVersionResponse:
         """Set the current agent profile version
 
-        Point a Agent profile at one of its versions; new operations use it from now on.
+        Point an Agent Profile at one of its versions; new Turns use it from now on.
 
         Replay: not idempotent; an attempt answered with `Agent_ProfileNotFound`, `Agent_VersionNotFound` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`, `Agent_VersionNotFound`, `Internal_Conflict`.
@@ -765,18 +765,18 @@ class AgentPromptResource:
     ) -> _types_core.OffsetPage[_types_agent.PromptResponse]:
         """List prompts
 
-        List declarative prompt resources with optional tag filters and pagination.
+        List Prompts a page at a time, optionally filtered by tags.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the prompt's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the prompt's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -806,12 +806,12 @@ class AgentPromptResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the prompt's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the prompt's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -833,13 +833,13 @@ class AgentPromptResource:
     ) -> _types_agent.PromptResponse:
         """Get prompt
 
-        Read one Prompt occurrence by TRN, including its metadata and current immutable Version pointer.
+        Read one Prompt by TRN: its metadata and the version new Turns use.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_PromptNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Prompt's TRN, such as trn:agent:tenant:test0001:prompt/sales/analyst-prompt
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -863,9 +863,9 @@ class AgentPromptResource:
     ) -> _types_agent.PromptReadResponse:
         """Read prompt runtime
 
-        Read resolved prompt runtime view
+        Build and read a Prompt's model request
 
-        Render and read the resolved prompt runtime view, including selected prompt identity, request messages, and trace details.
+        Build the model request a Prompt produces and read it: the Prompt version used, the instructions and messages, and what went into them.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_PromptNotFound`, `Agent_VersionNotFound`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InvalidState`, `Agent_RequestTemplateInvalid`, `Internal_NotFound`.
@@ -894,9 +894,9 @@ class AgentPromptResource:
     ) -> _types_agent.PromptResolveResponse:
         """Resolve prompt runtime
 
-        Resolve prompt runtime identity
+        Find the Prompt version a Turn or Prompt uses
 
-        Resolve prompt runtime identity from a prepared turn, prompt, or prompt version reference without rendering the final request body.
+        Find which Prompt version a Turn, a Prompt or a Prompt version reference uses, without building the model request.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_PromptNotFound`, `Agent_VersionNotFound`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InvalidState`, `Internal_NotFound`.
@@ -960,16 +960,16 @@ class AgentPromptResource:
     ) -> _types_core.OffsetPage[_types_declarative.VersionSummary]:
         """List prompt versions
 
-        List published, undeleted versions for one Prompt occurrence.
+        List the versions of one Prompt that have not been deleted.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_PromptNotFound`.
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1000,9 +1000,9 @@ class AgentPromptResource:
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1026,7 +1026,7 @@ class AgentPromptResource:
 
         Get prompt version
 
-        Read one published Prompt version by exact parent qualifier TRN.
+        Read one Prompt version by its version TRN.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_PromptNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
@@ -1096,7 +1096,7 @@ class AgentSessionResource:
     ) -> _types_agent.ConnectAgentSessionResponse:
         """Connect agent session
 
-        Issue a short-lived bootstrap for a live Agent session attached to one existing Thread.
+        Get a short-lived token that opens a live session on an existing thread over WebSocket. The token works once.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Internal_Conflict`.
@@ -1139,18 +1139,18 @@ class AgentSkillResource:
     ) -> _types_core.OffsetPage[_types_agent.SkillResponse]:
         """List skills
 
-        List registered agent skill packages with optional tag filters and pagination.
+        List Skills a page at a time, optionally filtered by tags.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the skill's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the skill's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1180,12 +1180,12 @@ class AgentSkillResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the skill's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
-            provider: Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the skill's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1209,13 +1209,13 @@ class AgentSkillResource:
 
         Get skill
 
-        Read one registered skill package resource by TRN, including package artifact metadata.
+        Read one Skill by TRN: its metadata and the version new Turns use.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Skill's TRN, such as trn:agent:tenant:test0001:skill/sales/monthly-summary
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1272,15 +1272,15 @@ class AgentSkillResource:
     ) -> BinaryResponse[_types_agent.ReadSkillVersionFileResponse]:
         """Read skill version file
 
-        Read one verified file from an immutable Agent Skill package version
+        Read one file of a Skill version
 
-        Read the verified bytes of one file from an exact Skill version.
+        Read one file of a Skill version, by its path in the package.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Skill version's TRN, such as trn:agent:tenant:test0001:skill/sales/monthly-summary:v1
             path: The `path` query parameter.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1308,18 +1308,18 @@ class AgentSkillResource:
     ) -> _types_core.OffsetPage[_types_declarative.VersionSummary]:
         """List skill versions
 
-        List immutable package versions for one Agent Skill
+        List the versions of a Skill
 
-        List immutable package versions for one Agent Skill occurrence.
+        List the versions of one Skill.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`.
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1350,9 +1350,9 @@ class AgentSkillResource:
 
         Args:
             trn: Stable TRN of the versioned resource, without a version qualifier
-            sort: Ordering; omitted means newest version first.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            sort: The order of the versions; newest first when omitted.
+            limit: How many versions to return: 1 to 1000; 50 when omitted.
+            offset: How many versions to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1374,13 +1374,13 @@ class AgentSkillResource:
     ) -> BinaryResponse[_types_agent.ReadSkillVersionPackageResponse]:
         """Download Skill version package
 
-        Read the exact immutable Agent Skill package bytes
+        Download a Skill version's package
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Skill version's TRN, such as trn:agent:tenant:test0001:skill/sales/monthly-summary:v1
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1404,9 +1404,9 @@ class AgentSkillResource:
     ) -> _types_agent.SkillVersionResponse:
         """Read skill version
 
-        Get one immutable Agent Skill package version
+        Get a Skill version
 
-        Read one immutable Agent Skill package version and its validated manifest.
+        Read one Skill version: its package digests, properties and manifest.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_NotFound`.
@@ -1483,7 +1483,7 @@ class AgentThreadResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1508,13 +1508,13 @@ class AgentThreadResource:
     ) -> None:
         """Delete thread
 
-        Permanently delete one archived idle thread and its thread-owned state.
+        Delete one archived thread. It must have no unfinished Turn, wait or command.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1539,15 +1539,15 @@ class AgentThreadResource:
     ) -> _types_agent.InterruptThreadResponse:
         """Interrupt thread turn
 
-        Submit durable thread interrupt command
+        Interrupt a thread's Turn
 
-        Submit a durable interrupt command for one thread. Execution is handled by the agent worker command plane.
+        Stop the Turn a thread is running or waiting on. The request is recorded, and the Agent carries it out shortly after.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1576,17 +1576,18 @@ class AgentThreadResource:
     ) -> _types_core.ViewPage[_types_agent.ThreadItem]:
         """List thread items
 
-        Page through projected thread items, optionally scoped to one turn.
+        List a thread's items a page at a time, from all its Turns or from one.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InvalidState`.
 
         Args:
-            trn: Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             turn_trn: Only the items of this turn.
-            cursor: The `cursor` query parameter.
-            direction: The `direction` query parameter.
-            limit: The `limit` query parameter.
+            cursor: Opaque edge cursor of a previous page; omitted reads the history end
+                named by `direction`.
+            direction: Which side of the cursor to read.
+            limit: How many items to read, at most: 1 to 200.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1617,11 +1618,12 @@ class AgentThreadResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             turn_trn: Only the items of this turn.
-            cursor: The `cursor` query parameter.
-            direction: The `direction` query parameter.
-            limit: The `limit` query parameter.
+            cursor: Opaque edge cursor of a previous page; omitted reads the history end
+                named by `direction`.
+            direction: Which side of the cursor to read.
+            limit: How many items to read, at most: 1 to 200.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1652,16 +1654,16 @@ class AgentThreadResource:
     ) -> _types_core.OffsetPage[_types_agent.ThreadSummary]:
         """List threads
 
-        List agent threads with pagination, archived filtering, free-text search, and sort controls.
+        List threads a page at a time, with filters for archived threads, status and text, and a sort order.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
 
         Args:
-            search: Case-insensitive literal substring matched against the thread ID and title.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in the thread ID and title, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             profile_trn: Only threads of this Profile; the TRN must belong to the request tenant.
             archived: `true` lists archived threads, otherwise only live ones.
             status: Only threads in this status.
@@ -1695,10 +1697,10 @@ class AgentThreadResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against the thread ID and title.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in the thread ID and title, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             profile_trn: Only threads of this Profile; the TRN must belong to the request tenant.
             archived: `true` lists archived threads, otherwise only live ones.
             status: Only threads in this status.
@@ -1724,15 +1726,15 @@ class AgentThreadResource:
     ) -> CloseableIterator[_types_agent.ThreadStreamEventWire]:
         """Stream thread notifications
 
-        Stream durable thread notifications
+        Stream a thread's events
 
-        Stream durable notification events for one thread from the session fanout projection.
+        Stream one thread's events as server-sent events: Turns starting and ending, items added and updated, the model's answer as it arrives, token usage and status changes.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
 
         Args:
-            trn: Agent thread TRN whose durable rollout stream is observed
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             since_seq: The `sinceSeq` query parameter.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1758,13 +1760,13 @@ class AgentThreadResource:
     ) -> _types_agent.ResolveThreadInteractionResponse:
         """Resolve thread interaction
 
-        Resolve one pending approval or user-input request through the resource/admin surface. Websocket-attached live session clients must answer live callback requests on the websocket session path instead of using this operation.
+        Answer one approval or question a thread is waiting on. A client in a live session can answer over the session instead.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_InteractionNotFound`, `Agent_InvalidState`, `Internal_Conflict`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1791,13 +1793,13 @@ class AgentThreadResource:
 
         Get thread pending interactions
 
-        Read unresolved approvals or user-input requests for one thread as a resource/admin surface. Websocket-attached live session clients must complete live callback flows on the websocket session path instead.
+        Read the approvals and questions one thread is waiting on. A client in a live session also gets them over the session.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1823,13 +1825,13 @@ class AgentThreadResource:
 
         Get thread
 
-        Read one thread by TRN without loading historical turns.
+        Read one thread by TRN, without its Turns.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
 
         Args:
-            trn: Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1854,13 +1856,13 @@ class AgentThreadResource:
     ) -> _types_agent.ThreadSummary:
         """Rename thread
 
-        Rename one thread so list and read surfaces show a clearer human title.
+        Change one thread's title.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1886,15 +1888,15 @@ class AgentThreadResource:
     ) -> _types_agent.ShutdownThreadResponse:
         """Shutdown thread
 
-        Submit durable thread shutdown command
+        Shut a thread down
 
-        Submit a durable shutdown command for one thread and prevent future turn claims for that thread.
+        Stop the thread's unfinished Turn, whether queued, running or waiting, and free what the Agent keeps in memory for the thread. The request is recorded, and the Agent carries it out shortly after.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -1950,13 +1952,13 @@ class AgentThreadResource:
     ) -> _types_agent.ThreadStatus:
         """Get thread status
 
-        Read the current projected runtime status for one thread without loading the full thread detail.
+        Read one thread's current status without reading the whole thread.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1981,15 +1983,15 @@ class AgentThreadResource:
     ) -> CloseableIterator[_types_agent.ThreadStatusEventWire]:
         """Stream thread status
 
-        Stream durable thread status events
+        Stream a thread's status changes
 
-        Stream durable status events for one thread from the session fanout projection.
+        Stream one thread's status changes as server-sent events.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
 
         Args:
-            trn: Agent thread TRN whose durable rollout stream is observed
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             since_seq: The `sinceSeq` query parameter.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2049,17 +2051,17 @@ class AgentThreadResource:
     ) -> _types_core.ViewPage[_types_agent.ThreadTurn]:
         """List thread turns
 
-        Page through one thread's turn history with an item detail view.
+        List a thread's Turns a page at a time; `itemsView` sets how many of each Turn's items come with it.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
 
         Args:
-            trn: Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             cursor: Opaque edge cursor of a previous page; omitted reads the history end
                 named by `direction`.
             direction: Which side of the cursor to read.
-            limit: Page size, between one and the shared view maximum.
+            limit: How many items to read, at most: 1 to 200.
             items_view: The `itemsView` query parameter.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2091,11 +2093,11 @@ class AgentThreadResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Thread TRN such as trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id>
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             cursor: Opaque edge cursor of a previous page; omitted reads the history end
                 named by `direction`.
             direction: Which side of the cursor to read.
-            limit: Page size, between one and the shared view maximum.
+            limit: How many items to read, at most: 1 to 200.
             items_view: The `itemsView` query parameter.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
@@ -2129,7 +2131,7 @@ class AgentThreadResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_InvalidState`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2158,19 +2160,19 @@ class AgentThreadResource:
     ) -> _types_core.OffsetPage[_types_agent.ThreadTurnUsageSummary]:
         """List thread usage
 
-        List bounded per-Turn usage facts
+        List a thread's token usage by Turn
 
-        List bounded per-Turn token usage facts with an exact total.
+        List the token usage of each Turn in one thread, a page at a time.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`.
 
         Args:
-            trn: Thread TRN whose bounded Turn usage facts should be listed
-            search: Case-insensitive literal substring matched against the turn ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
+            search: Text to look for in the turn ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -2201,11 +2203,11 @@ class AgentThreadResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Thread TRN whose bounded Turn usage facts should be listed
-            search: Case-insensitive literal substring matched against the turn ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The thread's TRN, such as trn:agent:tenant:test0001:thread/sales/analyst/ada-sales
+            search: Text to look for in the turn ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -2238,13 +2240,13 @@ class AgentTurnResource:
     ) -> BinaryResponse[_types_agent.ReadTurnAttachmentResponse]:
         """Download Turn attachment
 
-        Read the exact admitted bytes of one Turn attachment
+        Download a Turn attachment
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`, `Agent_AttachmentNotFound`, `Internal_NotFound`.
 
         Args:
-            trn: Agent turn TRN whose admitted attachment is read
+            trn: The Turn's TRN, such as trn:agent:tenant:test0001:turn/sales/analyst/ada-sales/turn-1
             index: Zero-based position of the attachment in the Turn's input
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -2269,13 +2271,13 @@ class AgentTurnResource:
     ) -> _types_core.DurableInvocationStatusSnapshot:
         """Read Turn status
 
-        Read durable agent turn invocation status
+        Read a Turn's status
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ThreadNotFound`, `Agent_TurnNotFound`.
 
         Args:
-            trn: Agent TRN in the route path, for example trn:agent:tenant:test0001:profile/runtime-assistant, trn:agent:tenant:test0001:prompt/support-core, trn:agent:tenant:test0001:skill/support-docs, or trn:agent:tenant:test0001:thread/runtime-assistant/<thread_id> depending on the command
+            trn: The Turn's TRN, such as trn:agent:tenant:test0001:turn/sales/analyst/ada-sales/turn-1
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:

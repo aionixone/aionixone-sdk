@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/WorkerFleetEvent.schema.json",
+  "title": "contracts.worker.WorkerFleetEvent",
+  "description": "A notice that the Worker fleet changed. It carries no fleet data: read the\nfleet or the incidents again.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "observationToken": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "fleetChanged"
+        }
+      },
+      "required": [
+        "type",
+        "observationToken"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "incidentId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "incidentCreated"
+        }
+      },
+      "required": [
+        "type",
+        "incidentId"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "observationToken": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "resyncRequired"
+        }
+      },
+      "required": [
+        "type",
+        "observationToken"
+      ]
+    }
+  ]
+}

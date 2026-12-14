@@ -32,12 +32,12 @@ export class StepflowExecutionResource {
   /**
    * Cancel a running workflow execution
    *
-   * Request cancellation for one running or waiting workflow execution by TRN.
+   * Cancel a queued, running or waiting execution by TRN. It stops the work in progress and then ends as cancelled.
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`, `Stepflow_InvalidState`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -49,14 +49,14 @@ export class StepflowExecutionResource {
   /**
    * Read execution definition
    *
-   * Read the definition retained by an accepted execution
+   * Read the workflow definition an execution runs
    *
-   * Read the frozen Workflow definition accepted for an exact execution.
+   * Read the workflow definition an execution runs: that of the workflow version it started with.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Stepflow_ExecutionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -67,14 +67,14 @@ export class StepflowExecutionResource {
   /**
    * Query execution event history
    *
-   * Query the canonical execution Events view
+   * Query the Events view of an execution
    *
-   * Read the canonical paged event history at one projected history watermark.
+   * Read a page of the events of an execution's history, up to one point of it.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -86,14 +86,14 @@ export class StepflowExecutionResource {
   /**
    * Read an execution history event
    *
-   * Read one canonical execution-history event
+   * Read one event of an execution's history
    *
-   * Read one canonical execution-history event by its stable event identity.
+   * Read one event of an execution's history by its event ID.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`, `Stepflow_EventNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -105,14 +105,14 @@ export class StepflowExecutionResource {
   /**
    * Query execution Gantt history
    *
-   * Query the canonical execution Gantt view
+   * Query the Gantt view of an execution
    *
-   * Read one semantic Gantt subject or one bounded page of its direct children at a projected history watermark.
+   * Read one row of an execution's Gantt view, or a page of the rows right under one, at one point of its history.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -124,14 +124,14 @@ export class StepflowExecutionResource {
   /**
    * Query execution graph history
    *
-   * Query the canonical execution Graph view
+   * Query the Graph view of an execution
    *
-   * Read the canonical execution graph at one projected history watermark.
+   * Read the Graph view of an execution, at one point of its history: the steps its workflow defines, with how each one ran, or what one of them started.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`, `Stepflow_StepNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -141,16 +141,16 @@ export class StepflowExecutionResource {
   }
 
   /**
-   * Read exact execution Inspector values
+   * Read execution Inspector values
    *
-   * Read exact authorized Inspector values for one Step attempt
+   * Read the input, output and other values of one step attempt
    *
-   * Read bounded, authorized workflow input, intermediate, and output values for one Step attempt at a projected history watermark.
+   * Read the input, output and other values of one step attempt, at one point of the execution's history. A value too large to return is marked so instead.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`, `Stepflow_StepNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -162,14 +162,14 @@ export class StepflowExecutionResource {
   /**
    * Query pending signal waits
    *
-   * Query the pending SignalWait targets of an execution
+   * Query the waits of an execution that a signal can be sent to
    *
-   * Read the paged pending SignalWait targets of an execution, including waits inside Map and Parallel members, filtered by step or signal name.
+   * Read a page of the waits of an execution that a signal can be sent to, including waits inside Map items and Parallel branches, optionally filtered by step or signal name.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -181,14 +181,14 @@ export class StepflowExecutionResource {
   /**
    * Query execution step history
    *
-   * Query the canonical execution Steps view
+   * Query the Steps view of an execution
    *
-   * Read paged step occurrences, attempts, and owned subjects at one projected history watermark.
+   * Read a page of the steps an execution entered, with their attempts and what each attempt started, at one point of its history.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -200,9 +200,9 @@ export class StepflowExecutionResource {
   /**
    * Stream execution history changes
    *
-   * Stream canonical execution-history view deltas
+   * Stream changes to the history views of an execution
    *
-   * Stream bounded canonical history deltas after a projected watermark.
+   * Stream the changes to an execution's history views after one point of its history.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Stepflow_ExecutionNotFound`.
@@ -255,12 +255,12 @@ export class StepflowExecutionResource {
    *
    * Get execution
    *
-   * Read the current state of one workflow execution by TRN, including status, lifecycle timestamps, and workflow linkage.
+   * Read one execution by TRN: its status, when it started and ended, the workflow version it runs, and its result or failure.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Stepflow_ExecutionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -271,14 +271,14 @@ export class StepflowExecutionResource {
   /**
    * Redrive execution
    *
-   * Recover a failed or cancelled execution in place
+   * Continue a failed or cancelled execution from where it stopped
    *
-   * Recover one failed or cancelled workflow execution in place from its persisted stop position; the execution keeps its identity, definition, input, history, and succeeded work.
+   * Continue one failed or cancelled execution from where it stopped. It stays the same execution, with the same definition, input and history, and steps that succeeded are not run again.
    *
    * Replay: not idempotent; an attempt answered with `Stepflow_ExecutionNotFound`, `Stepflow_InvalidState`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`, `Stepflow_StepNotFound`, `Stepflow_InvalidState`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -290,12 +290,12 @@ export class StepflowExecutionResource {
   /**
    * Send a signal to a waiting workflow
    *
-   * Send a signal payload to one exact pending SignalWait of an execution, as listed by its signal-wait view, so that waitSignal step can resume.
+   * Send a signal to one wait of an execution, as the signal-wait query lists it, so that its waitSignal step can go on.
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_ExecutionNotFound`, `Stepflow_StepNotFound`, `Stepflow_InvalidState`, `Execution_PayloadLimitExceeded`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The execution's TRN, as starting it returned, such as trn:stepflow:tenant:test0001:execution/orders/triage/19be38b1d3c35cccd470b8aeac6f55ca
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -307,7 +307,7 @@ export class StepflowExecutionResource {
   /**
    * Summarize Durable executions over a window
    *
-   * Counts, success rate, P95 duration, current active executions, a trend by bucket and the most recent failures over one window: last_24h, last_7d or last_30d, bounded by the execution retention.
+   * Counts, success rate, P95 duration, current active executions, a trend by bucket and the most recent failures over one window: last_24h, last_7d or last_30d, no further back than executions are kept.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Stepflow_StatisticsWindowRejected`, `Stepflow_QueryDeadlineExceeded`.
@@ -333,9 +333,9 @@ export class StepflowStepResource {
   /**
    * Test a workflow step
    *
-   * Test one Task step with real effects using the saved Workflow identity
+   * Test one Task step, making its real call as a saved workflow's service account
    *
-   * Execute one Task step with real effects through the saved Workflow's ServiceAccount, without starting a persisted execution. `context` becomes the step input and `vars` the workflow variables. Other step types are pure mappings over the definition and are evaluated without a service call.
+   * Run one Task step of a workflow definition, without starting an execution. The step makes its real call, as the saved workflow's service account. `context` becomes the step input and `vars` the workflow variables. Other step types only map values and make no call, so they are not tested here.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_DefinitionNotFound`, `Stepflow_RuntimeIdentityRequired`, `Stepflow_InvalidDefinition`, `Stepflow_TimeoutInvalid`, `Expr_ParseError`, `Expr_EvaluationFailed`, `Execution_PayloadLimitExceeded`, `Internal_DeserializationError`, `Internal_ConfigurationError`.
@@ -368,7 +368,7 @@ export class StepflowWorkflowResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_DefinitionNotFound`, `Stepflow_VersionNotFound`, `Stepflow_DslParseError`, `Stepflow_InvalidDefinition`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The workflow's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage; end it with :v<n>, as in trn:stepflow:tenant:test0001:workflow/orders/triage:v1, to use that version instead of the current one
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -380,14 +380,14 @@ export class StepflowWorkflowResource {
   /**
    * Execute an Express workflow synchronously
    *
-   * Execute one Express Workflow synchronously
+   * Run an Express workflow and wait for its result
    *
-   * Run one Express workflow version and return its terminal output. The CLI HTTP timeout defaults to 30 seconds; set AXO_REQUEST_TIMEOUT_SECS=320 for a workflow that may run up to 300 seconds. A client timeout does not prove the execution stopped.
+   * Run an Express workflow and return its output once it ends. The CLI HTTP timeout defaults to 30 seconds; set AXO_REQUEST_TIMEOUT_SECS=320 for a workflow that may run up to 300 seconds. A client timeout does not prove the execution stopped.
    *
    * Replay: not idempotent; an attempt answered with `Stepflow_ExpressCapacityExceeded`, `Stepflow_ExpressUnavailable` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_DefinitionNotFound`, `Stepflow_VersionNotFound`, `Stepflow_ExecutionModeMismatch`, `Stepflow_InputSchemaViolation`, `Execution_PayloadLimitExceeded`, `Stepflow_RuntimeIdentityInvariantViolated`, `Stepflow_ExpressCapacityExceeded`, `Stepflow_ExpressUnavailable`, `Stepflow_ExpressOutcomeUnknown`, `Internal_ConfigurationError`, `Stepflow_ExpressExecutionFailed`, `Stepflow_ExecutionDeadlineExceeded`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The workflow's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage; end it with :v<n>, as in trn:stepflow:tenant:test0001:workflow/orders/triage:v1, to use that version instead of the current one
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -399,14 +399,14 @@ export class StepflowWorkflowResource {
   /**
    * Execute and observe an Express workflow
    *
-   * Execute and observe one Express Workflow in the same request
+   * Run an Express workflow and stream its events until it ends
    *
-   * The same request starts the workflow and streams live events through one terminal outcome. The CLI HTTP timeout defaults to 30 seconds; set AXO_REQUEST_TIMEOUT_SECS=320 for a workflow that may run up to 300 seconds. The stream has no reconnect or history guarantee, and a disconnect does not prove execution stopped.
+   * Run an Express workflow and stream its events as they happen, ending with how it ended. The CLI HTTP timeout defaults to 30 seconds; set AXO_REQUEST_TIMEOUT_SECS=320 for a workflow that may run up to 300 seconds. The stream cannot be resumed and its events are not kept, and a disconnect does not prove the execution stopped.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_DefinitionNotFound`, `Stepflow_VersionNotFound`, `Stepflow_ExecutionModeMismatch`, `Stepflow_InputSchemaViolation`, `Execution_PayloadLimitExceeded`, `Stepflow_RuntimeIdentityInvariantViolated`, `Stepflow_ExpressCapacityExceeded`, `Stepflow_ExpressUnavailable`, `Stepflow_ExpressOutcomeUnknown`, `Internal_ConfigurationError`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The workflow's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage; end it with :v<n>, as in trn:stepflow:tenant:test0001:workflow/orders/triage:v1, to use that version instead of the current one
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -418,7 +418,7 @@ export class StepflowWorkflowResource {
   /**
    * List workflows
    *
-   * List Stepflow workflows with optional exact workflow-name filtering and pagination.
+   * List workflows, optionally filtered by text in their name or description, or by tag, a page at a time.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`.
@@ -452,12 +452,12 @@ export class StepflowWorkflowResource {
   /**
    * Get workflow
    *
-   * Read one Stepflow workflow resource by TRN, including declarative source intent and lifecycle metadata.
+   * Read one workflow by TRN: its declaration, its current version, and when it was created and last updated.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Stepflow_DefinitionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The workflow's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage; end it with :v<n>, as in trn:stepflow:tenant:test0001:workflow/orders/triage:v1, to use that version instead of the current one
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -466,12 +466,14 @@ export class StepflowWorkflowResource {
   }
 
   /**
-   * Read the selected workflow version invocation contract
+   * Read how to run a workflow
+   *
+   * Read how to run a workflow: the operation to call and the input it takes
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Stepflow_DefinitionNotFound`, `Stepflow_VersionNotFound`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The workflow's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage; end it with :v<n>, as in trn:stepflow:tenant:test0001:workflow/orders/triage:v1, to use that version instead of the current one
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -482,14 +484,14 @@ export class StepflowWorkflowResource {
   /**
    * Start workflow
    *
-   * Start a new root workflow execution
+   * Start an execution of a Durable workflow
    *
-   * Start a new execution for one Stepflow workflow TRN using the provided frozen input payload.
+   * Start a new execution of a Durable workflow with the given input. The TRN names the workflow, which runs its current version, or one version of it.
    *
    * Replay: the idempotency key replays the accepted execution for 604800 seconds. An attempt answered with `Stepflow_DefinitionNotFound`, `Stepflow_ExecutionModeMismatch`, `Stepflow_InputSchemaViolation`, `Stepflow_RuntimeIdentityRequired` was not admitted.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Stepflow_DefinitionNotFound`, `Stepflow_VersionNotFound`, `Stepflow_ExecutionModeMismatch`, `Stepflow_InputSchemaViolation`, `Stepflow_RuntimeIdentityRequired`, `Stepflow_InvalidDefinition`, `Execution_PayloadLimitExceeded`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`, `Stepflow_AdmissionOutcomeUnknown`.
    *
-   * @param trn Stepflow TRN in the route path, for example trn:stepflow:tenant:test0001:workflow/order-processing or trn:stepflow:tenant:test0001:execution/order-processing/<execution_id> depending on the command
+   * @param trn The workflow's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage; end it with :v<n>, as in trn:stepflow:tenant:test0001:workflow/orders/triage:v1, to use that version instead of the current one
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.

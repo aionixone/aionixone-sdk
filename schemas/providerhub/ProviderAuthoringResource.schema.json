@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/providerhub/ProviderAuthoringResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "providerhub"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "provider"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.ProviderAuthoringSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.ProviderAuthoringSpec": {
+      "title": "ProviderhubProviderAuthoringSpec",
+      "description": "A Provider as you write it in a package: the name to show for the outside\nservice, and optionally an icon file from the package.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "The name to show for the outside service, such as `Payment sandbox`.\nSpaces around it are removed; it cannot be empty.",
+          "type": "string"
+        },
+        "icon": {
+          "description": "The image file to show beside the name.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.providerhub.ProviderIconSourceSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ]
+    },
+    "contracts.providerhub.ProviderIconSourceSpec": {
+      "description": "Where a Provider declared in a package takes its icon from: one image file\nin the package. When the package is deployed, the file becomes the\nProvider's icon; the Provider does not keep the path.",
+      "type": "object",
+      "properties": {
+        "location": {
+          "description": "The path, inside the package, of an SVG, PNG, JPEG or WebP file.",
+          "$ref": "#/$defs/contracts.declarative.PackagePath"
+        },
+        "crop": {
+          "description": "A square to cut from a PNG, JPEG or WebP image; an SVG takes none.\nWithout it, the largest square in the middle of the image is used.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.providerhub.ProviderIconCrop"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "location"
+      ]
+    },
+    "contracts.declarative.PackagePath": {
+      "description": "A path inside a package, relative to its root, with `/` between its parts, such as `src/main.ts`. It cannot be absolute, start with a drive letter, use `\\`, contain `.`, `..` or empty parts, end with `/`, or have spaces around it; it is at most 1024 bytes and 32 parts long.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$"
+    },
+    "contracts.providerhub.ProviderIconCrop": {
+      "description": "A square to cut from a PNG, JPEG or WebP image before it is scaled to the\n128 by 128 pixel icon. Pixels count from the top-left corner of the image\nas it is shown, after any EXIF rotation; the square must lie inside the\nimage.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The square's left edge, in pixels from the image's left edge.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "y": {
+          "description": "The square's top edge, in pixels from the image's top edge.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "size": {
+          "description": "The square's side, in pixels; more than 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "size"
+      ]
+    }
+  }
+}

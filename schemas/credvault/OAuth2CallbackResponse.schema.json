@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/OAuth2CallbackResponse.schema.json",
+  "title": "contracts.credvault.OAuth2CallbackResponse",
+  "description": "The result of a completed browser sign-in.",
+  "type": "object",
+  "properties": {
+    "oauth2AuthorizationTrn": {
+      "description": "The OAuth2Authorization that is now signed in.",
+      "type": "string"
+    },
+    "tokenExpiresAt": {
+      "description": "When the new access token expires; absent when the provider gave no\nexpiry.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "userState": {
+      "description": "The `state` you passed when starting the sign-in, handed back\nunchanged.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "oauth2AuthorizationTrn"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

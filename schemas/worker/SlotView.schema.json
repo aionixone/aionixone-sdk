@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/SlotView.schema.json",
+  "title": "contracts.worker.SlotView",
+  "type": "object",
+  "properties": {
+    "slotId": {
+      "$ref": "#/$defs/contracts.worker.SlotId"
+    },
+    "occurrenceId": {
+      "$ref": "#/$defs/contracts.worker.OccurrenceId"
+    },
+    "slotKey": {
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/contracts.worker.SlotState"
+    },
+    "stateVersion": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "registeredAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "readyAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "drainedAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "terminalAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "terminalReasonCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "slotId",
+    "occurrenceId",
+    "slotKey",
+    "state",
+    "stateVersion",
+    "registeredAt"
+  ],
+  "$defs": {
+    "contracts.worker.SlotId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.OccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.SlotState": {
+      "type": "string",
+      "enum": [
+        "registering",
+        "ready",
+        "draining",
+        "drained",
+        "lost",
+        "disabled"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

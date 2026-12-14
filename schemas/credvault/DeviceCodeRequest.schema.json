@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/DeviceCodeRequest.schema.json",
+  "title": "contracts.credvault.DeviceCodeRequest",
+  "description": "Starts a device-code sign-in for the OAuth2Authorization named in the\npath. The body is empty.",
+  "type": "object",
+  "additionalProperties": false
+}

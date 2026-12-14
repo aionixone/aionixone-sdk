@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/ForwardCursorPage(audit.AuditExportJobResponse).schema.json",
+  "title": "contracts.core.ForwardCursorPage<contracts.audit.AuditExportJobResponse>",
+  "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.audit.AuditExportJobResponse"
+      }
+    },
+    "nextCursor": {
+      "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hasMore": {
+      "description": "Whether there may be more rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.audit.AuditExportJobResponse": {
+      "description": "An export of audit events to a file.",
+      "type": "object",
+      "properties": {
+        "exportJobId": {
+          "description": "The export's ID, such as\n`audit-export-91206ea4-cce7-4620-a0f9-cad6249524f5`.",
+          "type": "string"
+        },
+        "tenant": {
+          "description": "The tenant whose events it holds.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "snapshot": {
+          "description": "Which events it holds.",
+          "$ref": "#/$defs/contracts.audit.AuditExportSnapshot"
+        },
+        "contentProfile": {
+          "description": "Whether each event's payload is included.",
+          "$ref": "#/$defs/contracts.audit.AuditExportContentProfile"
+        },
+        "format": {
+          "description": "The file format.",
+          "$ref": "#/$defs/contracts.audit.AuditExportFormat"
+        },
+        "packageLayout": {
+          "description": "How the file is laid out, which follows from `contentProfile`.",
+          "$ref": "#/$defs/contracts.audit.AuditExportPackageLayout"
+        },
+        "maxArtifactSizeBytes": {
+          "description": "The largest file the export may make, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "state": {
+          "description": "Where it stands.",
+          "$ref": "#/$defs/contracts.audit.AuditExportJobState"
+        },
+        "createdAt": {
+          "description": "When it was asked for.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "exportJobId",
+        "tenant",
+        "snapshot",
+        "contentProfile",
+        "format",
+        "packageLayout",
+        "maxArtifactSizeBytes",
+        "state",
+        "createdAt"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.audit.AuditExportSnapshot": {
+      "description": "Which events an export holds: those its selector matched, up to the\naudit trail's last event when the export was asked for.",
+      "type": "object",
+      "properties": {
+        "selector": {
+          "description": "The events matched.",
+          "$ref": "#/$defs/contracts.audit.AuditEventSelector"
+        },
+        "highWaterSequence": {
+          "description": "The last `integritySequence` the export covers; events recorded later\nare left out.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "selector",
+        "highWaterSequence"
+      ]
+    },
+    "contracts.audit.AuditEventSelector": {
+      "description": "Which audit events to match. A list matches any of its values and an\nempty list matches all; a single value matches only when set.",
+      "type": "object",
+      "properties": {
+        "timeRange": {
+          "description": "When the events happened or were received.",
+          "$ref": "#/$defs/contracts.audit.AuditTimeRange"
+        },
+        "eventTypes": {
+          "description": "Only these event types, such as `aionixhub.operation.admitted`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.audit.AuditEventType"
+          }
+        },
+        "factClasses": {
+          "description": "Only these kinds of activity.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.audit.AuditFactClass"
+          }
+        },
+        "results": {
+          "description": "Only these results.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.audit.AuditResultKind"
+          }
+        },
+        "sourceDomains": {
+          "description": "Only operations of these services or platform areas.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.OperationDomainId"
+          }
+        },
+        "sourceOperations": {
+          "description": "Only these operations, such as `aionixhub.resource.apply`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.OperationId"
+          }
+        },
+        "resourceDomains": {
+          "description": "Only resources of these services or platform areas.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.operation.OperationDomainId"
+          }
+        },
+        "resourceTypes": {
+          "description": "Only resources of these types.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "canonicalTargets": {
+          "description": "Only events about these TRNs.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "actorTypes": {
+          "description": "Only actors of these types.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "actorIds": {
+          "description": "Only actors with these IDs.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "description": "Only events of this request.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "traceId": {
+          "description": "Only events of this trace.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.TraceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlationId": {
+          "description": "Only events with this correlation ID.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "timeRange",
+        "eventTypes",
+        "factClasses",
+        "results",
+        "sourceDomains",
+        "sourceOperations",
+        "resourceDomains",
+        "resourceTypes",
+        "canonicalTargets",
+        "actorTypes",
+        "actorIds"
+      ]
+    },
+    "contracts.audit.AuditTimeRange": {
+      "description": "When the events happened, or when the audit trail received them. Each\nbound is optional and included; `{}` matches any time.",
+      "type": "object",
+      "properties": {
+        "occurredFrom": {
+          "description": "Only events that happened at or after this time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurredTo": {
+          "description": "Only events that happened at or before this time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receivedFrom": {
+          "description": "Only events the audit trail received at or after this time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receivedTo": {
+          "description": "Only events the audit trail received at or before this time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.audit.AuditEventType": {
+      "type": "string"
+    },
+    "contracts.audit.AuditFactClass": {
+      "description": "What kind of activity an audit event records. Studio's **View** shows\n`resource_changed` and `governed_execution` as business activity, and the\nothers as security, audit access and audit administration.",
+      "type": "string",
+      "enum": [
+        "resource_changed",
+        "governed_execution",
+        "security_action",
+        "audit_access",
+        "audit_administration"
+      ]
+    },
+    "contracts.audit.AuditResultKind": {
+      "description": "How the audited operation ended: it succeeded, was denied, or failed.",
+      "type": "string",
+      "enum": [
+        "success",
+        "denied",
+        "failed"
+      ]
+    },
+    "contracts.operation.OperationDomainId": {
+      "description": "The part of the platform an operation belongs to: one service, or a part\nof the platform as a whole.",
+      "oneOf": [
+        {
+          "description": "An operation of a service; `namespace` names the service, such as\n`stepflow`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "service"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.core.AionixService"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        },
+        {
+          "description": "An operation of the platform as a whole; `namespace` names the part,\nsuch as `license`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "platform"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.operation.PlatformDomainId"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        }
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.operation.PlatformDomainId": {
+      "description": "A part of the platform that is not one service: `worker`,\n`platform-identity` (platform users and sign-in), `observability` (logs,\ntraces and metrics) or `license`.",
+      "type": "string",
+      "enum": [
+        "worker",
+        "platform-identity",
+        "observability",
+        "license"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.TraceId": {
+      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+      "type": "string"
+    },
+    "contracts.audit.AuditExportContentProfile": {
+      "description": "Whether an export includes each event's payload.",
+      "oneOf": [
+        {
+          "description": "Each event without its payload.",
+          "type": "string",
+          "const": "metadata_only"
+        },
+        {
+          "description": "Each event with its payload.",
+          "type": "string",
+          "const": "canonical_evidence"
+        }
+      ]
+    },
+    "contracts.audit.AuditExportFormat": {
+      "type": "string",
+      "enum": [
+        "ndjson"
+      ]
+    },
+    "contracts.audit.AuditExportPackageLayout": {
+      "type": "string",
+      "enum": [
+        "metadata_events_v1",
+        "canonical_evidence_v3"
+      ]
+    },
+    "contracts.audit.AuditExportJobState": {
+      "description": "Where an export stands.",
+      "oneOf": [
+        {
+          "description": "The file is being made.",
+          "type": "object",
+          "properties": {
+            "snapshotExpiresAt": {
+              "description": "The export fails if it is not finished by then.",
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "status": {
+              "type": "string",
+              "const": "pending"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "snapshotExpiresAt"
+          ]
+        },
+        {
+          "description": "The file is ready to download.",
+          "type": "object",
+          "properties": {
+            "artifact": {
+              "description": "The file.",
+              "$ref": "#/$defs/contracts.audit.AuditExportArtifact"
+            },
+            "status": {
+              "type": "string",
+              "const": "completed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "artifact"
+          ]
+        },
+        {
+          "description": "The export failed.",
+          "type": "object",
+          "properties": {
+            "reason": {
+              "description": "Why.",
+              "$ref": "#/$defs/contracts.audit.AuditExportFailureReason"
+            },
+            "failedAt": {
+              "description": "When.",
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "status": {
+              "type": "string",
+              "const": "failed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason",
+            "failedAt"
+          ]
+        },
+        {
+          "description": "The file can no longer be downloaded.",
+          "type": "object",
+          "properties": {
+            "expiredAt": {
+              "description": "Since when.",
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            "status": {
+              "type": "string",
+              "const": "expired"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "expiredAt"
+          ]
+        }
+      ]
+    },
+    "contracts.audit.AuditExportArtifact": {
+      "description": "The file an export made.",
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "description": "The file's content type, such as `application/x-ndjson`.",
+          "type": "string"
+        },
+        "fileName": {
+          "description": "The file's name.",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "description": "The file's size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sha256Digest": {
+          "description": "The file's SHA-256, in hex; `shasum -a 256` on the download gives the\nsame value.",
+          "type": "string"
+        },
+        "createdAt": {
+          "description": "When the file was made.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "expiresAt": {
+          "description": "Until when it can be downloaded.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "contentType",
+        "fileName",
+        "sizeBytes",
+        "sha256Digest",
+        "createdAt",
+        "expiresAt"
+      ]
+    },
+    "contracts.audit.AuditExportFailureReason": {
+      "description": "Why an export failed.",
+      "oneOf": [
+        {
+          "description": "The payload of an event to include is no longer kept.",
+          "type": "string",
+          "const": "payload_unavailable"
+        },
+        {
+          "description": "The file would be larger than `maxArtifactSizeBytes`.",
+          "type": "string",
+          "const": "artifact_too_large"
+        },
+        {
+          "description": "A stored event could not be read as valid evidence.",
+          "type": "string",
+          "const": "invalid_evidence"
+        },
+        {
+          "description": "The export did not finish by `snapshotExpiresAt`, so it could have\nmissed events.",
+          "type": "string",
+          "const": "snapshot_expired"
+        }
+      ]
+    }
+  }
+}

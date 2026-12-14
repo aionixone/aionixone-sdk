@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamAccessGrantPage.schema.json",
+  "title": "contracts.iam.IamAccessGrantPage",
+  "description": "One page of a principal's grants. Its cursor reads the next page only\nwhile the organization's IAM resources are unchanged; after a change it is\nrefused, and the list starts again from the first page.",
+  "type": "object",
+  "properties": {
+    "observedIamRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    },
+    "principal": {
+      "$ref": "#/$defs/contracts.iam.IamPrincipalView"
+    },
+    "identitySelf": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.iam.IamIdentitySelfGrants"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.iam.IamAccessGrantView%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "observedIamRevision",
+    "principal",
+    "page"
+  ],
+  "$defs": {
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.iam.IamPrincipalView": {
+      "description": "The user, service account or access group the list is about. A user\ncarries its status and a service account whether it is enabled; an access\ngroup has neither.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resourceUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "status": {
+              "$ref": "#/$defs/contracts.authn.UserStatus"
+            },
+            "kind": {
+              "type": "string",
+              "const": "user"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn",
+            "resourceUid",
+            "status"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resourceUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "kind": {
+              "type": "string",
+              "const": "serviceAccount"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn",
+            "resourceUid",
+            "enabled"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "resourceUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "kind": {
+              "type": "string",
+              "const": "accessGroup"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn",
+            "resourceUid"
+          ]
+        }
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.UserStatus": {
+      "description": "Where a person's account stands: `pending` until they activate it,\n`active`, `disabled` while an administrator has turned it off, and\n`retired` once it is removed for good.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "disabled",
+        "retired"
+      ]
+    },
+    "contracts.iam.IamIdentitySelfGrants": {
+      "description": "The grants every user who is not retired has on their own account, such\nas reading it and changing their own password.",
+      "type": "object",
+      "properties": {
+        "revision": {
+          "description": "The version of these grants.",
+          "type": "string"
+        },
+        "operationIds": {
+          "description": "The operations they grant.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.OperationId"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "operationIds"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.ForwardCursorPage<contracts.iam.IamAccessGrantView>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.IamAccessGrantView"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.iam.IamAccessGrantView": {
+      "description": "One grant of the principal: where it comes from, and how it reaches the\nprincipal.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/contracts.iam.IamAccessGrantSource"
+        },
+        "via": {
+          "$ref": "#/$defs/contracts.iam.IamAccessGrantPath"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "via"
+      ]
+    },
+    "contracts.iam.IamAccessGrantSource": {
+      "description": "Where a grant comes from: an access policy, a role binding, or the\nplatform's own grants to one of its service accounts.",
+      "oneOf": [
+        {
+          "description": "An access policy. Every statement of it applies, since a policy's\nsubjects hold for all of its statements.",
+          "type": "object",
+          "properties": {
+            "policyTrn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "policyUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "statements": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.iam.IamAccessGrantStatement"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "accessPolicy"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "policyTrn",
+            "policyUid",
+            "statements"
+          ]
+        },
+        {
+          "description": "A role binding. What the role grants is fixed by the version of the\nbuilt-in roles.",
+          "type": "object",
+          "properties": {
+            "bindingTrn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "bindingUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "roleRef": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "roleDisplayName": {
+              "type": "string"
+            },
+            "builtinPolicyRevision": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "roleBinding"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "bindingTrn",
+            "bindingUid",
+            "roleRef",
+            "roleDisplayName",
+            "builtinPolicyRevision"
+          ]
+        },
+        {
+          "description": "The platform's own grants to one of its service accounts.",
+          "type": "object",
+          "properties": {
+            "authorizationSource": {
+              "$ref": "#/$defs/contracts.iam.IamManagedAuthorizationSource"
+            },
+            "revision": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "serviceAccountTemplate"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "authorizationSource",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "contracts.iam.IamAccessGrantStatement": {
+      "description": "One statement of an access policy that applies to the principal: its\n`sid` and whether it allows or denies.",
+      "type": "object",
+      "properties": {
+        "statementId": {
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/contracts.authz.PolicyEffect"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "statementId",
+        "effect"
+      ]
+    },
+    "contracts.authz.PolicyEffect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "contracts.iam.IamManagedAuthorizationSource": {
+      "description": "Where the permissions of an account the platform manages come from:\ngrants of its own, or one built-in role.",
+      "oneOf": [
+        {
+          "description": "Grants of its own.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "directGrants"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "All of one built-in role.",
+          "type": "object",
+          "properties": {
+            "roleRef": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "builtinRole"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "roleRef"
+          ]
+        }
+      ]
+    },
+    "contracts.iam.IamAccessGrantPath": {
+      "description": "How a grant reaches the principal: directly, or through an access group\nthe principal is a member of.",
+      "oneOf": [
+        {
+          "description": "The declaration names the principal itself.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "direct"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "The declaration names an access group the principal is a member of.",
+          "type": "object",
+          "properties": {
+            "accessGroupTrn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "accessGroupUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "kind": {
+              "type": "string",
+              "const": "accessGroup"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "accessGroupTrn",
+            "accessGroupUid"
+          ]
+        }
+      ]
+    }
+  }
+}

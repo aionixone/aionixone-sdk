@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/CreateDownloadSignedUrlRequest.schema.json",
+  "title": "contracts.objectstore.CreateDownloadSignedUrlRequest",
+  "description": "Make a link that downloads one object. The link reaches the object as it\nis now: once the object is replaced or its metadata changes, the link\nfails.",
+  "type": "object",
+  "properties": {
+    "key": {
+      "description": "The object's key, the same as in the object TRN of the request.",
+      "type": "string"
+    },
+    "expiresInSeconds": {
+      "description": "How long the link works, from 1 second to a day; never past the\nobject's own deadline.",
+      "type": "integer",
+      "format": "int64"
+    }
+  },
+  "required": [
+    "key",
+    "expiresInSeconds"
+  ]
+}

@@ -48,12 +48,12 @@ export class IamAccessGroupResource {
   /**
    * List AccessGroup access grants
    *
-   * List one bounded page of the access grants that apply to one AccessGroup
+   * List the access grants that apply to an access group, a page at a time
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -66,7 +66,7 @@ export class IamAccessGroupResource {
    * Every item of `iam.access-group.access_grant_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -123,7 +123,7 @@ export class IamAccessGroupResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -134,12 +134,12 @@ export class IamAccessGroupResource {
   /**
    * List AccessGroup references
    *
-   * List one bounded page of the active references that name one AccessGroup; they do not block deleting it
+   * List what refers to an access group, a page at a time; these references do not stop it being deleted
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -152,7 +152,7 @@ export class IamAccessGroupResource {
    * Every item of `iam.access-group.reference_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -219,7 +219,7 @@ export class IamAccessPolicyResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The access policy's TRN, such as trn:iam:tenant:test0001:access-policy/orders/runner-access
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -240,7 +240,7 @@ export class IamAuthenticationResource {
   /**
    * Exchange OIDC authorization code
    *
-   * Consume one browser-bound or PKCE-bound IAM authorization code and issue the canonical credential
+   * Exchange an identity provider's authorization code for a sign-in
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
@@ -256,12 +256,12 @@ export class IamAuthenticationResource {
   /**
    * List OIDC login Providers
    *
-   * List enabled human OIDC login Providers for one Tenant hint
+   * List the identity providers a tenant's users can sign in with
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
    *
-   * @param tenantId Untrusted Tenant routing hint verified against IAM proof state
+   * @param tenantId The ID of the tenant the user belongs to, such as test0001
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -272,12 +272,12 @@ export class IamAuthenticationResource {
   /**
    * Start OIDC login
    *
-   * Create one purpose-bound human OIDC login attempt
+   * Start signing a user in through an identity provider
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
    *
-   * @param tenantId Untrusted Tenant routing hint verified against IAM proof state
+   * @param tenantId The ID of the tenant the user belongs to, such as test0001
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -289,12 +289,12 @@ export class IamAuthenticationResource {
   /**
    * Sign in with password
    *
-   * Authenticate an active IAM User with its password
+   * Sign a user in with their password
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
    *
-   * @param tenantId Untrusted Tenant routing hint verified against IAM proof state
+   * @param tenantId The ID of the tenant the user belongs to, such as test0001
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -306,7 +306,7 @@ export class IamAuthenticationResource {
   /**
    * Read password policy
    *
-   * Read the deployment password-policy bounds stated to password-authoring surfaces
+   * Read the password rules users' passwords must meet
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ServiceUnavailable`, `Internal_SystemError`.
@@ -321,12 +321,12 @@ export class IamAuthenticationResource {
   /**
    * Complete password reset
    *
-   * Consume a password-reset proof and replace the User authenticator
+   * Set a user's new password with their password reset link
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
    *
-   * @param tenantId Untrusted Tenant routing hint verified against IAM proof state
+   * @param tenantId The ID of the tenant the user belongs to, such as test0001
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -348,7 +348,7 @@ export class IamAuthorizationResource {
   /**
    * List AccessPolicy targets
    *
-   * List the contract-derived AccessPolicy target catalog
+   * List the operations an access policy can grant, and the targets each takes
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
@@ -444,7 +444,7 @@ export class IamIdentityProviderResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -455,12 +455,12 @@ export class IamIdentityProviderResource {
   /**
    * Replace IdentityProvider client secret
    *
-   * Replace encrypted client-secret material for one exact IdentityProvider occurrence
+   * Replace the client secret of an identity provider
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -472,12 +472,12 @@ export class IamIdentityProviderResource {
   /**
    * Revoke IdentityProvider client secret
    *
-   * Revoke encrypted client-secret material for one exact IdentityProvider occurrence
+   * Remove the client secret of an identity provider
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_PreconditionFailed`, `Auth_IamLastHumanAdmin`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -523,7 +523,7 @@ export class IamRoleResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_SystemError`, `Auth_RoleNotFound`.
    *
-   * @param name System Role name such as tenant-admin or viewer
+   * @param name The role's name, such as tenant-admin or viewer
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -583,7 +583,7 @@ export class IamRoleBindingResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The role binding's TRN, such as trn:iam:tenant:test0001:role-binding/orders/team-developers
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -604,12 +604,12 @@ export class IamServiceAccountResource {
   /**
    * List ServiceAccount access grants
    *
-   * List one bounded page of the access grants that apply to one ServiceAccount
+   * List the access grants that apply to a service account, a page at a time
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -622,7 +622,7 @@ export class IamServiceAccountResource {
    * Every item of `iam.service-account.access_grant_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -642,12 +642,12 @@ export class IamServiceAccountResource {
    *
    * Issue service account access key
    *
-   * Create one canonical IAM credential for an exact ServiceAccount occurrence and disclose its bearer secret once.
+   * Create an access key for a service account. The answer shows the key's secret once; it cannot be read again.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_AuthProtectedResource`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -659,14 +659,14 @@ export class IamServiceAccountResource {
   /**
    * List ServiceAccount access keys
    *
-   * List non-secret access-key metadata for one ServiceAccount occurrence
+   * List the access keys of a service account, without their secrets
    *
    * List non-secret credential metadata for the current ServiceAccount occurrence.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
    *
-   * @param trn IAM ServiceAccount TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -679,7 +679,7 @@ export class IamServiceAccountResource {
    * Every item of `iam.service-account.access_key_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn IAM ServiceAccount TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -704,8 +704,8 @@ export class IamServiceAccountResource {
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_AuthProtectedResource`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
-   * @param trn IAM ServiceAccount TRN in the route path
-   * @param credentialId Non-secret IAM access credential selector
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
+   * @param credentialId The access key's ID, as listing the keys returns; not its secret
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -719,12 +719,12 @@ export class IamServiceAccountResource {
    *
    * Revoke service account credentials
    *
-   * Advance the security epoch of one exact ServiceAccount occurrence; the client supplies its ResourceUid, never an epoch.
+   * End every credential of a service account at once, its access keys included. The body's `expectedResourceUid` is the account's `resourceUid`, as reading it returns, so an account recreated under the same name is not touched.
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_AuthProtectedResource`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -775,7 +775,7 @@ export class IamServiceAccountResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -786,12 +786,12 @@ export class IamServiceAccountResource {
   /**
    * List ServiceAccount references
    *
-   * List one bounded page of the active references that name one ServiceAccount; they do not block deleting it
+   * List what refers to a service account, a page at a time; these references do not stop it being deleted
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -804,7 +804,7 @@ export class IamServiceAccountResource {
    * Every item of `iam.service-account.reference_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn IAM resource TRN in the route path
+   * @param trn The service account's TRN, such as trn:iam:tenant:test0001:service-account/orders/runner
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -868,7 +868,7 @@ export class IamTenantResource {
   /**
    * Explain current authorization
    *
-   * Explain the authenticated caller's current authorization
+   * Explain what the caller is allowed to do now, and why
    *
    * Explain the authenticated caller's current authorization for one operation and target; no caller-selected principal or snapshot is accepted.
    *
@@ -884,9 +884,9 @@ export class IamTenantResource {
   }
 
   /**
-   * Read IAM snapshot status
+   * Read which version of the access rules is in force
    *
-   * Read the complete current IAM snapshot observation for audit and operations. Never a write precondition.
+   * Read which version of the organization's access rules is in force, for audit and operations. A change never takes it as a precondition.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantNotInitialized`.
@@ -925,12 +925,12 @@ export class IamUserResource {
   /**
    * List IAM User access grants
    *
-   * List one bounded page of the access grants that apply to one IAM User
+   * List the access grants that apply to a user, a page at a time
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -943,7 +943,7 @@ export class IamUserResource {
    * Every item of `iam.user.access_grant_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -961,12 +961,12 @@ export class IamUserResource {
   /**
    * Activate IAM User
    *
-   * Consume an activation proof and activate one pending IAM User
+   * Activate a new user's account with their activation link and first password
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
    *
-   * @param tenantId Untrusted Tenant routing hint verified against IAM proof state
+   * @param tenantId The ID of the tenant the user belongs to, such as test0001
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -983,7 +983,7 @@ export class IamUserResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -995,7 +995,7 @@ export class IamUserResource {
   /**
    * Answer a client's authorization request
    *
-   * Allow or deny an outside client's authorization request as the authenticated User who took it up
+   * Allow or deny an outside client's authorization request you took up
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`.
@@ -1012,7 +1012,7 @@ export class IamUserResource {
   /**
    * Take up a client's authorization request
    *
-   * Take up an outside client's authorization request as the authenticated User and read what it asks
+   * Take up an outside client's authorization request and read what it asks for
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamAuthenticationProofInvalid`.
@@ -1049,7 +1049,7 @@ export class IamUserResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1061,7 +1061,7 @@ export class IamUserResource {
   /**
    * List current IAM User access grants
    *
-   * List one bounded page of the access grants that apply to the authenticated IAM User
+   * List the access grants that apply to you, a page at a time
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
@@ -1095,7 +1095,7 @@ export class IamUserResource {
   /**
    * List current IAM User client authorizations
    *
-   * List one page of the client authorizations of the authenticated User that are in force
+   * List the client authorizations you have given that are in force, a page at a time
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
@@ -1129,12 +1129,12 @@ export class IamUserResource {
   /**
    * Revoke a current IAM User client authorization
    *
-   * End one client authorization of the authenticated User and every credential issued under it
+   * End one client authorization you gave, and every credential issued under it
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`.
    *
-   * @param authorizationUid One client authorization of the authenticated User
+   * @param authorizationUid The client authorization's UID, as listing your client authorizations returns
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -1145,7 +1145,7 @@ export class IamUserResource {
   /**
    * Read current IAM User
    *
-   * Read the authenticated IAM User
+   * Read the user you are signed in as
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`.
@@ -1165,7 +1165,7 @@ export class IamUserResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `License_UserCapacityExceeded`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1182,7 +1182,7 @@ export class IamUserResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `License_UserCapacityExceeded`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1194,13 +1194,13 @@ export class IamUserResource {
   /**
    * Disable external identity
    *
-   * Irreversibly disable one proof-created ExternalUserBinding occurrence
+   * Disable a user's link to an identity provider, for good
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_UserNotFound`, `Auth_IamResourceNotFound`, `Auth_IamLastHumanAdmin`, `Internal_PreconditionFailed`.
    *
-   * @param trn IAM User TRN in the route path
-   * @param bindingResourceUid Non-reusable ExternalUserBinding occurrence identifier
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
+   * @param bindingResourceUid The UID of the user's link to the identity provider
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -1211,12 +1211,12 @@ export class IamUserResource {
   /**
    * Start external identity link
    *
-   * Start one proof-bound OIDC link attempt for an exact IAM User occurrence
+   * Start linking a user to their account at an identity provider
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_UserNotFound`, `Auth_IamResourceNotFound`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1228,12 +1228,12 @@ export class IamUserResource {
   /**
    * List external identities
    *
-   * List proof-created external identities for one exact IAM User
+   * List a user's links to identity providers
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_UserNotFound`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -1244,7 +1244,7 @@ export class IamUserResource {
   /**
    * List IAM Users
    *
-   * List one bounded page of managed IAM Users
+   * List the tenant's users, a page at a time
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamTenantRevisionConflict`.
@@ -1278,7 +1278,7 @@ export class IamUserResource {
   /**
    * Sign out
    *
-   * Revoke the authenticated User's current IAM credential
+   * Sign out: end the credential you signed in with
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamAuthenticationProofInvalid`.
@@ -1293,7 +1293,7 @@ export class IamUserResource {
   /**
    * Change password
    *
-   * Replace the authenticated User password and its current credential
+   * Change your password; the credential you signed in with is replaced
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamAuthenticationProofInvalid`, `Auth_IamPasswordPolicyViolation`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
@@ -1314,7 +1314,7 @@ export class IamUserResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1326,12 +1326,12 @@ export class IamUserResource {
   /**
    * Read IAM User
    *
-   * Read one exact managed IAM User
+   * Read one user
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_UserNotFound`, `Auth_IamTenantRevisionConflict`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -1342,12 +1342,12 @@ export class IamUserResource {
   /**
    * List IAM User removal blockers
    *
-   * List one bounded page of the active references that block retiring one IAM User
+   * List what stops a user from being retired, a page at a time
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -1360,7 +1360,7 @@ export class IamUserResource {
    * Every item of `iam.user.removal_blocker_list`, page after page, starting from `query`.
    * Each page is one call with its own time budget and retries.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param query The query of the first page; `limit` is the size of every page.
    * @param options Call options of every page.
    */
@@ -1383,7 +1383,7 @@ export class IamUserResource {
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Declarative_RemovalBlocked`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
    *
-   * @param trn IAM User TRN in the route path
+   * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.

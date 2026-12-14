@@ -3,7 +3,7 @@
 import type { BinaryResponse } from '@aionixone/client-core';
 import type { AuditEventDetail, AuditEventPayload, AuditEventSummary, AuditExportArtifact, AuditExportJobResponse, AuditIntegrityBounds, AuditIntegrityVerifyResponse } from "@aionixone/client-types/audit";
 import type { BasicErrorSummaryResponse, ErrorSummaryResponse, ForwardCursorPage, MetricSummaryResponse, ObservabilityControlHealthResponse, ObservabilityPurgeResult, TopErrorCodesResponse } from "@aionixone/client-types/core";
-import type { EventTimelineQueryResponse, LogQueryResponse, TraceQueryResponse, TraceSpanQueryResponse } from "@aionixone/client-types/observability";
+import type { EventTimelineQueryResponse, LogAggregateResponse, LogGroupResponse, LogQueryResponse, LogTailResponse, TraceQueryResponse, TraceSpanQueryResponse } from "@aionixone/client-types/observability";
 import type { ProductCapabilitiesResponse } from "@aionixone/client-types/product";
 
 /** The result of `platform-ops.audit-evidence.event_payload_read`. */
@@ -21,11 +21,12 @@ export type PlatformOpsAuditExportListResponse = ForwardCursorPage<AuditExportJo
 /** The query of `platform-ops.audit-export.list`, by wire names. */
 export interface PlatformOpsAuditExportListQuery {
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
 }
@@ -53,6 +54,10 @@ export type PlatformOpsObservabilityBasicErrorSummaryReadResponse = BasicErrorSu
 
 /** The query of `platform-ops.observability.basic_error_summary_read`, by wire names. */
 export interface PlatformOpsObservabilityBasicErrorSummaryReadQuery {
+  /**
+   * How many minutes back from now to count, from 1 to 60; absent counts
+   * the last 60.
+   */
   readonly windowMinutes?: number | null;
 }
 
@@ -61,14 +66,27 @@ export type PlatformOpsObservabilityErrorSummaryReadResponse = ErrorSummaryRespo
 
 /** The query of `platform-ops.observability.error_summary_read`, by wire names. */
 export interface PlatformOpsObservabilityErrorSummaryReadQuery {
+  /**
+   * How many minutes back from now to count; absent uses the instance's
+   * default window.
+   */
   readonly windowMinutes?: number | null;
 }
 
 /** The result of `platform-ops.observability.event_query`. */
 export type PlatformOpsObservabilityEventQueryResponse = EventTimelineQueryResponse;
 
+/** The result of `platform-ops.observability.log_aggregate`. */
+export type PlatformOpsObservabilityLogAggregateResponse = LogAggregateResponse;
+
+/** The result of `platform-ops.observability.log_group_query`. */
+export type PlatformOpsObservabilityLogGroupQueryResponse = LogGroupResponse;
+
 /** The result of `platform-ops.observability.log_query`. */
 export type PlatformOpsObservabilityLogQueryResponse = LogQueryResponse;
+
+/** The result of `platform-ops.observability.log_tail`. */
+export type PlatformOpsObservabilityLogTailResponse = LogTailResponse;
 
 /** The result of `platform-ops.observability.metrics_summary_query`. */
 export type PlatformOpsObservabilityMetricsSummaryQueryResponse = MetricSummaryResponse;
@@ -81,7 +99,14 @@ export type PlatformOpsObservabilityTopErrorCodeListResponse = TopErrorCodesResp
 
 /** The query of `platform-ops.observability.top_error_code_list`, by wire names. */
 export interface PlatformOpsObservabilityTopErrorCodeListQuery {
+  /**
+   * How many minutes back from now to count; absent uses the instance's
+   * default window.
+   */
   readonly windowMinutes?: number | null;
+  /**
+   * How many codes to return, most frequent first; at least 1.
+   */
   readonly limit?: number | null;
 }
 

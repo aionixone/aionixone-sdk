@@ -68,14 +68,14 @@ export class CredvaultCredentialResource {
   /**
    * Read credential
    *
-   * Get credential by TRN
+   * Read one credential by TRN, without its secret value
    *
-   * Read one credential resource by TRN, including lifecycle status, version counters, and last access metadata
+   * Read one credential by TRN: its status, expiry, and which version of its secret value is current. The value itself is not included; use credential-reveal for it
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The credential's TRN, such as trn:credvault:tenant:test0001:credential/orders/payment-key
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -86,12 +86,14 @@ export class CredvaultCredentialResource {
   /**
    * Reveal credential
    *
-   * Reveal the resolved secret material of the current credential version, or of the version a `:v<n>` qualifier names; this is a sensitive read path
+   * Read the secret value of a credential version
+   *
+   * Return the secret value of the credential's current version, or of the version a `:v<n>` suffix names. Every reveal is audited
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`, `CredVault_CredentialMaterialMissing`, `CredVault_VersionNotFound`, `CredVault_CredentialExpired`, `CredVault_DecryptionFailed`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The credential's TRN, such as trn:credvault:tenant:test0001:credential/orders/payment-key; end it with :v<n>, as in trn:credvault:tenant:test0001:credential/orders/payment-key:v1, to use that version instead of the current one
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -118,7 +120,7 @@ export class CredvaultCredentialResource {
   /**
    * List credential versions
    *
-   * List the versions of one credential with pagination over version history
+   * List the stored versions of a credential's secret value, without the values
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`.
@@ -156,7 +158,7 @@ export class CredvaultCredentialResource {
    *
    * Read one credential version
    *
-   * Read one version without revealing its material
+   * Read one version of a credential, without its secret value
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`, `CredVault_VersionNotFound`.
@@ -172,7 +174,7 @@ export class CredvaultCredentialResource {
   /**
    * Set the current credential version
    *
-   * Point a credential at one of its versions; stable reveals resolve to it from now on
+   * Make one version current; reveals that name no version return it from now on
    *
    * Replay: not idempotent; an attempt answered with `CredVault_CredentialNotFound`, `CredVault_VersionNotFound` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_CredentialNotFound`, `CredVault_VersionNotFound`, `Internal_Conflict`.
@@ -196,11 +198,11 @@ export class CredvaultKmsResource {
   }
 
   /**
-   * Seal local secret material
+   * Seal a secret value
    *
-   * Seal local secret material for one exact CredVault target
+   * Seal a secret value for one credential or OAuth2Client, so it can travel in a deployment
    *
-   * Seal local secret material for one exact CredVault target without persisting plaintext
+   * Seal a secret value for one credential or OAuth2Client, so a deployment can carry it without exposing it
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_EncryptionFailed`, `CredVault_DecryptionFailed`.
@@ -226,10 +228,14 @@ export class CredvaultOauth2AuthorizationResource {
   /**
    * Authorize OAuth connection
    *
+   * Start a browser sign-in for an OAuth2Authorization
+   *
+   * Start a browser sign-in for an OAuth2Authorization and return the address to open
+   *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `Internal_ConfigurationError`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -241,7 +247,7 @@ export class CredvaultOauth2AuthorizationResource {
   /**
    * Receive OAuth provider callback
    *
-   * Handle a verified OAuth provider callback
+   * Finish a browser sign-in with the answer the provider sent back
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationFailed`, `CredVault_OAuth2AuthorizationNotFound`, `Internal_Conflict`.
@@ -257,14 +263,14 @@ export class CredvaultOauth2AuthorizationResource {
   /**
    * Poll OAuth device token
    *
-   * Poll device authorization for the exact OAuth2Authorization
+   * Check whether a device-code sign-in for an OAuth2Authorization has finished
    *
-   * Poll one device flow for the exact OAuth2Authorization
+   * Check whether the user has finished a device-code sign-in for an OAuth2Authorization
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2DeviceFlowNotFound`, `CredVault_OAuth2ClientSecretMissing`, `CredVault_DecryptionFailed`, `Internal_Conflict`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -276,14 +282,14 @@ export class CredvaultOauth2AuthorizationResource {
   /**
    * Start OAuth device flow
    *
-   * Start OAuth device authorization
+   * Start a device-code sign-in for an OAuth2Authorization
    *
-   * Request a device code for one exact OAuth2Authorization using its declared scopes
+   * Request a device code for an OAuth2Authorization, asking for its declared scopes
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2ClientSecretMissing`, `CredVault_OAuth2AuthorizationFailed`, `CredVault_DecryptionFailed`, `Internal_Conflict`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -295,7 +301,7 @@ export class CredvaultOauth2AuthorizationResource {
   /**
    * List OAuth2 authorizations
    *
-   * List declarative OAuth2 authorizations with optional client, phase, provider, and pagination filters
+   * List OAuth2 authorizations with optional client, phase, provider, and pagination filters
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -327,14 +333,16 @@ export class CredvaultOauth2AuthorizationResource {
   }
 
   /**
-   * Resolve OAuth2 authorization material
+   * Read OAuth2 authorization tokens
    *
-   * Resolve sensitive token material for one exact OAuth2Authorization
+   * Read the tokens an OAuth2Authorization holds
+   *
+   * Return the tokens an OAuth2Authorization holds, in plain form. Every read is audited
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2AuthorizationRequired`, `CredVault_OAuth2AuthorizationTemporarilyUnavailable`, `CredVault_OAuth2AuthorizationMaterialError`, `CredVault_DecryptionFailed`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -347,12 +355,12 @@ export class CredvaultOauth2AuthorizationResource {
    *
    * Read one OAuth2Authorization
    *
-   * Read one OAuth2Authorization desired spec and its derived observation
+   * Read one OAuth2Authorization: its declaration, where it stands, and which provider account signed in
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -363,14 +371,14 @@ export class CredvaultOauth2AuthorizationResource {
   /**
    * Refresh OAuth2 authorization
    *
-   * Refresh one OAuth2Authorization
+   * Refresh the access token of an OAuth2Authorization now
    *
-   * Refresh token material for one exact OAuth2Authorization
+   * Refresh the access token of an OAuth2Authorization now, without waiting for automatic refresh
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2AuthorizationRequired`, `CredVault_OAuth2AuthorizationTemporarilyUnavailable`, `CredVault_OAuth2AuthorizationMaterialError`, `CredVault_OAuth2AuthorizationRefreshFailed`, `CredVault_OAuth2AccountBindingMismatch`, `CredVault_DecryptionFailed`, `CredVault_EncryptionFailed`, `Internal_ConfigurationError`, `Internal_Conflict`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -381,14 +389,14 @@ export class CredvaultOauth2AuthorizationResource {
   /**
    * Revoke OAuth2 authorization
    *
-   * Revoke OAuth authorization
+   * Revoke an OAuth2Authorization and, where the provider supports it, its tokens
    *
-   * Revoke one exact OAuth2Authorization before deleting an authorization with token history
+   * Revoke an OAuth2Authorization. One that has held tokens must be revoked before it can be deleted
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2AuthorizationNotFound`, `Internal_Conflict`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -397,12 +405,14 @@ export class CredvaultOauth2AuthorizationResource {
   }
 
   /**
-   * Replace OAuth subject
+   * Move an OAuth2 authorization to another account
+   *
+   * Start a browser sign-in that moves an OAuth2Authorization to another provider account
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2AuthorizationNotFound`, `CredVault_OAuth2ClientNotFound`, `Internal_ConfigurationError`, `Internal_Conflict`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Authorization's TRN, such as trn:credvault:tenant:test0001:oauth2-authorization/support/github-account
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -424,6 +434,10 @@ export class CredvaultOauth2ClientResource {
   /**
    * Read the platform OAuth callback URL of the tenant
    *
+   * Read the callback address to register at OAuth2 providers
+   *
+   * Read the callback address to register at OAuth2 providers as your app's redirect URL
+   *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_ConfigurationError`.
    *
@@ -437,14 +451,14 @@ export class CredvaultOauth2ClientResource {
   /**
    * Replace OAuth2 client secret
    *
-   * Replace one OAuth2Client client secret
+   * Set a new client secret for an OAuth2Client
    *
    * Replace the provider client secret without invalidating existing authorizations
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_OAuth2ClientNotFound`, `CredVault_EncryptionFailed`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Client's TRN, such as trn:credvault:tenant:test0001:oauth2-client/support/github-app
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -456,14 +470,14 @@ export class CredvaultOauth2ClientResource {
   /**
    * Reveal OAuth2 client secret
    *
-   * Reveal one OAuth2Client client secret
+   * Read the client secret of an OAuth2Client
    *
-   * Reveal the provider client secret owned by one OAuth2Client
+   * Return an OAuth2Client's client secret in plain form. Every reveal is audited
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2ClientNotFound`, `CredVault_OAuth2ClientSecretMissing`, `CredVault_DecryptionFailed`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Client's TRN, such as trn:credvault:tenant:test0001:oauth2-client/support/github-app
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -474,7 +488,7 @@ export class CredvaultOauth2ClientResource {
   /**
    * List OAuth2 clients
    *
-   * List reusable OAuth2Client configurations for the current tenant
+   * List the OAuth2 clients in your tenant
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
@@ -510,12 +524,12 @@ export class CredvaultOauth2ClientResource {
    *
    * Read one OAuth2Client
    *
-   * Read one OAuth2Client configuration and its provider presentation
+   * Read one OAuth2Client: its settings, how many authorizations use it, and whether a client secret is stored
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_OAuth2ClientNotFound`.
    *
-   * @param trn CredVault TRN in the route path, for example trn:credvault:tenant:test0001:credential/smoke/api-key
+   * @param trn The OAuth2Client's TRN, such as trn:credvault:tenant:test0001:oauth2-client/support/github-app
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */

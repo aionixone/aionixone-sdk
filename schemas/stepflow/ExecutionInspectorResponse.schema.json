@@ -1,0 +1,795 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecutionInspectorResponse.schema.json",
+  "title": "contracts.stepflow.ExecutionInspectorResponse",
+  "type": "object",
+  "properties": {
+    "header": {
+      "$ref": "#/$defs/contracts.stepflow.ExecutionViewHeader"
+    },
+    "runId": {
+      "$ref": "#/$defs/contracts.core.ExecutionName"
+    },
+    "definitionNode": {
+      "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+    },
+    "stepKind": {
+      "$ref": "#/$defs/contracts.stepflow.StepKind"
+    },
+    "occurrenceNo": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "attemptNo": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "values": {
+      "description": "One entry for each requested kind of value, in the order the kinds\nare listed.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.ExecutionInspectorValue"
+      }
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.stepflow.FailureSource"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "header",
+    "runId",
+    "definitionNode",
+    "stepKind",
+    "occurrenceNo",
+    "attemptNo",
+    "values"
+  ],
+  "$defs": {
+    "contracts.stepflow.ExecutionViewHeader": {
+      "description": "Which execution a history view shows, and up to which point of its\nhistory. The events of an execution's history are numbered from 1, across\nits child workflows and redrives; `watermark` is the number of the last\nevent the view includes. Views read at the same watermark show the same\nhistory.",
+      "type": "object",
+      "properties": {
+        "workflowRunId": {
+          "description": "The ID of the execution the view shows.",
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "historyTreeRootRunId": {
+          "description": "The ID of the top-level execution whose history this is; the same as\n`workflowRunId` unless the execution is a child workflow.",
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "historySchemaVersion": {
+          "description": "The version of the history format.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "watermark": {
+          "description": "The number of the last history event the view includes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "generatedAt": {
+          "description": "When the view was read.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workflowRunId",
+        "historyTreeRootRunId",
+        "historySchemaVersion",
+        "watermark",
+        "generatedAt"
+      ]
+    },
+    "contracts.core.ExecutionName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.stepflow.DefinitionNodeRef": {
+      "description": "One step of one workflow version.",
+      "type": "object",
+      "properties": {
+        "workflowVersionId": {
+          "description": "The workflow version, such as `v3`.",
+          "$ref": "#/$defs/contracts.stepflow.WorkflowVersionId"
+        },
+        "definitionNodeKey": {
+          "description": "The key that names the step in that version.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        }
+      },
+      "required": [
+        "workflowVersionId",
+        "definitionNodeKey"
+      ]
+    },
+    "contracts.stepflow.WorkflowVersionId": {
+      "description": "The ID of one workflow version, such as `v3`: the qualifier its version\nTRN ends with.",
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$"
+    },
+    "contracts.stepflow.DefinitionNodeKey": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepKind": {
+      "description": "The type of a step, as the `type` field of the step gives it in the\nworkflow definition.",
+      "type": "string",
+      "enum": [
+        "task",
+        "set",
+        "wait",
+        "waitSignal",
+        "router",
+        "succeed",
+        "fail",
+        "parallel",
+        "map"
+      ]
+    },
+    "contracts.stepflow.ExecutionInspectorValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionInspectorRole"
+            },
+            "value": true,
+            "sizeBytes": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "digest": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "const": "full"
+            }
+          },
+          "required": [
+            "state",
+            "role",
+            "value",
+            "sizeBytes",
+            "digest"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionInspectorRole"
+            },
+            "sizeBytes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "const": "redacted"
+            }
+          },
+          "required": [
+            "state",
+            "role",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionInspectorRole"
+            },
+            "sizeBytes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "const": "unavailableByPolicy"
+            }
+          },
+          "required": [
+            "state",
+            "role",
+            "reason"
+          ]
+        },
+        {
+          "description": "The attempt has no value of this kind at the view's watermark. A value\nof `null`, `{}` or `[]` is a value and shows as `full`.",
+          "type": "object",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionInspectorRole"
+            },
+            "state": {
+              "type": "string",
+              "const": "notProduced"
+            }
+          },
+          "required": [
+            "state",
+            "role"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionInspectorRole": {
+      "type": "string",
+      "enum": [
+        "input",
+        "variablesBefore",
+        "runtimeInput",
+        "rawResult",
+        "output",
+        "variablesAfter",
+        "signalPayload"
+      ]
+    },
+    "contracts.stepflow.FailureSource": {
+      "description": "How an event records a failure: in full, where the failure first\nhappened, or as a reference to the event that recorded it first.",
+      "oneOf": [
+        {
+          "description": "The failure, recorded where it happened.",
+          "type": "object",
+          "properties": {
+            "failure": {
+              "description": "The failure.",
+              "$ref": "#/$defs/contracts.stepflow.StepflowFailure"
+            },
+            "type": {
+              "type": "string",
+              "const": "originated"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "failure"
+          ]
+        },
+        {
+          "description": "The same failure as an earlier event recorded.",
+          "type": "object",
+          "properties": {
+            "originEventId": {
+              "description": "The event that recorded the failure.",
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "type": {
+              "type": "string",
+              "const": "referenced"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "originEventId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepflowFailure": {
+      "description": "Why a workflow execution or one of its steps failed: the error, where\nit happened, whether the step is retried, and the failures that led to it.",
+      "type": "object",
+      "properties": {
+        "error": {
+          "description": "The error, with its code and message.",
+          "$ref": "#/$defs/contracts.core.ServiceError"
+        },
+        "origin": {
+          "description": "The execution and the step the failure happened in.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowFailureOrigin"
+        },
+        "retry": {
+          "description": "Whether the step's `retry` rules run it again.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowRetryDecision"
+        },
+        "causes": {
+          "description": "The failures this one comes from: the failed items of a Map step,\nthe failed branches of a Parallel step, or a child workflow's failure.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.stepflow.StepflowFailure"
+          }
+        }
+      },
+      "required": [
+        "error",
+        "origin",
+        "retry"
+      ]
+    },
+    "contracts.core.ServiceError": {
+      "description": "The error every API returns: its kind and code to act on, a message to\nread and, when they apply, details, the resource it is about, and how long\nto wait before trying again.",
+      "type": "object",
+      "properties": {
+        "errorType": {
+          "description": "The kind of error, such as `NotFound`; workflow retry and catch rules\nmatch on it.",
+          "$ref": "#/$defs/contracts.core.ErrorType"
+        },
+        "errorCode": {
+          "description": "The error's code, such as `Internal_ValidationFailed`. A code always\ncomes with the same `errorType`.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What went wrong, in words for people to read.",
+          "type": "string"
+        },
+        "retryAfterSecs": {
+          "description": "How many seconds to wait before trying again; given with some errors,\nsuch as `RateLimited`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "details": {
+          "description": "More about the error, as JSON; what it holds depends on `errorCode`."
+        },
+        "resource": {
+          "description": "The resource the error is about, such as its TRN.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "errorType",
+        "errorCode",
+        "message"
+      ]
+    },
+    "contracts.core.ErrorType": {
+      "description": "The kind of an error, such as `NotFound` or `RateLimited`. Each kind has\none HTTP status. A workflow step's retry and catch rules choose errors by\nkind; `All` matches every error.",
+      "oneOf": [
+        {
+          "description": "A passing failure, such as a dropped connection; trying again may\nwork. HTTP 500.",
+          "type": "string",
+          "const": "Transient"
+        },
+        {
+          "description": "Too many requests, or a quota is used up. Wait `retryAfterSecs` when\nit is given, then try again. HTTP 429.",
+          "type": "string",
+          "const": "RateLimited"
+        },
+        {
+          "description": "The work took too long. HTTP 504.",
+          "type": "string",
+          "const": "Timeout"
+        },
+        {
+          "description": "The service cannot take the request now; try again later. HTTP 503.",
+          "type": "string",
+          "const": "Unavailable"
+        },
+        {
+          "description": "The resource does not exist. HTTP 404.",
+          "type": "string",
+          "const": "NotFound"
+        },
+        {
+          "description": "The resource existed, but it is no longer kept. HTTP 410.",
+          "type": "string",
+          "const": "Gone"
+        },
+        {
+          "description": "The request is not valid. HTTP 400.",
+          "type": "string",
+          "const": "Validation"
+        },
+        {
+          "description": "The request was valid, but the function or action it ran failed.\nHTTP 422.",
+          "type": "string",
+          "const": "ExecutionFailed"
+        },
+        {
+          "description": "The caller is not signed in, or its credentials are not accepted.\nHTTP 401.",
+          "type": "string",
+          "const": "Unauthorized"
+        },
+        {
+          "description": "The caller is not allowed to do this. HTTP 403.",
+          "type": "string",
+          "const": "Forbidden"
+        },
+        {
+          "description": "The request conflicts with the resource as it is now: it already\nexists, or it changed in between. HTTP 409.",
+          "type": "string",
+          "const": "Conflict"
+        },
+        {
+          "description": "The resource does not accept the request method. HTTP 405.",
+          "type": "string",
+          "const": "MethodNotAllowed"
+        },
+        {
+          "description": "The request body is larger than accepted. HTTP 413.",
+          "type": "string",
+          "const": "PayloadTooLarge"
+        },
+        {
+          "description": "The request's media type or content encoding is not accepted. HTTP 415.",
+          "type": "string",
+          "const": "UnsupportedMediaType"
+        },
+        {
+          "description": "The request reached a host name that does not serve it. HTTP 421.",
+          "type": "string",
+          "const": "MisdirectedRequest"
+        },
+        {
+          "description": "Something is set up wrongly and must be fixed before trying again.\nHTTP 500.",
+          "type": "string",
+          "const": "Configuration"
+        },
+        {
+          "description": "An error inside the platform. HTTP 500.",
+          "type": "string",
+          "const": "Internal"
+        },
+        {
+          "description": "The work was cancelled. HTTP 499.",
+          "type": "string",
+          "const": "Cancelled"
+        },
+        {
+          "description": "In a retry or catch rule, matches every error. No error is of this\nkind.",
+          "type": "string",
+          "const": "All"
+        }
+      ]
+    },
+    "contracts.stepflow.StepflowFailureOrigin": {
+      "description": "Where a failure happened: in which execution, and in the execution\nitself or in one of its steps.",
+      "type": "object",
+      "properties": {
+        "execution": {
+          "description": "The execution that failed.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowFailureExecution"
+        },
+        "location": {
+          "description": "The execution as a whole, or the step and attempt that failed.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowFailureLocation"
+        }
+      },
+      "required": [
+        "execution",
+        "location"
+      ]
+    },
+    "contracts.stepflow.StepflowFailureExecution": {
+      "description": "The execution a failure happened in: a Durable execution, an Express\nexecution, or a step test.",
+      "oneOf": [
+        {
+          "description": "A Durable execution, which keeps its history.",
+          "type": "object",
+          "properties": {
+            "runTrn": {
+              "description": "The TRN of the run the failure happened in.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "durable"
+            }
+          },
+          "required": [
+            "type",
+            "runTrn"
+          ]
+        },
+        {
+          "description": "An Express execution, which keeps no history.",
+          "type": "object",
+          "properties": {
+            "executionId": {
+              "description": "The ID of the Express execution.",
+              "$ref": "#/$defs/contracts.stepflow.ExpressExecutionId"
+            },
+            "workflowVersionTrn": {
+              "description": "The TRN of the workflow version it ran, such as\n`trn:stepflow:tenant:test0001:workflow/orders/triage:v1`.",
+              "type": "string"
+            },
+            "scopePath": {
+              "description": "The Map items and Parallel branches the failed step was in,\nfrom the outside in; empty at the top level.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.StepflowScopeSegment"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "express"
+            }
+          },
+          "required": [
+            "type",
+            "executionId",
+            "workflowVersionTrn",
+            "scopePath"
+          ]
+        },
+        {
+          "description": "A one-off test of a Task step, made with the Step Test operation;\nthere is no execution record.",
+          "type": "object",
+          "properties": {
+            "workflowTrn": {
+              "description": "The TRN of the workflow the tested step belongs to.",
+              "type": "string"
+            },
+            "definitionScopePath": {
+              "description": "Where the tested step sits in the definition: `/` for a step at\nthe top level, or a path such as `/steps/ProcessItems/itemProcessor`\nfor a step inside a Map step.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepTest"
+            }
+          },
+          "required": [
+            "type",
+            "workflowTrn",
+            "definitionScopePath"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExpressExecutionId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepflowScopeSegment": {
+      "description": "One Map item or Parallel branch on the way to a failed step.",
+      "oneOf": [
+        {
+          "description": "One item of a Map step.",
+          "type": "object",
+          "properties": {
+            "container": {
+              "description": "The Map step.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "containerAttempt": {
+              "description": "The attempt of the Map step, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "index": {
+              "description": "The item's position in the array, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "mapItem"
+            }
+          },
+          "required": [
+            "type",
+            "container",
+            "containerAttempt",
+            "index"
+          ]
+        },
+        {
+          "description": "One branch of a Parallel step.",
+          "type": "object",
+          "properties": {
+            "container": {
+              "description": "The Parallel step.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "containerAttempt": {
+              "description": "The attempt of the Parallel step, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "index": {
+              "description": "The branch's position among the step's branches, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "parallelBranch"
+            }
+          },
+          "required": [
+            "type",
+            "container",
+            "containerAttempt",
+            "index"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepflowFailureLocation": {
+      "description": "Where in an execution a failure happened: in the execution as a whole,\nsuch as when it ran out of time, or in one attempt of one step.",
+      "oneOf": [
+        {
+          "description": "The execution as a whole.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "execution"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "One attempt of one step.",
+          "type": "object",
+          "properties": {
+            "nodeKey": {
+              "description": "The step's key in the workflow version.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+            },
+            "stepName": {
+              "description": "The step's name.",
+              "type": "string"
+            },
+            "stepType": {
+              "description": "The step's type.",
+              "$ref": "#/$defs/contracts.stepflow.StepKind"
+            },
+            "attempt": {
+              "description": "The attempt that failed, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "step"
+            }
+          },
+          "required": [
+            "type",
+            "nodeKey",
+            "stepName",
+            "stepType",
+            "attempt"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepflowRetryDecision": {
+      "description": "Whether a failed step runs again under its `retry` rules.",
+      "oneOf": [
+        {
+          "description": "The step has no `retry` rules.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "notConfigured"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "No `retry` rule covers this error, or the error is one that running\nthe step again cannot change.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "notMatched"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The step runs again.",
+          "type": "object",
+          "properties": {
+            "nextAttempt": {
+              "description": "The attempt that runs next, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "delayMs": {
+              "description": "How long, in milliseconds, before it starts.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "scheduled"
+            }
+          },
+          "required": [
+            "type",
+            "nextAttempt",
+            "delayMs"
+          ]
+        },
+        {
+          "description": "The rule that covers this error allows no more retries.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "exhausted"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

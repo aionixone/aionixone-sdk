@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/SealedIngressMaterial.schema.json",
+  "title": "CredVaultSealedIngressMaterial",
+  "description": "A secret value sealed for one credential or OAuth2Client. Only CredVault\ncan open it, and only for that resource, so it is safe to carry in a\ndeployment.",
+  "type": "object",
+  "properties": {
+    "ciphertext": {
+      "description": "The sealed value.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "ciphertext"
+  ]
+}

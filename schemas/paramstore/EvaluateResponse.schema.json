@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/paramstore/EvaluateResponse.schema.json",
+  "title": "contracts.paramstore.EvaluateResponse",
+  "description": "A parameter's value as evaluate returns it: an expression is computed, any\nother value is returned as stored.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version that was evaluated. An expression can give a different\nvalue each time, even from the same version.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "value": {
+      "description": "The value, with an expression computed."
+    },
+    "wasDynamic": {
+      "description": "Whether the value was computed from an expression.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "value",
+    "wasDynamic"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    }
+  }
+}

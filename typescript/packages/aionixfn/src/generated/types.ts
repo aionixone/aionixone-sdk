@@ -15,31 +15,31 @@ export type AionixfnFunctionListResponse = OffsetPage<FunctionResponse>;
 /** The query of `aionixfn.function.list`, by wire names. */
 export interface AionixfnFunctionListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the function's tags; every selector must match.
+   * A tag to look for in the function's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
-   * Only Functions whose runtime target names this runtime.
+   * Only functions for this runtime, such as `deno2`.
    */
   readonly runtime?: RuntimeId | null;
 }
@@ -50,35 +50,37 @@ export type AionixfnFunctionLogQueryResponse = ForwardCursorPage<FunctionLogEntr
 /** The query of `aionixfn.function.log_query`, by wire names. */
 export interface AionixfnFunctionLogQueryQuery {
   /**
-   * Case-insensitive literal substring matched against each log line.
+   * Text to look for in each log line, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 200; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Opaque cursor returned by the previous page.
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
    */
   readonly cursor?: string | null;
   /**
-   * Only this call: the invocation ID of a durable call, or the execution name of a direct one.
+   * Only this call: the invocation ID of a submitted call, or the
+   * `executionId` of a call that was waited for.
    */
   readonly executionId?: string | null;
   /**
-   * Only this durable Attempt of the execution.
+   * Only this attempt of the invocation; needs `executionId`.
    */
   readonly attempt?: number | null;
   /**
-   * Only this stream.
+   * Only lines from this stream: `stdout`, `stderr` or `system`.
    */
   readonly stream?: string | null;
   /**
-   * Only lines read at or after this instant.
+   * Only lines recorded at or after this time.
    */
   readonly since?: string | null;
   /**
-   * Only lines read before this instant.
+   * Only lines recorded before this time.
    */
   readonly until?: string | null;
   /**
@@ -98,7 +100,13 @@ export type AionixfnFunctionSourceFileListResponse = ListFunctionSourceFilesResp
 
 /** The query of `aionixfn.function.source_file_list`, by wire names. */
 export interface AionixfnFunctionSourceFileListQuery {
+  /**
+   * How many files to skip, counted from zero.
+   */
   readonly offset?: number | null;
+  /**
+   * How many files to return, from 1 to 1000.
+   */
   readonly limit?: number | null;
 }
 
@@ -107,10 +115,14 @@ export type AionixfnFunctionSourceFileReadResponse = BinaryResponse<ReadFunction
 
 /** The query of `aionixfn.function.source_file_read`, by wire names. */
 export interface AionixfnFunctionSourceFileReadQuery {
+  /**
+   * The file's path in the source, as the file list gives it.
+   */
   readonly path: string;
   /**
-   * Explicitly download a file larger than the editor limit. Full content is
-   * verified before streaming; it is never silently truncated for preview.
+   * Set it to read a file larger than `editorMaxBytes`; without it such a
+   * file is refused. The whole file is returned, checked against its
+   * digest, never cut short.
    */
   readonly download?: boolean | null;
 }
@@ -130,15 +142,15 @@ export type AionixfnFunctionVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `aionixfn.function.version_list`, by wire names. */
 export interface AionixfnFunctionVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -158,27 +170,27 @@ export type AionixfnInvocationListResponse = ListInvocationsResponse;
 /** The query of `aionixfn.invocation.list`, by wire names. */
 export interface AionixfnInvocationListQuery {
   /**
-   * Case-insensitive literal substring matched against the invocation ID.
+   * Text to look for in the invocation ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Only invocations in this durable status.
+   * Only invocations in this status.
    */
   readonly status?: DurableInvocationStatus | null;
   /**
-   * Only invocations of this Function version.
+   * Only invocations of this function version, such as `v3`.
    */
   readonly versionId?: string | null;
   /**
@@ -200,31 +212,31 @@ export type AionixfnLayerListResponse = OffsetPage<LayerResponse>;
 /** The query of `aionixfn.layer.list`, by wire names. */
 export interface AionixfnLayerListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the layer's tags; every selector must match.
+   * A tag to look for in the layer's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
-   * Only Layers whose runtime target names this runtime.
+   * Only Layers for this runtime, such as `deno2`.
    */
   readonly runtime?: RuntimeId | null;
 }
@@ -244,15 +256,15 @@ export type AionixfnLayerVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `aionixfn.layer.version_list`, by wire names. */
 export interface AionixfnLayerVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }

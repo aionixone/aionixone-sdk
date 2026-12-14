@@ -552,7 +552,7 @@ IamPrincipalViewAccessGroup = TypedDict("IamPrincipalViewAccessGroup", {
 
 type IamPrincipalView = IamPrincipalViewUser | IamPrincipalViewServiceAccount | IamPrincipalViewAccessGroup
 
-type IamRelationKind = Literal["strongResourceRef", "authorizationSubject", "systemRoleRef", "authorizationTarget"]
+type IamRelationKind = Literal["strongResourceRef"] | Literal["authorizationSubject"] | Literal["systemRoleRef"] | Literal["authorizationTarget"]
 
 IamResourceManagement = TypedDict("IamResourceManagement", {
     "authorizationSource": NotRequired["IamManagedAuthorizationSource | None"],

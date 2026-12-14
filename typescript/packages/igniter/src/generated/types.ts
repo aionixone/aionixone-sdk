@@ -13,28 +13,29 @@ export type IgniterDeliveryListResponse = OffsetPage<DeliveryView>;
 /** The query of `igniter.delivery.list`, by wire names. */
 export interface IgniterDeliveryListQuery {
   /**
-   * Case-insensitive literal substring matched against the delivery ID.
+   * Text to look for in the delivery ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: DeliverySort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Only deliveries of this trigger, matched by its live occurrence;
-   * a trigger that does not exist is not found.
+   * Only deliveries of this trigger as it exists now; deliveries of
+   * an earlier, deleted trigger with the same name are not included.
+   * A trigger that does not exist gives a not-found error.
    */
   readonly triggerTrn?: ResourceTrn | null;
   /**
-   * Only deliveries admitted from this source.
+   * Only deliveries this source made.
    */
   readonly source?: DeliverySource | null;
   /**
@@ -42,19 +43,21 @@ export interface IgniterDeliveryListQuery {
    */
   readonly status?: DeliveryStatus | null;
   /**
-   * Only deliveries targeting this operation.
+   * Only deliveries that call this operation, such as
+   * `stepflow.workflow.start`.
    */
   readonly operationId?: string | null;
   /**
-   * Only deliveries targeting this resource reference.
+   * Only deliveries that call their operation on this resource, named
+   * by its TRN.
    */
   readonly resourceRef?: string | null;
   /**
-   * Only deliveries admitted at or after this instant.
+   * Only deliveries made at or after this time.
    */
   readonly admittedAfter?: string | null;
   /**
-   * Only deliveries admitted at or before this instant.
+   * Only deliveries made at or before this time.
    */
   readonly admittedBefore?: string | null;
 }
@@ -89,35 +92,36 @@ export type IgniterTriggerListResponse = OffsetPage<TriggerResponse>;
 /** The query of `igniter.trigger.list`, by wire names. */
 export interface IgniterTriggerListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the trigger's tags; every selector must match.
+   * A tag to look for in the trigger's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
-   * Only triggers of this declarative variant.
+   * Only triggers of this kind: `cron`, `imap`, `polling` or
+   * `webhook`.
    */
   readonly variant?: TriggerVariant | null;
   /**
-   * Only triggers whose enabled flag has this value.
+   * Only triggers that are enabled (`true`) or disabled (`false`).
    */
   readonly enabled?: boolean | null;
 }
@@ -140,27 +144,27 @@ export type IgniterWebhookSourceListResponse = OffsetPage<WebhookSourceResponse>
 /** The query of `igniter.webhook-source.list`, by wire names. */
 export interface IgniterWebhookSourceListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the webhook source's tags; every selector must match.
+   * A tag to look for in the webhook source's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }

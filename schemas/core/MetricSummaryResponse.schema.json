@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/MetricSummaryResponse.schema.json",
+  "title": "contracts.core.MetricSummaryResponse",
+  "description": "A summary of metrics over a time window.",
+  "type": "object",
+  "properties": {
+    "tenant": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scope": {
+      "$ref": "#/$defs/contracts.observability.MetricScope"
+    },
+    "dataStatus": {
+      "$ref": "#/$defs/contracts.observability.MetricSummaryDataStatus"
+    },
+    "timeRange": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.MetricSummaryItem"
+      }
+    },
+    "source": {
+      "type": "string"
+    },
+    "capability": {
+      "$ref": "#/$defs/contracts.core.ObservabilityCapabilityDeclaration"
+    }
+  },
+  "required": [
+    "scope",
+    "dataStatus",
+    "timeRange",
+    "source",
+    "capability"
+  ],
+  "$defs": {
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.observability.MetricScope": {
+      "description": "Whether metrics cover the whole platform or one tenant.",
+      "oneOf": [
+        {
+          "description": "The whole platform; a tenant cannot ask for these.",
+          "type": "string",
+          "const": "platform"
+        },
+        {
+          "description": "One tenant; platform users can also read them across tenants.",
+          "type": "string",
+          "const": "tenant"
+        }
+      ]
+    },
+    "contracts.observability.MetricSummaryDataStatus": {
+      "description": "Whether the window held any measurements.",
+      "oneOf": [
+        {
+          "description": "It did; `items` summarizes them.",
+          "type": "string",
+          "const": "available"
+        },
+        {
+          "description": "It held none.",
+          "type": "string",
+          "const": "no_samples"
+        }
+      ]
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.MetricSummaryItem": {
+      "description": "One summarized metric: its name, its value over the window, and its unit.",
+      "type": "object",
+      "properties": {
+        "metric": {
+          "description": "The metric's name.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Its value over the window.",
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "description": "Its unit, such as `seconds`, when it has one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "metric",
+        "value"
+      ]
+    },
+    "contracts.core.ObservabilityCapabilityDeclaration": {
+      "description": "Whether a summary is limited to one tenant and to its window, and how\nlong the data behind it is kept.",
+      "type": "object",
+      "properties": {
+        "tenantFilter": {
+          "description": "Whether it is limited to one tenant's data.",
+          "type": "boolean"
+        },
+        "windowFilter": {
+          "description": "Whether it is limited to the time window.",
+          "type": "boolean"
+        },
+        "retention": {
+          "description": "How long the data behind it is kept.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.ObservabilitySignalRetentionCapability"
+          }
+        }
+      },
+      "required": [
+        "tenantFilter",
+        "windowFilter"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalRetentionCapability": {
+      "description": "How many days a store keeps one kind of data.",
+      "type": "object",
+      "properties": {
+        "signal": {
+          "description": "The kind of data.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySignalKind"
+        },
+        "retentionClass": {
+          "description": "The class of data the days apply to.",
+          "$ref": "#/$defs/contracts.observability.ObservabilityRetentionClass"
+        },
+        "retentionDays": {
+          "description": "How many days it is kept.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "signal",
+        "retentionClass",
+        "retentionDays"
+      ]
+    },
+    "contracts.observability.ObservabilitySignalKind": {
+      "type": "string",
+      "enum": [
+        "logs",
+        "typed_events",
+        "traces",
+        "metrics",
+        "rollups"
+      ]
+    },
+    "contracts.observability.ObservabilityRetentionClass": {
+      "type": "string",
+      "enum": [
+        "debug",
+        "operational",
+        "diagnostic",
+        "analytical_rollup"
+      ]
+    }
+  }
+}

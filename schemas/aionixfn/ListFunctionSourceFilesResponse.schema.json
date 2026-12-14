@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/ListFunctionSourceFilesResponse.schema.json",
+  "title": "contracts.aionixfn.ListFunctionSourceFilesResponse",
+  "description": "One page of the files in a function version's source, sorted by path,\nwithout their contents.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The function version the files belong to.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "sourceDigest": {
+      "description": "The SHA-256 digest of the version's source package.",
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "page": {
+      "description": "The files on this page.",
+      "$ref": "#/$defs/contracts.core.OffsetPage%3Ccontracts.aionixfn.SourceBundleManifestFile%3E"
+    },
+    "totalBytes": {
+      "description": "The size of all the version's source files together, in bytes.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "editorMaxBytes": {
+      "description": "The largest file, in bytes, that can be read without `download`;\nlarger files must be downloaded.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "sourceDigest",
+    "page",
+    "totalBytes",
+    "editorMaxBytes"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.core.OffsetPage<contracts.aionixfn.SourceBundleManifestFile>": {
+      "description": "One page of a list, with how many rows the whole list has.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixfn.SourceBundleManifestFile"
+          }
+        },
+        "totalCount": {
+          "description": "How many rows the whole list has, on every page.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "hasMore": {
+          "description": "Whether there are rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "totalCount",
+        "hasMore"
+      ]
+    },
+    "contracts.aionixfn.SourceBundleManifestFile": {
+      "description": "One file of a function's source: its path, size and digest.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The file's path in the source.",
+          "$ref": "#/$defs/contracts.declarative.PackagePath"
+        },
+        "sizeBytes": {
+          "description": "The file's size in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "sha256": {
+          "description": "The file's SHA-256 digest.",
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sizeBytes",
+        "sha256"
+      ]
+    },
+    "contracts.declarative.PackagePath": {
+      "description": "A path inside a package, relative to its root, with `/` between its parts, such as `src/main.ts`. It cannot be absolute, start with a drive letter, use `\\`, contain `.`, `..` or empty parts, end with `/`, or have spaces around it; it is at most 1024 bytes and 32 parts long.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[^/\\\\]+(/[^/\\\\]+)*$"
+    }
+  }
+}

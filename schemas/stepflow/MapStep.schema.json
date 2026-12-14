@@ -1,0 +1,819 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/MapStep.schema.json",
+  "title": "contracts.stepflow.MapStep",
+  "description": "Runs the same steps once for each item of an array and collects the\nresults, in item order, into an array.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "end": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": null
+    },
+    "items": {
+      "description": "The array to iterate: a JSON array, or an expression that evaluates to one."
+    },
+    "itemSelector": {
+      "description": "Constructs the input for one itemProcessor execution from `input`, `item`, `vars`, and\n`context.map.index`. When absent, the current item is used unchanged."
+    },
+    "itemProcessor": {
+      "description": "The steps run for each item.",
+      "$ref": "#/$defs/contracts.stepflow.Branch"
+    },
+    "set": true,
+    "output": true,
+    "maxConcurrency": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 1,
+      "maximum": 4294967295,
+      "default": null
+    },
+    "retry": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.RetryPolicy"
+      },
+      "default": null
+    },
+    "catch": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/contracts.stepflow.CatchPolicy"
+      },
+      "default": null
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "itemProcessor"
+  ],
+  "$defs": {
+    "contracts.stepflow.Branch": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.stepflow.Step"
+          }
+        }
+      },
+      "required": [
+        "entry",
+        "steps"
+      ]
+    },
+    "contracts.stepflow.Step": {
+      "oneOf": [
+        {
+          "description": "Calls one platform operation, such as invoking a function or an action,\nand passes its result on.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "next": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "end": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "operationId": {
+              "description": "The operation this Task calls.",
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "resourceRef": {
+              "description": "The target resource: a literal TRN; a tenant-local reference, which is\nthe variable part of the operation's resource addressing such as\n`weather:v3` and names that resource in the Workflow's own tenant; or a\n`{% %}` expression evaluated before the Task runs, from `input`, `vars`\nand `context`. Absent for an operation-scoped operation.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "using": {
+              "description": "The resources the call uses, for an operation whose call binding\ndeclares them.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.stepflow.TaskUsing"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "completion": {
+              "description": "For an operation that goes on working after it answers, such as a\nsubmitted function call or a started workflow, whether the step waits\nfor the end of that work: `terminal` waits, which only a durable\nworkflow can do; `response` goes on as soon as the call is accepted.\nRequired for such an operation, and not allowed for one that answers\nwith its result.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.operation.StepflowTaskCompletion"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "parameters": true,
+            "set": true,
+            "output": true,
+            "retry": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.RetryPolicy"
+              },
+              "default": null
+            },
+            "catch": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.CatchPolicy"
+              },
+              "default": null
+            },
+            "timeoutSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9223372036854775807
+                },
+                {
+                  "description": "A mapping expression that resolves to a positive integer timeout.",
+                  "type": "string"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "task"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "operationId"
+          ]
+        },
+        {
+          "description": "Assigns workflow variables and shapes data without calling anything.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "next": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "end": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "set": true,
+            "output": true,
+            "type": {
+              "type": "string",
+              "const": "set"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Pauses the execution for a number of seconds or until a point in time.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "next": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "end": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "seconds": true,
+            "timestamp": true,
+            "type": {
+              "type": "string",
+              "const": "wait"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Pauses a durable execution until a signal is sent to this wait; the\nsignal's payload is the step's `result`.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "next": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "end": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "signal": {
+              "description": "What the step waits for. The name shows in the run's list of waits;\na signal is sent to the wait, not to the name.",
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "timeoutSeconds": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9223372036854775807
+                },
+                {
+                  "description": "A mapping expression that resolves to a positive integer timeout.",
+                  "type": "string"
+                }
+              ]
+            },
+            "set": true,
+            "output": true,
+            "catch": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.CatchPolicy"
+              },
+              "default": null
+            },
+            "type": {
+              "type": "string",
+              "const": "waitSignal"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "signal"
+          ]
+        },
+        {
+          "description": "Chooses the next step: the first route whose condition is true, otherwise\nthe default.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "routes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.RouterRule"
+              }
+            },
+            "default": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.stepflow.RouterFallback"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "type": {
+              "type": "string",
+              "const": "router"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "routes"
+          ]
+        },
+        {
+          "description": "Ends the execution as succeeded, with its `output` as the execution's\nresult.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "output": true,
+            "type": {
+              "type": "string",
+              "const": "succeed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Ends the execution as failed, with an error name and a cause the caller\nand the execution history see.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "error": {
+              "description": "The error name: a literal or an expression, such as `{% input.errorCode %}`."
+            },
+            "cause": {
+              "description": "The cause message: a literal or an expression."
+            },
+            "type": {
+              "type": "string",
+              "const": "fail"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Runs several branches at the same time on the same input and collects\ntheir results, in branch order, into an array.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "next": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "end": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "branches": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.Branch"
+              }
+            },
+            "parameters": true,
+            "set": true,
+            "output": true,
+            "maxConcurrency": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 1,
+              "maximum": 4294967295,
+              "default": null
+            },
+            "retry": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.RetryPolicy"
+              },
+              "default": null
+            },
+            "catch": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.CatchPolicy"
+              },
+              "default": null
+            },
+            "type": {
+              "type": "string",
+              "const": "parallel"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "branches"
+          ]
+        },
+        {
+          "description": "Runs the same steps once for each item of an array and collects the\nresults, in item order, into an array.",
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "next": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "end": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            },
+            "items": {
+              "description": "The array to iterate: a JSON array, or an expression that evaluates to one."
+            },
+            "itemSelector": {
+              "description": "Constructs the input for one itemProcessor execution from `input`, `item`, `vars`, and\n`context.map.index`. When absent, the current item is used unchanged."
+            },
+            "itemProcessor": {
+              "description": "The steps run for each item.",
+              "$ref": "#/$defs/contracts.stepflow.Branch"
+            },
+            "set": true,
+            "output": true,
+            "maxConcurrency": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 1,
+              "maximum": 4294967295,
+              "default": null
+            },
+            "retry": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.RetryPolicy"
+              },
+              "default": null
+            },
+            "catch": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.CatchPolicy"
+              },
+              "default": null
+            },
+            "type": {
+              "type": "string",
+              "const": "map"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "itemProcessor"
+          ]
+        }
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.stepflow.TaskUsing": {
+      "description": "The resources a Task's call uses: the Connection, the material its\nbinding reads, and where the files it produces are stored. Each reference\nis a literal TRN, a name in the Workflow's own tenant, or a `{% %}`\nexpression evaluated before the Task runs, from `input`, `vars` and\n`context`. At most one material is written; its field names its type.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "credentialRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "oauth2AuthorizationRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileStorage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.TaskFileStorage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.stepflow.TaskFileStorage": {
+      "description": "Where a Task's call stores the files it produces. A `{% %}` member is\nevaluated before the Task runs, from `input`, `vars` and `context`.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The bucket: a literal bucket TRN without a version, a bucket name in\nthe Workflow's own tenant, or a `{% %}` mapping expression.",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "The stable prefix inside the bucket, path segments each ending in\n`/`: a literal or a `{% %}` mapping expression.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileName": {
+          "description": "The file name the stored file carries, without `/`, taking precedence\nover any name the remote system gives: a literal or a `{% %}` mapping\nexpression.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.operation.StepflowTaskCompletion": {
+      "description": "Whether a `task` step waits for the end of the work its operation goes on\ndoing after it answers: `terminal` waits, and `response` goes on as soon\nas the call is accepted.",
+      "type": "string",
+      "enum": [
+        "response",
+        "terminal"
+      ]
+    },
+    "contracts.stepflow.RetryPolicy": {
+      "description": "Retry policy configuration",
+      "type": "object",
+      "properties": {
+        "errorTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "errorCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "intervalSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": null
+        },
+        "backoffRate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "minimum": 1,
+          "default": null
+        },
+        "maxRetries": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "default": null
+        },
+        "maxDelaySeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1,
+          "maximum": 4294967295,
+          "default": null
+        },
+        "jitterStrategy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.JitterStrategy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.stepflow.JitterStrategy": {
+      "type": "string",
+      "enum": [
+        "none",
+        "full"
+      ]
+    },
+    "contracts.stepflow.CatchPolicy": {
+      "description": "Catch policy configuration",
+      "type": "object",
+      "properties": {
+        "errorTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "errorCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "set": {
+          "description": "Workflow variable assignments evaluated on the selected failure path."
+        },
+        "output": {
+          "description": "Input mapping for the Catch target Step."
+        },
+        "next": {
+          "description": "The step to go to after the failure is caught. To end the run there,\nname a `succeed` or `fail` step.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "next"
+      ]
+    },
+    "contracts.stepflow.RouterRule": {
+      "type": "object",
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "end": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "condition"
+      ]
+    },
+    "contracts.stepflow.RouterFallback": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "end": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

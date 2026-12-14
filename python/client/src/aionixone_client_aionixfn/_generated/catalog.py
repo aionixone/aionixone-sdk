@@ -75,7 +75,7 @@ AIONIXFN_FUNCTION_LOG_QUERY = OperationFacts(
         ParameterFacts(location="query", wire_name="until", required=False, type_id="contracts.core.String"),
         ParameterFacts(location="query", wire_name="order", required=False, type_id="contracts.observability.SortOrder"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "AionixFn_FunctionNotFound", "Observability_CursorUnsupported", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_RateLimited", "Internal_Timeout", "AionixFn_FunctionNotFound", "Observability_CursorUnsupported", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed"),
 )
 
 AIONIXFN_FUNCTION_READ = OperationFacts(

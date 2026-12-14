@@ -30,7 +30,7 @@ export class ProviderhubProviderResource {
    *
    * List the built-in Providers shipped with the product
    *
-   * List the built-in Providers shipped with this product. Resources are filed under one with its trn:providerhub:system:global:provider/<key> TRN.
+   * List the built-in Providers that ship with the product, and the categories they are grouped in. A resource names one in metadata.providerRef by its trn:providerhub:system:global:provider/<key> TRN.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
@@ -45,9 +45,9 @@ export class ProviderhubProviderResource {
   /**
    * Resolve provider chips
    *
-   * Resolve ProviderHub provider chips by TRN
+   * Read the name and icon to show for several Providers at once
    *
-   * Resolve presentation chips for a batch of ProviderHub provider TRNs; unresolvable TRNs are omitted.
+   * Return the name and icon to show for each of several Provider TRNs; a TRN that names no Provider is left out.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`.
@@ -63,12 +63,12 @@ export class ProviderhubProviderResource {
   /**
    * Read Provider icon
    *
-   * Read the exact public Provider icon bytes
+   * Read a Provider's icon image; it needs no sign-in
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `ProviderHub_ProviderIconNotFound`.
    *
-   * @param trn ProviderHub Provider TRN in the route path
+   * @param trn The TRN of the Provider whose icon to read, a tenant Provider or a built-in one
    * @param query The query, by wire names.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -82,7 +82,7 @@ export class ProviderhubProviderResource {
    *
    * List ProviderHub providers
    *
-   * List ProviderHub provider identity resources with the shared search, tag, sort, and pagination filters.
+   * List the Providers declared in your tenant, filtered by search text or tags, sorted and paged.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`.
@@ -118,12 +118,12 @@ export class ProviderhubProviderResource {
    *
    * Read ProviderHub provider
    *
-   * Read one ProviderHub provider identity resource by TRN.
+   * Read one Provider by TRN: its declaration, and the name and icon to show for it.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `ProviderHub_ProviderNotFound`.
    *
-   * @param trn ProviderHub TRN in the route path
+   * @param trn The TRN of the Provider, for example trn:providerhub:tenant:test0001:provider/payment-sandbox
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */

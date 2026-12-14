@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ResolveThreadInteractionRequest.schema.json",
+  "title": "contracts.agent.ResolveThreadInteractionRequest",
+  "description": "A person's reply to a waiting request: a decision on a tool call\n(`approval`) or answers to questions (`user_input`).",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "approvalId": {
+          "description": "The approval the decision is for, as the pending request names\nit.",
+          "type": "string"
+        },
+        "decision": {
+          "$ref": "#/$defs/contracts.core.ApprovalDecision"
+        },
+        "kind": {
+          "type": "string",
+          "const": "approval"
+        }
+      },
+      "required": [
+        "kind",
+        "approvalId",
+        "decision"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "turnTrn": {
+          "type": "string"
+        },
+        "waitId": {
+          "description": "The wait the answer is for, as the pending interaction names it.",
+          "$ref": "#/$defs/contracts.core.WaitId"
+        },
+        "response": {
+          "$ref": "#/$defs/contracts.core.RequestUserInputResponse"
+        },
+        "kind": {
+          "type": "string",
+          "const": "user_input"
+        }
+      },
+      "required": [
+        "kind",
+        "turnTrn",
+        "waitId",
+        "response"
+      ]
+    }
+  ],
+  "$defs": {
+    "contracts.core.ApprovalDecision": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "rejected"
+      ]
+    },
+    "contracts.core.WaitId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.RequestUserInputResponse": {
+      "description": "A person's answers to the questions the model asked, each filed under\nthe question's `id`.",
+      "type": "object",
+      "properties": {
+        "answers": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.core.RequestUserInputAnswer"
+          }
+        }
+      },
+      "required": [
+        "answers"
+      ]
+    },
+    "contracts.core.RequestUserInputAnswer": {
+      "description": "A person's answer to one question: the options they picked or the text\nthey wrote.",
+      "type": "object",
+      "properties": {
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "answers"
+      ]
+    }
+  }
+}

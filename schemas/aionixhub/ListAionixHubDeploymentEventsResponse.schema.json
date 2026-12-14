@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/ListAionixHubDeploymentEventsResponse.schema.json",
+  "title": "contracts.aionixhub.ListAionixHubDeploymentEventsResponse",
+  "description": "A deployment's events, oldest first. `nextSeq` is where the next read\ncontinues; it is absent once the read reached the newest event.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubDeploymentEvent"
+      }
+    },
+    "nextSeq": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubDeploymentEvent": {
+      "description": "One event of a deployment. `seq` numbers the deployment's events in\norder; a change stream continues after a `seq`.",
+      "type": "object",
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "stepId": {
+          "description": "The step the event belongs to; absent for events of the deployment as\na whole.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubDeploymentEventKind"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "seq",
+        "eventId",
+        "kind",
+        "createdAt"
+      ]
+    },
+    "contracts.aionixhub.AionixHubDeploymentEventKind": {
+      "description": "What happened in a deployment. The checks of preconditions and\npermissions are not events; their result shows on the steps.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "queued",
+            "started",
+            "step_started",
+            "step_completed",
+            "step_failed",
+            "step_not_run",
+            "cancel_requested",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        {
+          "description": "A step's result was lost; the resource's service is asked what\nhappened.",
+          "type": "string",
+          "const": "step_confirming"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

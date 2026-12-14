@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/CreateMultipartUploadResponse.schema.json",
+  "title": "contracts.objectstore.CreateMultipartUploadResponse",
+  "description": "A started multipart upload.",
+  "type": "object",
+  "properties": {
+    "uploadId": {
+      "description": "Names the upload in the calls that add parts, complete it or abort it.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "uploadId"
+  ]
+}

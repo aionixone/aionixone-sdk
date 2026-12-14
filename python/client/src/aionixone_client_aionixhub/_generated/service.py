@@ -49,9 +49,9 @@ class AionixhubPackageResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubPackageWriteResponse:
-        """Create AionixHub package
+        """Create a package
 
-        Create package
+        Create a package from a manifest, so that deployments can be planned from it
 
         Save a package manifest so that deployments can be planned from it
 
@@ -59,7 +59,7 @@ class AionixhubPackageResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_InvalidDescriptor`, `AionixHub_PackageAlreadyExists`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -85,21 +85,21 @@ class AionixhubPackageResource:
         offset: int | None = None,
         timeout: float | None = None,
     ) -> _types_core.OffsetPage[_types_aionixhub.AionixHubPackageResponse]:
-        """List AionixHub packages
+        """List packages
 
         List the packages in the tenant
 
-        List the saved packages, with optional search and pagination
+        List the packages, with optional search and paging
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the package's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the package's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -128,11 +128,11 @@ class AionixhubPackageResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            search: Case-insensitive literal substring matched against name and description.
-            tag: Tag selectors written as key:value, matched against the package's tags; every selector must match.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the package's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -154,13 +154,17 @@ class AionixhubPackageResource:
         timeout: float | None = None,
         idempotency_key: str | None = None,
     ) -> _types_aionixhub.AionixHubPreparedMaterial:
-        """Prepare verified deployment material
+        """Prepare to upload a resource's files
+
+        Reserve an upload for the files of one resource of a saved deployment plan
+
+        Reserve an upload for the files of one resource of a saved plan that has not started. Upload the files with the resource's material upload, then get the receipt with its material complete
 
         Replay: not idempotent; an attempt answered with `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -186,18 +190,18 @@ class AionixhubPackageResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubDeploymentExecutionResponse:
-        """Cancel AionixHub package operation
+        """Cancel a deployment
 
-        Cancel package operation
+        Ask a running deployment to stop
 
-        Cancel one in-progress package operation
+        Ask a running deployment to stop; steps that have not started do not run
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier within the package, for example operation-20250331-001
+            trn: The package's TRN
+            operation_id: The ID of the deployment's run, which starting it returned, such as 2fb19243a02c1d1a614d67a97f1a5453
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -223,19 +227,23 @@ class AionixhubPackageResource:
         step_id: str | None = None,
         timeout: float | None = None,
     ) -> _types_aionixhub.ListAionixHubDeploymentEventsResponse:
-        """List persisted AionixHub operation events
+        """List a deployment's events
+
+        List the events of a started deployment, oldest first
+
+        List a started deployment's events after sinceSeq, oldest first
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier whose immutable events will be listed
-            since_seq: Events after this ledger position; zero reads from the start.
-            limit: At most this many events; the server caps it.
-            step_id: Only the events of this plan step, as the deployment narrates them: a
-                confirmation of the step's result belongs to the step. The cursor is
-                unchanged by the filter. A step that is not in the plan is a validation error.
+            trn: The package's TRN
+            operation_id: The ID of the deployment's run, which starting it returned, such as 2fb19243a02c1d1a614d67a97f1a5453
+            since_seq: Read the events after this `seq`; `0` reads from the first.
+            limit: At most this many events, from 1 to 200; 200 when absent.
+            step_id: Only the events of this step, including the confirmation of a lost
+                result. `seq` and `nextSeq` still count all of the deployment's
+                events. A step the plan does not have is a validation error.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -258,18 +266,18 @@ class AionixhubPackageResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubDeploymentExecutionResponse:
-        """Read AionixHub package operation
+        """Read a deployment's run
 
-        Read one operation of a package
+        Read the run of a started deployment: its status and each step
 
-        Read one operation execution record by package TRN and operation_id
+        Read a started deployment by its run ID: its status and each step
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier within the package, for example operation-20250331-001
+            trn: The package's TRN
+            operation_id: The ID of the deployment's run, which starting it returned, such as 2fb19243a02c1d1a614d67a97f1a5453
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -293,17 +301,17 @@ class AionixhubPackageResource:
         timeout: float | None = None,
         idempotency_key: str | None = None,
     ) -> _types_aionixhub.AionixHubDeploymentExecutionResponse:
-        """Start AionixHub package operation
+        """Start a deployment
 
-        Start package operation
+        Start a saved deployment plan; its steps run in order
 
-        Start one durable package-scoped AionixHub operation
+        Start a saved plan: check each step's precondition and permission, then run the steps in order. A deployment that succeeds publishes its release; a removal that succeeds deletes the package
 
         Replay: repeating it has no further effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanOutdated`, `AionixHub_PackageNotFound`, `AionixHub_PackageManagementChanged`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -331,16 +339,22 @@ class AionixhubPackageResource:
         keep_alive_seconds: int | None = None,
         timeout: float | None = None,
     ) -> CloseableIterator[_types_aionixhub.AionixHubDeploymentStreamEvent]:
-        """Stream an AionixHub operation's changes after a ledger position
+        """Stream a deployment's changes
+
+        Stream a started deployment's changes after a given event, as they happen
+
+        Stream a started deployment's new events and step changes after sinceSeq, as they happen, until it finishes
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier within the package, for example operation-20250331-001
-            since_seq: The `sinceSeq` query parameter.
-            keep_alive_seconds: The `keepAliveSeconds` query parameter.
+            trn: The package's TRN
+            operation_id: The ID of the deployment's run, which starting it returned, such as 2fb19243a02c1d1a614d67a97f1a5453
+            since_seq: Stream the changes after this `seq`: the `latestSeq` of the operation
+                as you last read it, or `0` for all of them.
+            keep_alive_seconds: How often, in seconds, the server sends a keep-alive while nothing
+                changes: 5 to 60, 15 when absent.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -366,15 +380,15 @@ class AionixhubPackageResource:
     ) -> _types_aionixhub.AionixHubPlanResponse:
         """Plan the removal of the package's resources
 
-        Plan AionixHub package deletion
+        Plan the removal of a package: the ordered deletion of every resource it manages. When the removal succeeds, the package is deleted too
 
-        Save, as a new deployment, the ordered deletion of every resource the package owns
+        Save, as a new deployment, the ordered deletion of every resource the package manages; when it succeeds, the package is deleted too
 
         Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -403,15 +417,15 @@ class AionixhubPackageResource:
     ) -> _types_aionixhub.AionixHubPlanResponse:
         """Plan a deployment of the package
 
-        Plan deployment
+        Plan a deployment of the package as last saved: compare each resource of its manifest with what exists and save the ordered steps. No resource changes until the deployment starts
 
-        Compare the package as last written with what it owns and save the ordered steps as a new deployment
+        Compare each resource of the package's manifest with what exists, and save the ordered steps as a new deployment; no resource changes yet
 
         Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_InvalidDescriptor`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -442,7 +456,7 @@ class AionixhubPackageResource:
     ) -> _types_core.OffsetPage[_types_aionixhub.AionixHubPlanListItem]:
         """List deployments of a package
 
-        List AionixHub package deployments
+        List the deployments of a package
 
         List the package's deployments, newest first, each with its status and change summary
 
@@ -450,11 +464,11 @@ class AionixhubPackageResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            trn: AionixHub package TRN whose deployments will be listed
-            search: Case-insensitive literal substring matched against the plan ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
+            search: Text to look for in the plan ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -485,11 +499,11 @@ class AionixhubPackageResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: AionixHub package TRN whose deployments will be listed
-            search: Case-insensitive literal substring matched against the plan ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
+            search: Text to look for in the plan ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -512,7 +526,7 @@ class AionixhubPackageResource:
     ) -> _types_aionixhub.AionixHubPlanResponse:
         """Read one deployment of a package
 
-        Read an AionixHub package deployment
+        Read one deployment of a package: its ordered steps and how it stands
 
         Read a saved deployment: its ordered steps, what it was planned against and its status
 
@@ -520,8 +534,8 @@ class AionixhubPackageResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_PlanNotFound`.
 
         Args:
-            trn: AionixHub package TRN that owns the deployment
-            plan_id: Deployment identifier within the package
+            trn: The package's TRN
+            plan_id: The deployment's plan ID, such as bdae09cf-3521-4a88-9b0f-d27afb847cc9
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -543,7 +557,7 @@ class AionixhubPackageResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubPackageResponse:
-        """Read AionixHub package
+        """Read a package
 
         Read one package and its manifest
 
@@ -553,7 +567,7 @@ class AionixhubPackageResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_PackageNotFound`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -576,9 +590,9 @@ class AionixhubPackageResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubPackageWriteResponse:
-        """Update AionixHub package
+        """Update a package
 
-        Update package
+        Replace a package's manifest; deployments planned after it use the new one
 
         Replace a saved package manifest; the next planned deployment uses it
 
@@ -586,7 +600,7 @@ class AionixhubPackageResource:
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_InvalidDescriptor`, `AionixHub_PackageNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -623,21 +637,21 @@ class AionixhubReleaseResource:
         offset: int | None = None,
         timeout: float | None = None,
     ) -> _types_core.OffsetPage[_types_aionixhub.AionixHubReleaseListItem]:
-        """List AionixHub releases
+        """List a package's releases
 
-        List the immutable releases of a package
+        List the releases of a package
 
-        List immutable releases for one AionixHub package with pagination
+        List the releases of a package, with search and paging
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_PackageNotFound`.
 
         Args:
-            trn: AionixHub package TRN whose immutable releases will be listed
-            search: Case-insensitive literal substring matched against the release version.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
+            search: Text to look for in the release version, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -668,11 +682,11 @@ class AionixhubReleaseResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: AionixHub package TRN whose immutable releases will be listed
-            search: Case-insensitive literal substring matched against the release version.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
+            search: Text to look for in the release version, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -693,18 +707,18 @@ class AionixhubReleaseResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubReleaseResponse:
-        """Read AionixHub release
+        """Read a release
 
-        Read one immutable release of a package
+        Read one release of a package; a release does not change
 
-        Read one immutable release snapshot by package TRN and release version
+        Read one release of a package: the manifest, parameter values and resources it deployed, which do not change
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_ReleaseNotFound`.
 
         Args:
-            trn: AionixHub package TRN that owns the requested immutable release
-            version: Immutable release version identifier within the package, for example 1.0.0+build.1
+            trn: The package's TRN
+            version: The release version, such as 1.2.0
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -738,17 +752,17 @@ class AionixhubResourceResource:
         timeout: float | None = None,
         idempotency_key: str | None = None,
     ) -> _types_aionixhub.AionixHubResourceOperationResponse:
-        """Apply one managed resource
+        """Apply one resource
 
-        Apply resource
+        Create or update one resource on its own, outside any package
 
-        Submit one standalone declarative resource apply operation through AionixHub
+        Create or update one resource outside any package; the write runs as an operation you can follow
 
         Replay: not idempotent; an attempt answered with `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -775,17 +789,17 @@ class AionixhubResourceResource:
         timeout: float | None = None,
         idempotency_key: str | None = None,
     ) -> _types_aionixhub.AionixHubResourceOperationResponse:
-        """Delete managed resource
+        """Delete one resource
 
-        Delete resource
+        Delete one resource on its own, outside any package
 
-        Submit one standalone AionixHub-managed resource delete operation
+        Delete one resource outside any package, if it is still the one you read; the delete runs as an operation you can follow
 
         Replay: not idempotent; an attempt answered with `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -811,14 +825,18 @@ class AionixhubResourceResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubSourceStagingReceipt:
-        """Read verified deployment material receipt
+        """Complete an upload
+
+        Get the receipt of an uploaded bundle, to pass in place of the files
+
+        Get the receipt of an uploaded bundle, to pass when applying the resource or starting the deployment in place of the files
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`.
 
         Args:
-            trn: Canonical destination resource TRN
-            reservation_id: Prepared material reservation ID
+            trn: The TRN of the resource the files are for
+            reservation_id: The reservation ID that preparing the upload returned
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -842,13 +860,17 @@ class AionixhubResourceResource:
         timeout: float | None = None,
         idempotency_key: str | None = None,
     ) -> _types_aionixhub.AionixHubPreparedMaterial:
-        """Prepare verified deployment material
+        """Prepare to upload a resource's files
+
+        Reserve an upload for the files of a resource you apply on its own
+
+        Reserve an upload for the files of a resource you apply on its own. Send the apply request the files are for, without stagedMaterial
 
         Replay: not idempotent; an attempt answered with `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired` did not run.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
             idempotency_key: Reused by every attempt; generated when omitted.
@@ -875,14 +897,18 @@ class AionixhubResourceResource:
         *,
         timeout: float | None = None,
     ) -> None:
-        """Upload and verify deployment material
+        """Upload a resource's files
+
+        Upload the bundle of a resource's files to its reservation
+
+        Upload the bundle of a resource's files to its reservation; the server checks it against the digest and size the reservation expects
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical destination resource TRN
-            reservation_id: Prepared material reservation ID
+            trn: The TRN of the resource the files are for
+            reservation_id: The reservation ID that preparing the upload returned
             body: The request body.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
@@ -905,17 +931,17 @@ class AionixhubResourceResource:
         *,
         timeout: float | None = None,
     ) -> _types_declarative.DeclarativeObservation:
-        """Observe resource occurrence and lifecycle
+        """Read whether a resource exists
 
-        Observe a managed resource occurrence and lifecycle
+        Read whether a resource exists, its resourceUid and generation, and its current version
 
-        Observe presence, occurrence, lifecycle, and current version using the canonical target TRN
+        Read whether a resource exists, which one it is (its resourceUid and generation) and its current version, without its content
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_ConfigurationError`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -938,18 +964,18 @@ class AionixhubResourceResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubOperationDetailResponse:
-        """Cancel AionixHub resource operation
+        """Cancel a resource operation
 
-        Cancel resource operation
+        Ask a running resource operation to stop
 
-        Cancel one standalone resource operation
+        Ask a running apply or delete to stop
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`, `Internal_Conflict`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier within the package, for example operation-20250331-001
+            trn: The resource's TRN
+            operation_id: The operation's ID, which the apply or delete returned, such as 2fb19243a02c1d1a614d67a97f1a5453
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -976,18 +1002,22 @@ class AionixhubResourceResource:
         offset: int | None = None,
         timeout: float | None = None,
     ) -> _types_core.OffsetPage[_types_aionixhub.AionixHubOperationTimelineEvent]:
-        """List persisted AionixHub operation events
+        """List a resource operation's events
+
+        List the events of a resource operation
+
+        List an apply's or a delete's events, oldest first, with paging
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier whose immutable events will be listed
-            search: Case-insensitive literal substring matched against the event ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The resource's TRN
+            operation_id: The operation's ID, which the apply or delete returned, such as 2fb19243a02c1d1a614d67a97f1a5453
+            search: Text to look for in the event ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1019,12 +1049,12 @@ class AionixhubResourceResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier whose immutable events will be listed
-            search: Case-insensitive literal substring matched against the event ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The resource's TRN
+            operation_id: The operation's ID, which the apply or delete returned, such as 2fb19243a02c1d1a614d67a97f1a5453
+            search: Text to look for in the event ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -1051,21 +1081,21 @@ class AionixhubResourceResource:
         idempotency_key: str | None = None,
         timeout: float | None = None,
     ) -> _types_core.OffsetPage[_types_aionixhub.AionixHubOperationListItem]:
-        """List AionixHub resource operations
+        """List a resource's operations
 
-        List the operations of one resource deployed on its own
+        List the operations of a resource applied on its own
 
-        List operation execution records for one standalone AionixHub-managed resource
+        List the applies and deletes of one resource outside any package, with filters and paging
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            trn: Canonical owner TRN whose operation executions will be listed
-            search: Case-insensitive literal substring matched against the operation ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
+            search: Text to look for in the operation ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             status: Only operations in this status.
             action: Only operations of this action.
             idempotency_key: Only the operation submitted under this idempotency key.
@@ -1102,11 +1132,11 @@ class AionixhubResourceResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            trn: Canonical owner TRN whose operation executions will be listed
-            search: Case-insensitive literal substring matched against the operation ID.
-            sort: Ordering; omitted means the collection's default order.
-            limit: Page size, between one and the shared maximum.
-            offset: Row offset, counted from zero.
+            trn: The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
+            search: Text to look for in the operation ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
             status: Only operations in this status.
             action: Only operations of this action.
             idempotency_key: Only the operation submitted under this idempotency key.
@@ -1130,18 +1160,18 @@ class AionixhubResourceResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubOperationDetailResponse:
-        """Read AionixHub resource operation
+        """Read a resource operation
 
-        Read one operation of a resource deployed on its own
+        Read one operation of a resource applied on its own: its steps, what they wrote and their errors
 
-        Read one standalone resource operation execution record
+        Read one apply or delete of a resource: its status, steps and errors
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier within the package, for example operation-20250331-001
+            trn: The resource's TRN
+            operation_id: The operation's ID, which the apply or delete returned, such as 2fb19243a02c1d1a614d67a97f1a5453
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1166,16 +1196,22 @@ class AionixhubResourceResource:
         keep_alive_seconds: int | None = None,
         timeout: float | None = None,
     ) -> CloseableIterator[_types_aionixhub.AionixHubOperationStreamEvent]:
-        """Stream an AionixHub operation's changes after a ledger position
+        """Stream a resource operation's changes
+
+        Stream a resource operation's changes after a given event, as they happen
+
+        Stream an apply's or a delete's new events and step changes after sinceSeq, as they happen, until it finishes
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_OperationNotFound`.
 
         Args:
-            trn: Canonical owner TRN of the operation execution record
-            operation_id: Operation execution identifier within the package, for example operation-20250331-001
-            since_seq: The `sinceSeq` query parameter.
-            keep_alive_seconds: The `keepAliveSeconds` query parameter.
+            trn: The resource's TRN
+            operation_id: The operation's ID, which the apply or delete returned, such as 2fb19243a02c1d1a614d67a97f1a5453
+            since_seq: Stream the changes after this `seq`: the `latestSeq` of the operation
+                as you last read it, or `0` for all of them.
+            keep_alive_seconds: How often, in seconds, the server sends a keep-alive while nothing
+                changes: 5 to 60, 15 when absent.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -1197,17 +1233,17 @@ class AionixhubResourceResource:
         *,
         timeout: float | None = None,
     ) -> _types_aionixhub.AionixHubResourcePackageManagementResponse:
-        """Read a resource's package management
+        """Read a resource's managing package
 
         Read the package that manages one resource
 
-        Read the package that manages one resource, whether it has confirmed creating it, and the declaration that last wrote it
+        Read the package that manages one resource, whether it has confirmed creating it, and the package content that last wrote it
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
 
         Args:
-            trn: Canonical resource TRN in the route path
+            trn: The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:

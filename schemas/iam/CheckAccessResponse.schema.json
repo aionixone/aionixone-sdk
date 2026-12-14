@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/CheckAccessResponse.schema.json",
+  "title": "contracts.iam.CheckAccessResponse",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.CheckAccessResult"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "results"
+  ],
+  "$defs": {
+    "contracts.iam.CheckAccessResult": {
+      "description": "The decision of one item, in the order of the request.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/contracts.iam.CheckAccessStatus"
+        },
+        "denial": {
+          "description": "The evaluator's own reason, unchanged.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.authz.AuthorizationDenyReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disclosedMatches": {
+          "description": "The matched statements the caller may read.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.DisclosedPolicyMatch"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    },
+    "contracts.iam.CheckAccessStatus": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "allowed",
+            "explicitlyDenied",
+            "needsScope"
+          ]
+        },
+        {
+          "description": "Existing Allow statements do not fully cover the target. A new Allow\ncan resolve it.",
+          "type": "string",
+          "const": "missing"
+        },
+        {
+          "description": "This account cannot call the operation; no Allow can resolve it.",
+          "type": "string",
+          "const": "notCallable"
+        },
+        {
+          "description": "The account does not exist or is not active.",
+          "type": "string",
+          "const": "principalInactive"
+        }
+      ]
+    },
+    "contracts.authz.AuthorizationDenyReason": {
+      "description": "Why the platform refused a call. `missing_policy` means nothing grants\nit, and `explicit_deny` that a deny statement covers it: a grant, or\ntaking the deny away, lets the call through. `inactive_principal` means\nthe account is not active. The other reasons name a call the platform\ncannot take as made, such as one for another organization.",
+      "type": "string",
+      "enum": [
+        "unknown_operation",
+        "invalid_transport_subject",
+        "missing_principal_state",
+        "inactive_principal",
+        "stale_security_epoch",
+        "missing_user_space_subject",
+        "missing_process_subject",
+        "unsupported_workload_owner",
+        "request_scope_mismatch",
+        "tenant_mismatch",
+        "resource_shape_mismatch",
+        "invalid_resource",
+        "missing_secondary_resource",
+        "secondary_resource_intent_mismatch",
+        "forbidden_principal_for_resource",
+        "forbidden_principal_for_operation",
+        "missing_policy",
+        "explicit_deny",
+        "missing_process_operation_grant",
+        "missing_platform_owned_resource_policy",
+        "missing_managed_operation_proof",
+        "invalid_managed_operation_proof",
+        "secondary_authorization_denied"
+      ]
+    },
+    "contracts.iam.DisclosedPolicyMatch": {
+      "description": "One statement that took part in the decision and that you may read: the\noperations it covered, and where it comes from.",
+      "type": "object",
+      "properties": {
+        "permissions": {
+          "description": "The operations the statement covered in this decision.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.core.OperationId"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/contracts.iam.DisclosedStatementProvenance"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "permissions",
+        "provenance"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.iam.DisclosedStatementProvenance": {
+      "description": "Where a statement that took part in a decision comes from: an access\npolicy, a role binding, the grants every user has on their own account, or\nthe grants of one of the platform's own service accounts.",
+      "oneOf": [
+        {
+          "description": "A statement of an access policy.",
+          "type": "object",
+          "properties": {
+            "policyTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "policyUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "statementId": {
+              "description": "The statement's `sid`.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "accessPolicy"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "policyTrn",
+            "policyUid",
+            "statementId"
+          ]
+        },
+        {
+          "description": "A role binding, through the role it binds.",
+          "type": "object",
+          "properties": {
+            "bindingTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "bindingUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "roleTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "builtinPolicyRevision": {
+              "description": "The version of the built-in roles that gave the grant.",
+              "type": "string"
+            },
+            "ruleId": {
+              "description": "The rule of the role that gave the grant.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "roleBinding"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "bindingTrn",
+            "bindingUid",
+            "roleTrn",
+            "builtinPolicyRevision",
+            "ruleId"
+          ]
+        },
+        {
+          "description": "A grant every user has on their own account, such as changing their\nown password.",
+          "type": "object",
+          "properties": {
+            "operationId": {
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "revision": {
+              "description": "The version of these grants.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "identitySelf"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "operationId",
+            "revision"
+          ]
+        },
+        {
+          "description": "A grant of one of the platform's own service accounts.",
+          "type": "object",
+          "properties": {
+            "serviceAccountTrn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "grant": {
+              "$ref": "#/$defs/contracts.authz.ServiceAccountTemplateGrant"
+            },
+            "ruleId": {
+              "description": "The rule that gave the grant.",
+              "type": "string"
+            },
+            "revision": {
+              "description": "The version of the platform's service account grants.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "serviceAccountTemplate"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "serviceAccountTrn",
+            "grant",
+            "ruleId",
+            "revision"
+          ]
+        }
+      ]
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authz.ServiceAccountTemplateGrant": {
+      "description": "Where the permissions of one of the platform's own service accounts come\nfrom: grants of its own, or all of one built-in role.",
+      "oneOf": [
+        {
+          "description": "Grants of its own.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "directGrants"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "All of one built-in role.",
+          "type": "object",
+          "properties": {
+            "roleRef": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "builtinRole"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "roleRef"
+          ]
+        }
+      ]
+    }
+  }
+}

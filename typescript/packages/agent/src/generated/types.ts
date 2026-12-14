@@ -15,27 +15,27 @@ export type AgentMcpEndpointListResponse = OffsetPage<McpEndpointResponse>;
 /** The query of `agent.mcp-endpoint.list`, by wire names. */
 export interface AgentMcpEndpointListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the MCP endpoint's tags; every selector must match.
+   * A tag to look for in the MCP endpoint's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }
@@ -58,27 +58,27 @@ export type AgentProfileListResponse = OffsetPage<AgentProfileResponse>;
 /** The query of `agent.profile.list`, by wire names. */
 export interface AgentProfileListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the profile's tags; every selector must match.
+   * A tag to look for in the profile's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }
@@ -92,19 +92,19 @@ export type AgentProfileStatisticsListResponse = OffsetPage<AgentProfileStatisti
 /** The query of `agent.profile.statistics_list`, by wire names. */
 export interface AgentProfileStatisticsListQuery {
   /**
-   * Case-insensitive literal substring matched against the profile name.
+   * Text to look for in the profile name, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: AgentProfileStatisticsSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   readonly window?: StatisticsWindowKind | null;
@@ -153,15 +153,15 @@ export type AgentProfileVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `agent.profile.version_list`, by wire names. */
 export interface AgentProfileVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -178,27 +178,27 @@ export type AgentPromptListResponse = OffsetPage<PromptResponse>;
 /** The query of `agent.prompt.list`, by wire names. */
 export interface AgentPromptListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the prompt's tags; every selector must match.
+   * A tag to look for in the prompt's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }
@@ -221,15 +221,15 @@ export type AgentPromptVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `agent.prompt.version_list`, by wire names. */
 export interface AgentPromptVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -249,27 +249,27 @@ export type AgentSkillListResponse = OffsetPage<SkillResponse>;
 /** The query of `agent.skill.list`, by wire names. */
 export interface AgentSkillListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the skill's tags; every selector must match.
+   * A tag to look for in the skill's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
 }
@@ -294,15 +294,15 @@ export type AgentSkillVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `agent.skill.version_list`, by wire names. */
 export interface AgentSkillVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -334,8 +334,18 @@ export interface AgentThreadItemListQuery {
    * Only the items of this turn.
    */
   readonly turnTrn?: string | null;
+  /**
+   * Opaque edge cursor of a previous page; omitted reads the history end
+   * named by `direction`.
+   */
   readonly cursor?: string | null;
+  /**
+   * Which side of the cursor to read.
+   */
   readonly direction?: ViewDirection | null;
+  /**
+   * How many items to read, at most: 1 to 200.
+   */
   readonly limit?: number | null;
 }
 
@@ -345,19 +355,19 @@ export type AgentThreadListResponse = OffsetPage<ThreadSummary>;
 /** The query of `agent.thread.list`, by wire names. */
 export interface AgentThreadListQuery {
   /**
-   * Case-insensitive literal substring matched against the thread ID and title.
+   * Text to look for in the thread ID and title, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: ThreadSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
@@ -449,7 +459,7 @@ export interface AgentThreadTurnListQuery {
    */
   readonly direction?: ViewDirection | null;
   /**
-   * Page size, between one and the shared view maximum.
+   * How many items to read, at most: 1 to 200.
    */
   readonly limit?: number | null;
   readonly itemsView?: ThreadTurnItemsView | null;
@@ -464,19 +474,19 @@ export type AgentThreadUsageListResponse = OffsetPage<ThreadTurnUsageSummary>;
 /** The query of `agent.thread.usage_list`, by wire names. */
 export interface AgentThreadUsageListQuery {
   /**
-   * Case-insensitive literal substring matched against the turn ID.
+   * Text to look for in the turn ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: ThreadUsageSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }

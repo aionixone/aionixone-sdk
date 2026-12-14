@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/EventTimelineQuery.schema.json",
+  "title": "contracts.observability.EventTimelineQuery",
+  "description": "Which events to read. Events help diagnose problems; for the history of\na workflow or a resource, read the service that owns it.",
+  "type": "object",
+  "properties": {
+    "timeRange": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+    },
+    "service": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "eventType": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "eventTypes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resourceTrn": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "executionId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attemptId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workerId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "slotId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "runtimeId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traceId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.TraceId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "requestId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.RequestId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "search": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.ObservabilitySearchFilter"
+      }
+    },
+    "limit": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "order": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.observability.SortOrder"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "timeRange"
+  ],
+  "$defs": {
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.TraceId": {
+      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+      "type": "string"
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.observability.ObservabilitySearchFilter": {
+      "description": "Keep only entries whose field has this value.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "The field to match.",
+          "$ref": "#/$defs/contracts.observability.ObservabilitySearchField"
+        },
+        "value": {
+          "description": "The value it must have, written as the entries show it; it must not\nbe empty.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ]
+    },
+    "contracts.observability.ObservabilitySearchField": {
+      "description": "A field a search filter can match. Which fields a store can search is\nlisted in its `searchableFields`.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "kind",
+            "stream",
+            "service",
+            "component_id",
+            "operation_id",
+            "route",
+            "resource_trn",
+            "workload_id",
+            "execution_id",
+            "attempt_id",
+            "worker_id",
+            "slot_id",
+            "runtime_id",
+            "trace_id",
+            "span_id",
+            "request_id",
+            "correlation_id",
+            "event_type",
+            "status",
+            "error_code"
+          ]
+        },
+        {
+          "description": "Exact three-digit response code (100–599) on an HTTP completion log.",
+          "type": "string",
+          "const": "http_status_code"
+        }
+      ]
+    },
+    "contracts.observability.SortOrder": {
+      "description": "Whether the oldest or the newest entries come first.",
+      "oneOf": [
+        {
+          "description": "Oldest first.",
+          "type": "string",
+          "const": "asc"
+        },
+        {
+          "description": "Newest first.",
+          "type": "string",
+          "const": "desc"
+        }
+      ]
+    }
+  }
+}

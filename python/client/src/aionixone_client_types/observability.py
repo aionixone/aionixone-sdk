@@ -7,9 +7,20 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
     from .authn import TransportClass
-    from .core import ClusterId, ComponentId, NodeId, ObservabilityReadinessStatus, OperationId, RequestId, TenantId, Timestamp, TraceId, Trn
+    from .core import AionixService, ClusterId, ComponentId, EphemeralAssignmentId, NodeId, ObservabilityReadinessStatus, OperationId, RequestId, ResourceUid, RunId, TenantId, Timestamp, TraceId, Trn
+    from .operation import StepflowExecutionMode
     from .principal import PlatformProcessIdentity, Principal
 
+
+AgentTurnTelemetryEvent = TypedDict("AgentTurnTelemetryEvent", {
+    "durationMs": NotRequired["None | int"],
+    "errorCode": NotRequired["None | str"],
+    "failure": NotRequired["PublicFailure | None"],
+    "outcome": Required["AgentTurnTerminalOutcome"],
+    "turnId": Required["str"],
+})
+
+type AgentTurnTerminalOutcome = Literal["completed", "failed", "interrupted", "cancelled"]
 
 type AionixHubInstallTelemetryStatus = Literal["succeeded", "failed", "cancelled"]
 
@@ -208,6 +219,9 @@ EventAttributesOperatorOnly = TypedDict("EventAttributesOperatorOnly", {
     "aionix.error.code": NotRequired["None | str"],
     "aionix.error.message": NotRequired["None | str"],
     "aionix.event.id": Required["str"],
+    "aionix.execution.id": NotRequired["None | str"],
+    "aionix.execution.occurrence": NotRequired["LogExecutionOccurrence | None"],
+    "aionix.execution.terminal": NotRequired["bool"],
     "aionix.failure.stage": NotRequired["FailureStage | None"],
     "aionix.operation": NotRequired["OperationId | None"],
     "aionix.outcome": NotRequired["None | str"],
@@ -220,9 +234,6 @@ EventAttributesOperatorOnly = TypedDict("EventAttributesOperatorOnly", {
     "aionix.visibility": Required["Literal[\"operator_only\"]"],
     "aionix.worker.id": NotRequired["None | str"],
     "aionix.workload.id": NotRequired["None | str"],
-    "aionixfn.execution.id": NotRequired["None | str"],
-    "openact.execution.id": NotRequired["None | str"],
-    "stepflow.execution.id": NotRequired["None | str"],
 })
 
 EventAttributesTenantVisible = TypedDict("EventAttributesTenantVisible", {
@@ -233,6 +244,9 @@ EventAttributesTenantVisible = TypedDict("EventAttributesTenantVisible", {
     "aionix.error.code": NotRequired["None | str"],
     "aionix.error.message": NotRequired["None | str"],
     "aionix.event.id": Required["str"],
+    "aionix.execution.id": NotRequired["None | str"],
+    "aionix.execution.occurrence": NotRequired["LogExecutionOccurrence | None"],
+    "aionix.execution.terminal": NotRequired["bool"],
     "aionix.failure.stage": NotRequired["FailureStage | None"],
     "aionix.operation": NotRequired["OperationId | None"],
     "aionix.outcome": NotRequired["None | str"],
@@ -245,9 +259,6 @@ EventAttributesTenantVisible = TypedDict("EventAttributesTenantVisible", {
     "aionix.visibility": Required["Literal[\"tenant_visible\"]"],
     "aionix.worker.id": NotRequired["None | str"],
     "aionix.workload.id": NotRequired["None | str"],
-    "aionixfn.execution.id": NotRequired["None | str"],
-    "openact.execution.id": NotRequired["None | str"],
-    "stepflow.execution.id": NotRequired["None | str"],
 })
 
 type EventAttributes = EventAttributesOperatorOnly | EventAttributesTenantVisible
@@ -272,9 +283,11 @@ EventTimelineQuery = TypedDict("EventTimelineQuery", {
 })
 
 EventTimelineQueryResponse = TypedDict("EventTimelineQueryResponse", {
+    "candidateLimit": NotRequired["None | int"],
     "capability": Required["ObservabilityBackendCapability"],
     "items": Required["list[EventTimelineRecord]"],
     "nextCursor": NotRequired["None | str"],
+    "oldestCandidateAt": NotRequired["Timestamp | None"],
     "source": Required["ObservabilityQuerySource"],
 })
 
@@ -390,7 +403,7 @@ ExecutionTelemetryEventCancelled = TypedDict("ExecutionTelemetryEventCancelled",
 
 type ExecutionTelemetryEvent = ExecutionTelemetryEventStarted | ExecutionTelemetryEventCompleted | ExecutionTelemetryEventTimedOut | ExecutionTelemetryEventFailed | ExecutionTelemetryEventCancelled
 
-type FailureStage = Literal["admission", "input", "preparation", "execution", "downstream", "settlement", "unknown"]
+type FailureStage = Literal["admission"] | Literal["input"] | Literal["preparation"] | Literal["execution"] | Literal["downstream"] | Literal["settlement"] | Literal["unknown"]
 
 FunctionLogEntry = TypedDict("FunctionLogEntry", {
     "assignmentId": NotRequired["None | str"],
@@ -453,7 +466,7 @@ IgniterTelemetryEventDeliveryDispositionData = TypedDict("IgniterTelemetryEventD
     "attempt_number": Required["int"],
     "delivery_id": Required["str"],
     "disposition": Required["IgniterDeliveryDisposition"],
-    "duration_ms": Required["int"],
+    "duration_ms": NotRequired["None | int"],
     "error_code": Required["str"],
     "failure": Required["PublicFailure"],
     "target_operation_id": Required["OperationId"],
@@ -531,6 +544,64 @@ type IgniterTelemetryEvent = IgniterTelemetryEventDeliveryDisposition | IgniterT
 
 type IgniterTriggerTelemetryStatus = Literal["activated", "deactivated"]
 
+InstanceLogAggregateQuery = TypedDict("InstanceLogAggregateQuery", {
+    "dimensions": NotRequired["list[LogDimension]"],
+    "filter": Required["InstanceLogQuery"],
+})
+
+InstanceLogQuery = TypedDict("InstanceLogQuery", {
+    "clusterId": NotRequired["ClusterId | None"],
+    "componentIds": NotRequired["list[ComponentId]"],
+    "cursor": NotRequired["None | str"],
+    "eventNames": NotRequired["list[str]"],
+    "exitClasses": NotRequired["list[ProcessSupervisorExitClass]"],
+    "levels": NotRequired["list[LogLevel]"],
+    "limit": NotRequired["None | int"],
+    "nodeId": NotRequired["NodeId | None"],
+    "order": NotRequired["SortOrder | None"],
+    "services": NotRequired["list[str]"],
+    "text": NotRequired["None | str"],
+    "timeRange": Required["ObservabilityTimeRange"],
+})
+
+InstanceLogQueryResponse = TypedDict("InstanceLogQueryResponse", {
+    "candidateLimit": NotRequired["None | int"],
+    "capability": Required["ObservabilityBackendCapability"],
+    "items": Required["list[InstanceLogRecord]"],
+    "nextCursor": NotRequired["None | str"],
+    "oldestCandidateAt": NotRequired["Timestamp | None"],
+    "source": Required["ObservabilityQuerySource"],
+})
+
+InstanceLogRecord = TypedDict("InstanceLogRecord", {
+    "eventName": Required["str"],
+    "level": Required["LogLevel"],
+    "message": Required["str"],
+    "operationalEvent": NotRequired["InstanceOperationalEvent | None"],
+    "service": NotRequired["None | str"],
+    "timestamp": Required["Timestamp"],
+})
+
+InstanceLogTailQuery = TypedDict("InstanceLogTailQuery", {
+    "filter": Required["InstanceLogQuery"],
+    "watermark": NotRequired["None | str"],
+})
+
+InstanceLogTailResponse = TypedDict("InstanceLogTailResponse", {
+    "gap": Required["bool"],
+    "page": Required["InstanceLogQueryResponse"],
+    "watermark": NotRequired["None | str"],
+})
+
+InstanceOperationalEvent = TypedDict("InstanceOperationalEvent", {
+    "clusterId": Required["ClusterId"],
+    "componentId": Required["ComponentId"],
+    "exitClass": NotRequired["ProcessSupervisorExitClass | None"],
+    "nodeId": Required["NodeId"],
+    "restartAttempt": NotRequired["None | int"],
+    "sourceFactId": Required["str"],
+})
+
 type InvocationTelemetryDisposition = Literal["schedule_to_start_timed_out", "pre_effect_requeued", "outcome_unknown", "cancelled_before_execution"]
 
 InvocationTelemetryEventAcceptedData = TypedDict("InvocationTelemetryEventAcceptedData", {
@@ -570,6 +641,30 @@ InvocationTelemetryEventClaimed = TypedDict("InvocationTelemetryEventClaimed", {
 
 type InvocationTelemetryEvent = InvocationTelemetryEventAccepted | InvocationTelemetryEventDisposition | InvocationTelemetryEventClaimed
 
+LogAggregateQuery = TypedDict("LogAggregateQuery", {
+    "dimensions": NotRequired["list[LogDimension]"],
+    "filter": Required["LogQuery"],
+    "includeLevelBuckets": NotRequired["bool"],
+})
+
+LogAggregateResponse = TypedDict("LogAggregateResponse", {
+    "bucketSeconds": Required["int"],
+    "buckets": Required["list[int]"],
+    "candidateLimit": NotRequired["None | int"],
+    "candidates": Required["list[LogCandidateCount]"],
+    "levelBuckets": NotRequired["list[LogLevelSeries]"],
+    "oldestCandidateAt": NotRequired["Timestamp | None"],
+    "source": Required["ObservabilityQuerySource"],
+    "timeRange": Required["ObservabilityTimeRange"],
+    "total": Required["int"],
+})
+
+LogCandidateCount = TypedDict("LogCandidateCount", {
+    "count": Required["int"],
+    "dimension": Required["LogDimension"],
+    "value": NotRequired["None | str"],
+})
+
 LogContext = TypedDict("LogContext", {
     "aionix.attempt.id": NotRequired["None | str"],
     "aionix.component": NotRequired["ComponentId | None"],
@@ -582,24 +677,120 @@ LogContext = TypedDict("LogContext", {
     "aionix.workload.id": NotRequired["None | str"],
 })
 
+type LogDimension = Literal["service", "level", "componentId", "eventName", "outcome"]
+
+LogExecutionOccurrenceResource = TypedDict("LogExecutionOccurrenceResource", {
+    "id": Required["ResourceUid"],
+    "kind": Required["Literal[\"resource\"]"],
+})
+
+LogExecutionOccurrenceAssignment = TypedDict("LogExecutionOccurrenceAssignment", {
+    "id": Required["EphemeralAssignmentId"],
+    "kind": Required["Literal[\"assignment\"]"],
+})
+
+LogExecutionOccurrenceAgentRun = TypedDict("LogExecutionOccurrenceAgentRun", {
+    "id": Required["RunId"],
+    "kind": Required["Literal[\"agent_run\"]"],
+})
+
+LogExecutionOccurrenceExpress = TypedDict("LogExecutionOccurrenceExpress", {
+    "kind": Required["Literal[\"express\"]"],
+})
+
+type LogExecutionOccurrence = LogExecutionOccurrenceResource | LogExecutionOccurrenceAssignment | LogExecutionOccurrenceAgentRun | LogExecutionOccurrenceExpress
+
+LogExecutionRef = TypedDict("LogExecutionRef", {
+    "executionId": Required["str"],
+    "occurrence": Required["LogExecutionOccurrence"],
+    "service": Required["AionixService"],
+})
+
+LogGroup = TypedDict("LogGroup", {
+    "count": Required["int"],
+    "durationMs": NotRequired["None | int"],
+    "firstAt": Required["Timestamp"],
+    "highestLevel": Required["LogLevel"],
+    "key": Required["LogGroupKey"],
+    "lastAt": Required["Timestamp"],
+    "latestMatch": Required["LogGroupMatch"],
+    "outcome": NotRequired["None | str"],
+})
+
+type LogGroupBy = Literal["request", "execution"]
+
+LogGroupKeyRequest = TypedDict("LogGroupKeyRequest", {
+    "kind": Required["Literal[\"request\"]"],
+    "requestId": Required["RequestId"],
+})
+
+LogGroupKeyExecution = TypedDict("LogGroupKeyExecution", {
+    "executionRef": Required["LogExecutionRef"],
+    "kind": Required["Literal[\"execution\"]"],
+})
+
+LogGroupKeySingle = TypedDict("LogGroupKeySingle", {
+    "kind": Required["Literal[\"single\"]"],
+    "position": Required["LogPosition"],
+})
+
+type LogGroupKey = LogGroupKeyRequest | LogGroupKeyExecution | LogGroupKeySingle
+
+LogGroupMatch = TypedDict("LogGroupMatch", {
+    "eventName": NotRequired["None | str"],
+    "operationId": NotRequired["OperationId | None"],
+    "resourceTrn": NotRequired["Trn | None"],
+    "service": NotRequired["None | str"],
+})
+
+LogGroupQuery = TypedDict("LogGroupQuery", {
+    "cursor": NotRequired["None | str"],
+    "filter": Required["LogQuery"],
+    "groupBy": Required["LogGroupBy"],
+    "limit": NotRequired["None | int"],
+})
+
+LogGroupResponse = TypedDict("LogGroupResponse", {
+    "candidateLimit": NotRequired["None | int"],
+    "items": Required["list[LogGroup]"],
+    "nextCursor": NotRequired["None | str"],
+    "oldestCandidateAt": NotRequired["Timestamp | None"],
+    "source": Required["ObservabilityQuerySource"],
+})
+
 type LogLevel = Literal["trace", "debug", "info", "warn", "error"]
+
+LogLevelSeries = TypedDict("LogLevelSeries", {
+    "buckets": Required["list[int]"],
+    "level": Required["LogLevel"],
+})
+
+LogPosition = TypedDict("LogPosition", {
+    "digest": Required["str"],
+    "micros": Required["int"],
+})
 
 LogQuery = TypedDict("LogQuery", {
     "attemptId": NotRequired["None | str"],
     "componentId": NotRequired["ComponentId | None"],
     "cursor": NotRequired["None | str"],
-    "eventName": NotRequired["None | str"],
+    "eventNames": NotRequired["list[str]"],
+    "exclude": NotRequired["LogSelection"],
     "executionId": NotRequired["None | str"],
-    "level": NotRequired["LogLevel | None"],
+    "executionRef": NotRequired["LogExecutionRef | None"],
+    "failureStages": NotRequired["list[FailureStage]"],
+    "levels": NotRequired["list[LogLevel]"],
     "limit": NotRequired["None | int"],
     "operationId": NotRequired["OperationId | None"],
     "order": NotRequired["SortOrder | None"],
+    "outcomes": NotRequired["list[str]"],
+    "position": NotRequired["LogPosition | None"],
     "requestId": NotRequired["RequestId | None"],
     "resourceTrn": NotRequired["None | str"],
     "route": NotRequired["None | str"],
     "runtimeId": NotRequired["None | str"],
     "search": NotRequired["list[ObservabilitySearchFilter]"],
-    "service": NotRequired["None | str"],
+    "services": NotRequired["list[str]"],
     "slotId": NotRequired["None | str"],
     "spanId": NotRequired["None | str"],
     "text": NotRequired["None | str"],
@@ -610,9 +801,11 @@ LogQuery = TypedDict("LogQuery", {
 })
 
 LogQueryResponse = TypedDict("LogQueryResponse", {
+    "candidateLimit": NotRequired["None | int"],
     "capability": Required["ObservabilityBackendCapability"],
     "items": Required["list[LogRecord]"],
     "nextCursor": NotRequired["None | str"],
+    "oldestCandidateAt": NotRequired["Timestamp | None"],
     "source": Required["ObservabilityQuerySource"],
 })
 
@@ -659,11 +852,30 @@ LogResource = TypedDict("LogResource", {
     "service.name": Required["str"],
 })
 
+LogSelection = TypedDict("LogSelection", {
+    "eventNames": NotRequired["list[str]"],
+    "failureStages": NotRequired["list[FailureStage]"],
+    "levels": NotRequired["list[LogLevel]"],
+    "outcomes": NotRequired["list[str]"],
+    "services": NotRequired["list[str]"],
+})
+
 type LogStream = Literal["stdout", "stderr", "system"]
+
+LogTailQuery = TypedDict("LogTailQuery", {
+    "filter": Required["LogQuery"],
+    "watermark": NotRequired["None | str"],
+})
+
+LogTailResponse = TypedDict("LogTailResponse", {
+    "gap": Required["bool"],
+    "page": Required["LogQueryResponse"],
+    "watermark": NotRequired["None | str"],
+})
 
 type MetricScope = Literal["platform"] | Literal["tenant"]
 
-type MetricSummaryDataStatus = Literal["available", "no_samples"]
+type MetricSummaryDataStatus = Literal["available"] | Literal["no_samples"]
 
 ObservabilityBackendCapability = TypedDict("ObservabilityBackendCapability", {
     "proofStatus": Required["ObservabilityCapabilityProofStatus"],
@@ -673,18 +885,18 @@ ObservabilityBackendCapability = TypedDict("ObservabilityBackendCapability", {
 
 type ObservabilityBackendFamily = Literal["logs", "traces", "metrics", "events", "analytics"]
 
-type ObservabilityCapabilityProofStatus = Literal["proven", "unproven", "unavailable"]
+type ObservabilityCapabilityProofStatus = Literal["proven"] | Literal["unproven"] | Literal["unavailable"]
 
 ObservabilityPurgeCapability = TypedDict("ObservabilityPurgeCapability", {
     "supportedSignals": NotRequired["list[ObservabilitySignalKind]"],
     "unsupportedSignals": NotRequired["list[ObservabilitySignalKind]"],
 })
 
-type ObservabilityQuerySource = Literal["local_files", "unavailable", "external_backend", "derived_summary", "in_memory_test"]
+type ObservabilityQuerySource = Literal["local_files", "external_backend", "derived_summary"]
 
 type ObservabilityRetentionClass = Literal["debug", "operational", "diagnostic", "analytical_rollup"]
 
-type ObservabilitySearchField = Literal["kind", "stream", "service", "component_id", "operation_id", "route", "resource_trn", "workload_id", "execution_id", "attempt_id", "worker_id", "slot_id", "runtime_id", "trace_id", "span_id", "request_id", "correlation_id", "level", "event_name", "event_type", "status", "error_code"]
+type ObservabilitySearchField = Literal["kind", "stream", "service", "component_id", "operation_id", "route", "resource_trn", "workload_id", "execution_id", "attempt_id", "worker_id", "slot_id", "runtime_id", "trace_id", "span_id", "request_id", "correlation_id", "event_type", "status", "error_code"] | Literal["http_status_code"]
 
 ObservabilitySearchFilter = TypedDict("ObservabilitySearchFilter", {
     "field": Required["ObservabilitySearchField"],
@@ -845,6 +1057,11 @@ PlatformTelemetryPayloadAionixHub = TypedDict("PlatformTelemetryPayloadAionixHub
     "kind": Required["Literal[\"aionix_hub\"]"],
 })
 
+PlatformTelemetryPayloadAgent = TypedDict("PlatformTelemetryPayloadAgent", {
+    "data": Required["AgentTurnTelemetryEvent"],
+    "kind": Required["Literal[\"agent\"]"],
+})
+
 PlatformTelemetryPayloadStepflow = TypedDict("PlatformTelemetryPayloadStepflow", {
     "data": Required["StepflowTelemetryEvent"],
     "kind": Required["Literal[\"stepflow\"]"],
@@ -855,7 +1072,7 @@ PlatformTelemetryPayloadIgniter = TypedDict("PlatformTelemetryPayloadIgniter", {
     "kind": Required["Literal[\"igniter\"]"],
 })
 
-type PlatformTelemetryPayload = PlatformTelemetryPayloadWorker | PlatformTelemetryPayloadProcess | PlatformTelemetryPayloadExecution | PlatformTelemetryPayloadInvocation | PlatformTelemetryPayloadAuth | PlatformTelemetryPayloadCredVault | PlatformTelemetryPayloadParamStore | PlatformTelemetryPayloadOpenAct | PlatformTelemetryPayloadAionixHub | PlatformTelemetryPayloadStepflow | PlatformTelemetryPayloadIgniter
+type PlatformTelemetryPayload = PlatformTelemetryPayloadWorker | PlatformTelemetryPayloadProcess | PlatformTelemetryPayloadExecution | PlatformTelemetryPayloadInvocation | PlatformTelemetryPayloadAuth | PlatformTelemetryPayloadCredVault | PlatformTelemetryPayloadParamStore | PlatformTelemetryPayloadOpenAct | PlatformTelemetryPayloadAionixHub | PlatformTelemetryPayloadAgent | PlatformTelemetryPayloadStepflow | PlatformTelemetryPayloadIgniter
 
 ProcessMetricQuery = TypedDict("ProcessMetricQuery", {
     "maxPoints": NotRequired["None | int"],
@@ -1102,12 +1319,12 @@ type SecurityRejectionStage = Literal["authentication", "authorization"]
 
 type SnapshotRebaselineAuthority = Literal["tenant", "platform"]
 
-type SortOrder = Literal["asc", "desc"]
+type SortOrder = Literal["asc"] | Literal["desc"]
 
 StepflowFailureSummary = TypedDict("StepflowFailureSummary", {
     "error_code": NotRequired["None | str"],
     "failure": Required["PublicFailure"],
-    "origin_event_id": Required["str"],
+    "origin_event_id": NotRequired["None | str"],
 })
 
 StepflowStepDecisionRetryScheduled = TypedDict("StepflowStepDecisionRetryScheduled", {
@@ -1130,6 +1347,7 @@ type StepflowStepDecision = StepflowStepDecisionRetryScheduled | StepflowStepDec
 StepflowTelemetryEventWorkflowData = TypedDict("StepflowTelemetryEventWorkflowData", {
     "duration_ms": NotRequired["None | int"],
     "failure": NotRequired["StepflowFailureSummary | None"],
+    "mode": Required["StepflowExecutionMode"],
     "run_id": Required["str"],
     "status": Required["StepflowWorkflowTelemetryStatus"],
 })

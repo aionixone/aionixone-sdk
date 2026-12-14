@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/FrozenWorkflowDefinition.schema.json",
+  "title": "contracts.stepflow.FrozenWorkflowDefinition",
+  "description": "The immutable Workflow definition (DSL) of one published version.\n\nVersion identity is deliberately owned by the existing `WorkflowVersionId`.\nThese fields describe how that definition is interpreted and encoded.",
+  "type": "object",
+  "properties": {
+    "definitionDigest": {
+      "type": "string"
+    },
+    "executionSemanticsVersion": {
+      "type": "string"
+    },
+    "artifactFormatVersion": {
+      "type": "string"
+    },
+    "normalizedDefinitionJson": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "definitionDigest",
+    "executionSemanticsVersion",
+    "artifactFormatVersion",
+    "normalizedDefinitionJson"
+  ]
+}

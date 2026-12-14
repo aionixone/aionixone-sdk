@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/CopyMultipartPartRequest.schema.json",
+  "title": "contracts.objectstore.CopyMultipartPartRequest",
+  "description": "Use bytes of an existing object as one part of a multipart upload.",
+  "type": "object",
+  "properties": {
+    "sourceObjectTrn": {
+      "description": "The TRN of the object to copy bytes from.",
+      "type": "string"
+    },
+    "byteRange": {
+      "description": "The bytes to copy; absent copies the whole object.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.objectstore.ObjectBoundedByteRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sourceConditions": {
+      "description": "Conditions the source must meet for the copy to go ahead.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.objectstore.ObjectReadConditions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "sourceObjectTrn"
+  ],
+  "$defs": {
+    "contracts.objectstore.ObjectBoundedByteRange": {
+      "description": "Bytes from `start` to `endInclusive`, both included.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The first byte.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "endInclusive": {
+          "description": "The last byte, included.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "start",
+        "endInclusive"
+      ]
+    },
+    "contracts.objectstore.ObjectReadConditions": {
+      "description": "Conditions an object must meet for it to be read: the object of a get or\nhead, or the source of a copy, move or part copy. A condition that is not\nmet fails the request with a precondition error.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The object must still be this version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ifMatch": {
+          "description": "The object's `version` or `etag` must be this value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ifNoneMatch": {
+          "description": "Neither the object's `version` nor its `etag` may be this value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ifModifiedSince": {
+          "description": "The object must have been written after this time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ifUnmodifiedSince": {
+          "description": "The object must not have been written after this time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

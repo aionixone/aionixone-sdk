@@ -1,0 +1,963 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/ActionVersionResponse.schema.json",
+  "title": "contracts.openact.ActionVersionResponse",
+  "description": "One published version of an action. A version never changes.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version's TRN, such as `…:v3`.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "actionTrn": {
+      "description": "The TRN of the resource this is a version of.",
+      "type": "string"
+    },
+    "publishedAt": {
+      "description": "When the version was published.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "specDigest": {
+      "description": "The SHA-256 hash of the version's `spec`; versions with the same\n`spec` have the same hash.",
+      "type": "string"
+    },
+    "spec": {
+      "description": "The action's declaration as this version published it.",
+      "$ref": "#/$defs/contracts.declarative.ActionSpec"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "actionTrn",
+    "publishedAt",
+    "specDigest",
+    "spec"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.declarative.ActionSpec": {
+      "title": "ActionSpec",
+      "description": "One call to an outside system: the connector it uses (`variant`) and what it sends (`config`), the input it accepts and what it returns.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "http"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.HttpActionConfig"
+            },
+            "outputMapping": {
+              "description": "What the caller gets back, built from `input` and `result`, such as\n`{% result.body %}`. Omit it to return the whole `result`.",
+              "default": null
+            },
+            "inputSchema": {
+              "description": "The JSON Schema the call's `input` must match. An HTTP action needs\none; `type: object` accepts any object.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "execution": {
+              "description": "How long one call may take, and how many calls of this action may run\nat once.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.WorkloadExecutionPolicy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "postgresql"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.PostgresActionConfig"
+            },
+            "outputMapping": {
+              "description": "What the caller gets back, built from `input` and `result`, such as\n`{% result.body %}`. Omit it to return the whole `result`.",
+              "default": null
+            },
+            "inputSchema": {
+              "description": "The JSON Schema the call's `input` must match. An HTTP action needs\none; `type: object` accepts any object.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "execution": {
+              "description": "How long one call may take, and how many calls of this action may run\nat once.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.WorkloadExecutionPolicy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "sftp"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.SftpActionConfig"
+            },
+            "outputMapping": {
+              "description": "What the caller gets back, built from `input` and `result`, such as\n`{% result.body %}`. Omit it to return the whole `result`.",
+              "default": null
+            },
+            "inputSchema": {
+              "description": "The JSON Schema the call's `input` must match. An HTTP action needs\none; `type: object` accepts any object.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "execution": {
+              "description": "How long one call may take, and how many calls of this action may run\nat once.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.WorkloadExecutionPolicy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "smtp"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.SmtpActionConfig"
+            },
+            "outputMapping": {
+              "description": "What the caller gets back, built from `input` and `result`, such as\n`{% result.body %}`. Omit it to return the whole `result`.",
+              "default": null
+            },
+            "inputSchema": {
+              "description": "The JSON Schema the call's `input` must match. An HTTP action needs\none; `type: object` accepts any object.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.declarative.SchemaSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "execution": {
+              "description": "How long one call may take, and how many calls of this action may run\nat once.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.WorkloadExecutionPolicy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.openact.HttpActionConfig": {
+      "description": "What an HTTP action sends and how it reads the answer: `request` is the\nfixed shape of the call, `requestBinding` fills it from `input` at each\ncall, and `response` says how to read the body.",
+      "type": "object",
+      "properties": {
+        "request": {
+          "description": "The method, path, body encoding and success statuses.",
+          "$ref": "#/$defs/contracts.openact.HttpRequestSpec"
+        },
+        "requestBinding": {
+          "description": "The path values, query, headers, cookies and body, built from `input`.\n`{}` sends nothing more.",
+          "$ref": "#/$defs/contracts.openact.HttpRequestBindingSpec"
+        },
+        "response": {
+          "description": "How a successful response body becomes `result.body`.",
+          "$ref": "#/$defs/contracts.openact.HttpResponseSpec",
+          "default": {
+            "format": "auto"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "requestBinding"
+      ]
+    },
+    "contracts.openact.HttpRequestSpec": {
+      "description": "The fixed shape of an HTTP action's request: its method, its path, how\nits body is encoded, and which statuses count as success.",
+      "type": "object",
+      "properties": {
+        "method": {
+          "description": "The HTTP method. Defaults to `GET`.",
+          "$ref": "#/$defs/contracts.openact.HttpMethod",
+          "default": "GET"
+        },
+        "path": {
+          "description": "The path added to the connection's `baseUrl`, with `{name}`\nplaceholders filled from `requestBinding.path`. A query string goes in\n`requestBinding.query`, not here.",
+          "type": "string"
+        },
+        "bodyEncoding": {
+          "description": "How the request body is encoded. `base64` and `file` send raw bytes\nand need a binary Content-Type; `file` sends the file named in\n`requestBinding.body`, under the file's own media type when the\nrequest sets no Content-Type. Other content types need `utf8`; a\n`multipart/form-data` body is an array of parts, and the connector\npicks the boundary. A body sent from a file goes once: a 307 or 308\nredirect that would send it again is not followed, and that redirect\nresponse is the result. While the body is sent, the request timeout\nlimits each pause between its chunks.",
+          "$ref": "#/$defs/contracts.connector.ContentEncoding",
+          "default": "utf8"
+        },
+        "successStatus": {
+          "description": "The status codes that count as success; any other fails the call. At\nleast one, each between 100 and 599. Defaults to\n`[200, 201, 202, 204]`.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint16",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "minItems": 1,
+          "default": [
+            200,
+            201,
+            202,
+            204
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ]
+    },
+    "contracts.openact.HttpMethod": {
+      "description": "The HTTP method of a request.",
+      "type": "string",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "HEAD",
+        "OPTIONS"
+      ]
+    },
+    "contracts.connector.ContentEncoding": {
+      "description": "How a connector reads a value you give it as bytes to send, such as a\nrequest body, an uploaded file or an email attachment.",
+      "oneOf": [
+        {
+          "title": "UTF-8",
+          "description": "The value is text, sent as UTF-8.",
+          "type": "string",
+          "const": "utf8"
+        },
+        {
+          "title": "Base64",
+          "description": "The value is standard base64 with padding; the decoded bytes are\nsent.",
+          "type": "string",
+          "const": "base64"
+        },
+        {
+          "title": "File",
+          "description": "The value is a file value naming one stored object version; that\nobject's bytes are sent.",
+          "type": "string",
+          "const": "file"
+        }
+      ]
+    },
+    "contracts.openact.HttpRequestBindingSpec": {
+      "description": "The values an HTTP action fills into its request at each call, usually\nwith expressions such as `{% input.orderId %}` that read the call's\n`input`.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Values for the `{name}` placeholders in `request.path`.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "query": {
+          "description": "Query parameters to send. A `null` value leaves the parameter out.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "headers": {
+          "description": "Headers to send. A `null` value leaves the header out. `Host`,\n`Content-Length` and `Transfer-Encoding` cannot be set.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "cookies": {
+          "description": "Cookies to send. Use either this or a `Cookie` header, not both.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "body": {
+          "description": "The request body. Leaving it out sends no body, which is not the same\nas `null`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.openact.HttpResponseSpec": {
+      "description": "How a successful HTTP response body becomes `result.body`.",
+      "type": "object",
+      "properties": {
+        "format": {
+          "description": "How to read the response body; defaults to `auto`. The response\nheaders, redirects included, and a JSON or text body must arrive\nwithin the 30-second request timeout. A body stored as a file is\nwritten to storage as it arrives: each chunk must come within that\ntimeout of the one before, and the whole download within the call's\ntime limit.",
+          "$ref": "#/$defs/contracts.openact.HttpResponseFormat",
+          "default": "auto"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.openact.HttpResponseFormat": {
+      "description": "How to read a successful HTTP response body.",
+      "oneOf": [
+        {
+          "title": "Auto",
+          "description": "Chosen by the response Content-Type: JSON media types are parsed,\ntext media types are returned as a string, and any other media type\nis stored as a file.",
+          "type": "string",
+          "const": "auto"
+        },
+        {
+          "title": "JSON",
+          "description": "Parsed as JSON whatever the Content-Type says.",
+          "type": "string",
+          "const": "json"
+        },
+        {
+          "title": "Text",
+          "description": "Returned as UTF-8 text whatever the Content-Type says.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "title": "File",
+          "description": "Stored as a file whatever the Content-Type says.",
+          "type": "string",
+          "const": "file"
+        }
+      ]
+    },
+    "contracts.openact.PostgresActionConfig": {
+      "description": "One fixed SQL statement published as an Action.\n\nPublishing rejects only a blank or templated statement; the platform does\nnot interpret SQL. When called, the database accepts one statement and\nthe login's privileges decide what it may do.",
+      "type": "object",
+      "properties": {
+        "operation": {
+          "description": "Read with `query` or write with `mutate`.",
+          "$ref": "#/$defs/contracts.openact.PostgresOperation"
+        },
+        "statement": {
+          "description": "Static SQL. Values reach it only through `$1`, `$2`, ... placeholders.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Values bound to `$1`, `$2`, ... in order, usually expressions over\n`input`. The database gives each the type the statement implies; a\nJSON array bound to an array parameter becomes a PostgreSQL array,\nany other object or array is sent as JSON text, and null is SQL NULL.",
+          "type": "array",
+          "items": true,
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "statement"
+      ]
+    },
+    "contracts.openact.PostgresOperation": {
+      "description": "How one PostgreSQL Action call treats its statement.",
+      "oneOf": [
+        {
+          "title": "Query",
+          "description": "Runs the statement in a read-only transaction; the result is `{rows}`.",
+          "type": "string",
+          "const": "query"
+        },
+        {
+          "title": "Mutate",
+          "description": "Runs the statement in a read-write transaction; the result is\n`{affectedRows, rows}`, the row count being what the database reports.",
+          "type": "string",
+          "const": "mutate"
+        }
+      ]
+    },
+    "contracts.openact.SftpActionConfig": {
+      "description": "One SFTP command an action runs, such as uploading or listing files.",
+      "type": "object",
+      "properties": {
+        "command": {
+          "description": "The command to run.",
+          "$ref": "#/$defs/contracts.openact.SftpCommand"
+        },
+        "timeoutSecs": {
+          "description": "Seconds to wait for the server to answer during this command; replaces\nthe connection's `timeoutSecs`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 1,
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "command"
+      ]
+    },
+    "contracts.openact.SftpCommand": {
+      "description": "An SFTP command, chosen by `type`. Every path is relative to the\nconnection's `basePath`, without a leading `/` or `..`.",
+      "oneOf": [
+        {
+          "title": "Upload file",
+          "description": "Write a file on the server.",
+          "type": "object",
+          "properties": {
+            "remotePath": {
+              "description": "Where to write the file.",
+              "type": "string"
+            },
+            "content": {
+              "description": "The bytes to write: text for `utf8`, standard base64 for\n`base64`, or a file value for `file`."
+            },
+            "contentEncoding": {
+              "description": "How to read `content`. Defaults to `utf8`.",
+              "$ref": "#/$defs/contracts.connector.ContentEncoding",
+              "default": "utf8"
+            },
+            "overwrite": {
+              "description": "Whether to replace a file that already exists at the path; when\n`false`, the default, the upload is refused.",
+              "type": "boolean",
+              "default": false
+            },
+            "type": {
+              "type": "string",
+              "const": "upload"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "remotePath",
+            "content"
+          ]
+        },
+        {
+          "title": "Download file",
+          "description": "Read a file from the server.\n\nThe result is `{path, size, content}`. For `file`, `content` is the\nfile value of the bytes stored in the caller's `using.fileStorage`,\nnamed after the remote path's last segment. For `text`, it is the\nUTF-8 text; a `text` download larger than 8 MiB, the connector\nresponse limit, fails with `OpenAct_InvalidResponse`.",
+          "type": "object",
+          "properties": {
+            "remotePath": {
+              "description": "The file to read.",
+              "type": "string"
+            },
+            "format": {
+              "description": "What the download produces. Defaults to `file`.",
+              "$ref": "#/$defs/contracts.openact.SftpDownloadFormat",
+              "default": "file"
+            },
+            "type": {
+              "type": "string",
+              "const": "download"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "remotePath"
+          ]
+        },
+        {
+          "title": "List directory",
+          "description": "List a folder. The result is `{path, files, count}`.",
+          "type": "object",
+          "properties": {
+            "path": {
+              "description": "The folder to list; empty lists `basePath` itself.",
+              "type": "string",
+              "default": ""
+            },
+            "pattern": {
+              "description": "Only names that match this pattern, such as `*.csv`.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "type": {
+              "type": "string",
+              "const": "list"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "title": "Delete file",
+          "description": "Delete a file.",
+          "type": "object",
+          "properties": {
+            "remotePath": {
+              "description": "The file to delete.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "delete"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "remotePath"
+          ]
+        },
+        {
+          "title": "Create directory",
+          "description": "Create a folder.",
+          "type": "object",
+          "properties": {
+            "path": {
+              "description": "The folder to create.",
+              "type": "string"
+            },
+            "createParents": {
+              "description": "Whether to create missing parent folders too. Defaults to `true`.",
+              "type": "boolean",
+              "default": true
+            },
+            "type": {
+              "type": "string",
+              "const": "mkdir"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "path"
+          ]
+        },
+        {
+          "title": "Check existence",
+          "description": "Check whether a file or folder exists.",
+          "type": "object",
+          "properties": {
+            "remotePath": {
+              "description": "The path to check.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "exists"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "remotePath"
+          ]
+        }
+      ]
+    },
+    "contracts.openact.SftpDownloadFormat": {
+      "description": "What an SFTP download produces.",
+      "oneOf": [
+        {
+          "title": "File",
+          "description": "The downloaded bytes are stored as a file in the caller's\n`using.fileStorage`.",
+          "type": "string",
+          "const": "file"
+        },
+        {
+          "title": "Text",
+          "description": "The downloaded bytes are returned inline as UTF-8 text.",
+          "type": "string",
+          "const": "text"
+        }
+      ]
+    },
+    "contracts.openact.SmtpActionConfig": {
+      "description": "The email an SMTP action sends; one call sends one message.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The sender address; replaces the connection's `defaultFrom`. A message\nwith neither fails.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "to": {
+          "description": "Who receives the message: one address or a list.",
+          "$ref": "#/$defs/contracts.openact.Recipients"
+        },
+        "cc": {
+          "description": "Who receives a copy.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.openact.Recipients"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "bcc": {
+          "description": "Who receives a hidden copy.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.openact.Recipients"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "replyTo": {
+          "description": "The reply address; replaces the connection's `defaultReplyTo`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "subject": {
+          "description": "The subject line.",
+          "type": "string"
+        },
+        "body": {
+          "description": "The message text, as plain text, HTML or both.",
+          "$ref": "#/$defs/contracts.openact.EmailBody"
+        },
+        "attachments": {
+          "description": "Files to attach.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.openact.Attachment"
+          },
+          "default": []
+        },
+        "headers": {
+          "description": "Extra headers to add to the message.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.openact.EmailHeader"
+          },
+          "default": []
+        },
+        "priority": {
+          "description": "Message priority; omitted means `normal`.",
+          "$ref": "#/$defs/contracts.openact.Priority",
+          "default": "normal"
+        },
+        "timeoutSecs": {
+          "description": "Seconds to wait for the server while sending; replaces the\nconnection's `timeoutSecs`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 1,
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "to",
+        "subject",
+        "body"
+      ]
+    },
+    "contracts.openact.Recipients": {
+      "description": "Email recipients: one address, or a list of addresses.",
+      "anyOf": [
+        {
+          "description": "One address.",
+          "type": "string"
+        },
+        {
+          "description": "A list of addresses.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "contracts.openact.EmailBody": {
+      "description": "The text of an email: plain text, HTML or both, but at least one.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The plain-text version.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "html": {
+          "description": "The HTML version.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.openact.Attachment": {
+      "description": "A file attached to an email: text, base64 bytes, or a stored file.",
+      "type": "object",
+      "properties": {
+        "contentEncoding": {
+          "description": "How to read `content`. Defaults to `base64`.",
+          "$ref": "#/$defs/contracts.connector.ContentEncoding",
+          "default": "base64"
+        },
+        "filename": {
+          "description": "The file name. Required for `utf8` and `base64`; a `file` attachment\ntakes the name its file value carries when this is left out.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "contentType": {
+          "description": "The media type, such as `text/csv`. Required for `utf8` and `base64`;\na `file` attachment takes the type its file value carries when this\nis left out.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "content": {
+          "description": "The attachment: text for `utf8`, standard base64 for `base64`, or a\nfile value for `file`."
+        },
+        "inline": {
+          "description": "Whether the attachment is shown inside the HTML body, such as an\nimage, rather than as a separate file.",
+          "type": "boolean",
+          "default": false
+        },
+        "contentId": {
+          "description": "The ID the HTML body uses to show an inline attachment, as\n`cid:<contentId>`. Required for an inline attachment, and allowed only\nfor one.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content"
+      ]
+    },
+    "contracts.openact.EmailHeader": {
+      "description": "An extra header to add to an email. Headers the message sets itself, such\nas `From`, `To`, `Subject`, `Content-Type` and `X-Priority`, cannot be\nset here, and each name may appear once.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The header name, such as `X-Order-Id`.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The header value, on one line.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "contracts.openact.Priority": {
+      "description": "How urgent an email is marked.",
+      "oneOf": [
+        {
+          "title": "High",
+          "description": "Marked urgent, with `X-Priority: 1`.",
+          "type": "string",
+          "const": "high"
+        },
+        {
+          "title": "Normal",
+          "description": "Normal priority: no X-Priority header is sent.",
+          "type": "string",
+          "const": "normal"
+        },
+        {
+          "title": "Low",
+          "description": "Marked not urgent, with `X-Priority: 5`.",
+          "type": "string",
+          "const": "low"
+        }
+      ]
+    },
+    "contracts.declarative.SchemaSpec": {
+      "description": "A JSON Schema (draft 2020-12), written in place: an object, or `true` or `false`. It may refer only to its own parts, with `$ref` values that start with `#`. `format` is not checked.",
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "contracts.core.WorkloadExecutionPolicy": {
+      "description": "A workload's time limit for each run, and how many of its runs may go at\nonce.",
+      "type": "object",
+      "properties": {
+        "timeout": {
+          "description": "How long each run may take. Absent, the execution profile's default\napplies; it may not be longer than the profile's maximum.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkloadExecutionTimeout"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "concurrency": {
+          "description": "How many runs may go at once. Absent, there is no limit for this\nworkload.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.WorkloadExecutionConcurrency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.core.WorkloadExecutionTimeout": {
+      "description": "How long each run of a workload may take.",
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "description": "The time limit in seconds, at least 1.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "seconds"
+      ]
+    },
+    "contracts.core.WorkloadExecutionConcurrency": {
+      "description": "How many runs of a workload may go at once, and what happens to a run\npast that.",
+      "type": "object",
+      "properties": {
+        "limit": {
+          "description": "How many runs may go at once, at least 1; zero is refused.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "overflow": {
+          "description": "What happens to a run when `limit` runs are already going.",
+          "$ref": "#/$defs/contracts.core.WorkloadExecutionConcurrencyOverflow"
+        }
+      },
+      "required": [
+        "limit",
+        "overflow"
+      ]
+    },
+    "contracts.core.WorkloadExecutionConcurrencyOverflow": {
+      "oneOf": [
+        {
+          "description": "It waits for a run to finish. A call whose caller waits for the\nresult fails if no place frees in time.",
+          "type": "string",
+          "const": "queue"
+        },
+        {
+          "description": "It is refused at once.",
+          "type": "string",
+          "const": "reject"
+        }
+      ]
+    }
+  }
+}

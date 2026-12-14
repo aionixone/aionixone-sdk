@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/MoveObjectResponse.schema.json",
+  "title": "contracts.objectstore.MoveObjectResponse",
+  "type": "object",
+  "properties": {
+    "object": {
+      "description": "The object at its new key.",
+      "$ref": "#/$defs/contracts.objectstore.ObjectRecord"
+    }
+  },
+  "required": [
+    "object"
+  ],
+  "$defs": {
+    "contracts.objectstore.ObjectRecord": {
+      "description": "One object in a bucket, as it is now. Once `expiresAt` passes, reads and\nlists no longer find it, even before its storage is reclaimed.",
+      "type": "object",
+      "properties": {
+        "objectTrn": {
+          "description": "The object's TRN, such as\n`trn:objectstore:tenant:test0001:object/order-exports/daily/2026-12-05.csv`.",
+          "type": "string"
+        },
+        "bucketTrn": {
+          "description": "The TRN of the bucket that holds it.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The object's key in the bucket, such as `daily/2026-12-05.csv`.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Names this write of the object. Every write to the key changes it, a\nmetadata change included; a read that names it fails once it has\nchanged.",
+          "type": "string"
+        },
+        "expiresAt": {
+          "description": "When the object is deleted, as its bucket's expiry rules set it when it\nwas stored; absent when it is kept until it is deleted.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metadata": {
+          "description": "The object's content type, size, ETag and other metadata.",
+          "$ref": "#/$defs/contracts.objectstore.ObjectMetadata"
+        },
+        "userMetadata": {
+          "description": "Your own key and value pairs stored with the object.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "description": "When the object was first stored at this key; writing it again does\nnot change this.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "updatedAt": {
+          "description": "When the object was last written, its metadata included.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "objectTrn",
+        "bucketTrn",
+        "key",
+        "version",
+        "metadata",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.objectstore.ObjectMetadata": {
+      "description": "An object's content type, size, cache control, ETag, last change and\n`X-Robots-Tag`.",
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "description": "The content type, such as `text/csv`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contentLength": {
+          "description": "The size in bytes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "cacheControl": {
+          "description": "The `Cache-Control` value stored with the object.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "etag": {
+          "description": "Identifies the content, such as `sha256:ba94…`: two objects with the\nsame content have the same ETag.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastModified": {
+          "description": "When the object was last written, its metadata included.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "xRobotsTag": {
+          "description": "The `X-Robots-Tag` value stored with the object.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

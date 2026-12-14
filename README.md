@@ -31,13 +31,20 @@ files. A standalone source export can be built without the private generator.
 
 ## Validate a declarative YAML file
 
-The standalone export includes `schemas/index.json`. Look up a declaration by
-its `apiVersion`, `service` and `resourceType`. The `schema` path is relative to
-the index. Each file is a self-contained JSON Schema (draft 2020-12).
-For example, with check-jsonschema installed, validate a parameter YAML offline:
+The standalone export includes `schemas/`, the same files the product
+publishes below `https://www.aionixone.com/schemas/`: the declarations, the
+package manifest, the workflow definition and its steps, and the bodies of the
+HTTP API. A file's path below `schemas/` is its path below that address, which
+is also its `$id`. Each file is a self-contained JSON Schema (draft 2020-12).
+
+`schemas/index.json` is a SchemaStore catalog of the schemas you write. Each
+entry's `name` is a declaration's `service/resourceType`, such as
+`paramstore/param`, or a contract type ID, such as
+`contracts.aionixhub.PackageManifest`, and its `url` is the address. For
+example, with check-jsonschema installed, validate a parameter YAML offline:
 
 ```sh
-check-jsonschema --schemafile schemas/v1/paramstore/param.schema.json my-param.yaml
+check-jsonschema --schemafile schemas/paramstore/ParamStoreParamResource.schema.json my-param.yaml
 ```
 
 Schema validation checks document structure. Applying a declaration also checks

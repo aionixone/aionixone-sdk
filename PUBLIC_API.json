@@ -2559,6 +2559,39 @@
         "family": "platform",
         "namespace": "observability"
       },
+      "operation_id": "observability.log.aggregate",
+      "method": "POST",
+      "path_template": "/api/platform/observability/v1/logs/aggregate",
+      "request_type_id": "contracts.observability.InstanceLogAggregateQuery",
+      "response_type_id": "contracts.observability.LogAggregateResponse"
+    },
+    {
+      "domain": {
+        "family": "platform",
+        "namespace": "observability"
+      },
+      "operation_id": "observability.log.query",
+      "method": "POST",
+      "path_template": "/api/platform/observability/v1/logs/query",
+      "request_type_id": "contracts.observability.InstanceLogQuery",
+      "response_type_id": "contracts.observability.InstanceLogQueryResponse"
+    },
+    {
+      "domain": {
+        "family": "platform",
+        "namespace": "observability"
+      },
+      "operation_id": "observability.log.tail",
+      "method": "POST",
+      "path_template": "/api/platform/observability/v1/logs/tail",
+      "request_type_id": "contracts.observability.InstanceLogTailQuery",
+      "response_type_id": "contracts.observability.InstanceLogTailResponse"
+    },
+    {
+      "domain": {
+        "family": "platform",
+        "namespace": "observability"
+      },
       "operation_id": "observability.metrics.execution_query",
       "method": "POST",
       "path_template": "/api/platform/observability/v1/metrics/executions",
@@ -3538,11 +3571,44 @@
         "family": "service",
         "namespace": "platform-ops"
       },
+      "operation_id": "platform-ops.observability.log_aggregate",
+      "method": "POST",
+      "path_template": "/api/observability/logs/aggregate",
+      "request_type_id": "contracts.observability.LogAggregateQuery",
+      "response_type_id": "contracts.observability.LogAggregateResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
+      "operation_id": "platform-ops.observability.log_group_query",
+      "method": "POST",
+      "path_template": "/api/observability/logs/groups/query",
+      "request_type_id": "contracts.observability.LogGroupQuery",
+      "response_type_id": "contracts.observability.LogGroupResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
       "operation_id": "platform-ops.observability.log_query",
       "method": "POST",
       "path_template": "/api/observability/logs/query",
       "request_type_id": "contracts.observability.LogQuery",
       "response_type_id": "contracts.observability.LogQueryResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
+      "operation_id": "platform-ops.observability.log_tail",
+      "method": "POST",
+      "path_template": "/api/observability/logs/tail",
+      "request_type_id": "contracts.observability.LogTailQuery",
+      "response_type_id": "contracts.observability.LogTailResponse"
     },
     {
       "domain": {
@@ -4528,8 +4594,19 @@
     "contracts.observability.EventTimelineQuery",
     "contracts.observability.EventTimelineQueryResponse",
     "contracts.observability.ExecutionPerformanceResponse",
+    "contracts.observability.InstanceLogAggregateQuery",
+    "contracts.observability.InstanceLogQuery",
+    "contracts.observability.InstanceLogQueryResponse",
+    "contracts.observability.InstanceLogTailQuery",
+    "contracts.observability.InstanceLogTailResponse",
+    "contracts.observability.LogAggregateQuery",
+    "contracts.observability.LogAggregateResponse",
+    "contracts.observability.LogGroupQuery",
+    "contracts.observability.LogGroupResponse",
     "contracts.observability.LogQuery",
     "contracts.observability.LogQueryResponse",
+    "contracts.observability.LogTailQuery",
+    "contracts.observability.LogTailResponse",
     "contracts.observability.ProcessMetricQuery",
     "contracts.observability.ProcessResourceResponse",
     "contracts.observability.SortOrder",

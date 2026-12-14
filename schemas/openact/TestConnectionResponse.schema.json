@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/TestConnectionResponse.schema.json",
+  "title": "contracts.openact.TestConnectionResponse",
+  "description": "The answer to a connection test that passed.",
+  "type": "object",
+  "properties": {
+    "latencyMs": {
+      "description": "How long the test took, in milliseconds.",
+      "type": "integer",
+      "format": "int64"
+    }
+  },
+  "required": [
+    "latencyMs"
+  ]
+}

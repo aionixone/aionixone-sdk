@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixfn/SubmitFunctionRequest.schema.json",
+  "title": "contracts.aionixfn.SubmitFunctionRequest",
+  "description": "A request to run a function in the background. The run is recorded as an\ninvocation, whose status and result you read later.",
+  "type": "object",
+  "properties": {
+    "input": {
+      "description": "The input passed to the handler. When the function declares an\n`inputSchema`, the input must match it."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "input"
+  ]
+}

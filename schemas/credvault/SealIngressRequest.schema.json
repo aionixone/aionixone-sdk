@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/SealIngressRequest.schema.json",
+  "title": "CredVaultSealIngressRequest",
+  "description": "A secret value to seal for one credential or OAuth2Client, so that it can\ntravel inside a deployment without appearing in plain form.",
+  "type": "object",
+  "properties": {
+    "targetTrn": {
+      "description": "The TRN of the credential or OAuth2Client the secret is for, in your\ntenant. The sealed value opens only for that resource.",
+      "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+    },
+    "content": {
+      "description": "The secret value, as a JSON object: a credential's `material`, or\n`{ \"clientSecret\": \"...\" }` for an OAuth2Client.",
+      "writeOnly": true
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "targetTrn",
+    "content"
+  ],
+  "$defs": {
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    }
+  }
+}

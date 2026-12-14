@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/ObservedPage(worker.StaleOccurrenceView).schema.json",
+  "title": "contracts.worker.ObservedPage<contracts.worker.StaleOccurrenceView>",
+  "description": "One page of a list, as the list stood at `snapshotAt`. Every later page\nread with its cursor shows the list as it stood at that same time.",
+  "type": "object",
+  "properties": {
+    "snapshotAt": {
+      "description": "The time the first page was read; every page shows the list as it\nstood then.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.worker.StaleOccurrenceView%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "snapshotAt",
+    "page"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ForwardCursorPage<contracts.worker.StaleOccurrenceView>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.StaleOccurrenceView"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.worker.StaleOccurrenceView": {
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceView"
+        },
+        "staleSince": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "leaseExpiredAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "occurrence",
+        "staleSince",
+        "leaseExpiredAt"
+      ]
+    },
+    "contracts.worker.OccurrenceView": {
+      "description": "One registration of a Worker process with the instance, and where it\nstands. A Worker registers a new occurrence each time it starts.",
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "description": "The occurrence's ID.",
+          "$ref": "#/$defs/contracts.worker.OccurrenceId"
+        },
+        "poolVersion": {
+          "description": "The Pool version the Worker registered with.",
+          "$ref": "#/$defs/contracts.worker.PoolVersionRef"
+        },
+        "ownerComponentId": {
+          "description": "The platform component the Worker process belongs to.",
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "untrackedOccupiedSlots": {
+          "description": "How many of its slots run work that is not listed as an activity, such\nas a function call whose caller waits for the result.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "pause": {
+          "description": "Present while the occurrence takes no new work for lack of free space.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.OccurrencePause"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "description": "Where the occurrence stands.",
+          "$ref": "#/$defs/contracts.worker.OccurrenceState"
+        },
+        "stateVersion": {
+          "description": "Changes each time the occurrence changes; give it as\n`expectedStateVersion` to drain or disable it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "leaseExpiresAt": {
+          "description": "When the occurrence counts as gone unless the Worker reports in again.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "lastHeartbeatAt": {
+          "description": "When the Worker last reported in.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "registeredAt": {
+          "description": "When the Worker registered.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "activatedAt": {
+          "description": "When it became ready to take work.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "drainRequestedAt": {
+          "description": "When it was asked to drain.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "drainDeadlineAt": {
+          "description": "When the drain should be finished by; a drain still going after that\nshows as overdue.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "drainedAt": {
+          "description": "When the drain finished.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "terminalAt": {
+          "description": "When the occurrence ended.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "terminalReasonCode": {
+          "description": "Why it ended, such as `process_stopped` or `lease_expired`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observedFacts": {
+          "description": "What the Worker reported about the machine it runs on.",
+          "$ref": "#/$defs/contracts.core.OccurrenceObservedFacts"
+        },
+        "placementMetadata": {
+          "description": "Where the Worker runs, such as `clusterId`, `nodeId`, `componentId`\nand `processName`.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "occurrenceId",
+        "poolVersion",
+        "ownerComponentId",
+        "untrackedOccupiedSlots",
+        "state",
+        "stateVersion",
+        "leaseExpiresAt",
+        "lastHeartbeatAt",
+        "registeredAt",
+        "observedFacts",
+        "placementMetadata"
+      ]
+    },
+    "contracts.worker.OccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.PoolVersionRef": {
+      "type": "string"
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.worker.OccurrencePause": {
+      "description": "Set while an occurrence keeps its slots but takes no new work, because\nits workspace volume has less free space than one call needs. Work\nalready running goes on. Absent while it takes work normally.",
+      "type": "object",
+      "properties": {
+        "workspaceAvailableBytes": {
+          "description": "How many bytes were free on the workspace volume when last checked.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workspaceAvailableBytes"
+      ]
+    },
+    "contracts.worker.OccurrenceState": {
+      "type": "string",
+      "enum": [
+        "registering",
+        "ready",
+        "draining",
+        "drained",
+        "lost",
+        "disabled"
+      ]
+    },
+    "contracts.core.OccurrenceObservedFacts": {
+      "description": "What a Worker reports about itself when it registers: the work it takes\nand the machine it runs on. Registration is refused when these do not\nmeet its Pool's requirements.",
+      "type": "object",
+      "properties": {
+        "capabilities": {
+          "description": "The kinds of work the Worker takes.",
+          "$ref": "#/$defs/contracts.core.WorkerCapabilitySet"
+        },
+        "abi": {
+          "description": "The binary interface the Worker is built for, where it reports one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "os": {
+          "description": "The operating system, such as `macos` or `linux`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arch": {
+          "description": "The processor architecture, such as `aarch64` or `x86_64`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hostFeatures": {
+          "description": "Features of the machine the Worker can use.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "capabilities"
+      ]
+    },
+    "contracts.core.WorkerCapabilitySet": {
+      "description": "The kinds of work one Worker takes, all in the same resource class. Empty\nfor a Worker process that runs no work in slots.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.WorkerCapabilityDescriptor"
+      }
+    },
+    "contracts.core.WorkerCapabilityDescriptor": {
+      "description": "One kind of work a Worker takes. A run goes only to a Worker that takes\nits kind of work, in its resource class.",
+      "type": "object",
+      "properties": {
+        "executionModel": {
+          "description": "How the Worker takes and runs the work.",
+          "$ref": "#/$defs/contracts.core.WorkerExecutionModel"
+        },
+        "service": {
+          "description": "The service whose work it takes, such as `aionixfn`.",
+          "$ref": "#/$defs/contracts.core.WorkerService"
+        },
+        "plane": {
+          "description": "The part of the service's work, such as `build` or `execute`.",
+          "$ref": "#/$defs/contracts.core.WorkerPlane"
+        },
+        "workerKind": {
+          "description": "The kind of Worker.",
+          "$ref": "#/$defs/contracts.core.WorkerKind"
+        },
+        "workloadKind": {
+          "description": "The kind of work it takes.",
+          "$ref": "#/$defs/contracts.core.WorkloadKind"
+        },
+        "runtimeFamily": {
+          "description": "The runtime family it runs, such as `deno`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtimeId": {
+          "description": "The runtime it runs, such as `deno2`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executionBoundaryId": {
+          "description": "Where its runs happen.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionBoundaryId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "backendId": {
+          "description": "What runs the work for it, where that matters.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.ExecutionBackendId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceClass": {
+          "description": "The resource class of its runs.",
+          "$ref": "#/$defs/contracts.core.WorkerResourceClass"
+        },
+        "resourceEnvelopeDigest": {
+          "description": "A fingerprint of the resource limits its runs get, where it has them.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "executionModel",
+        "service",
+        "plane",
+        "workerKind",
+        "workloadKind",
+        "resourceClass"
+      ]
+    },
+    "contracts.core.WorkerExecutionModel": {
+      "type": "string",
+      "enum": [
+        "singleInvocationEnvelope",
+        "slotClaimDurableWork",
+        "controlLoopProcess"
+      ]
+    },
+    "contracts.core.WorkerService": {
+      "type": "string"
+    },
+    "contracts.core.WorkerPlane": {
+      "type": "string"
+    },
+    "contracts.core.WorkerKind": {
+      "type": "string"
+    },
+    "contracts.core.WorkloadKind": {
+      "type": "string"
+    },
+    "contracts.core.ExecutionBoundaryId": {
+      "description": "Where a run happens, and how far it is kept apart from the rest of the\ninstance.",
+      "oneOf": [
+        {
+          "description": "Inside the platform process that does the work.",
+          "type": "string",
+          "const": "in-process-v1"
+        },
+        {
+          "description": "In a separate process on the same machine, not isolated from it.",
+          "type": "string",
+          "const": "local-process-v1"
+        },
+        {
+          "description": "By a service the work calls out to.",
+          "type": "string",
+          "const": "remote-service-v1"
+        },
+        {
+          "description": "In its own sandbox, under the limits of its resource class.",
+          "type": "string",
+          "const": "isolated-process-v1"
+        }
+      ]
+    },
+    "contracts.core.ExecutionBackendId": {
+      "type": "string"
+    },
+    "contracts.core.WorkerResourceClass": {
+      "description": "How much CPU, memory and scratch space one function call may use. A call\nruns only in a pool of its class; a function that names no class gets the\ninstance's default, `standard` unless the instance sets another. On one\nmachine the class chooses the pool but is not enforced as a limit; the\nisolated installation on Linux enforces it.",
+      "type": "string",
+      "enum": [
+        "micro",
+        "small",
+        "smallPlus",
+        "standard",
+        "standardPlus",
+        "large",
+        "xlarge"
+      ]
+    }
+  }
+}

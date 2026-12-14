@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ThreadStatus.schema.json",
+  "title": "contracts.agent.ThreadStatus",
+  "description": "Where a thread stands, from its latest Turn: `idle` before its first\nTurn; `running` while a Turn runs or waits to start or continue; waiting\nfor a person to approve a tool call or to answer a question; or how the\nlatest Turn ended: `completed`, `failed`, or `interrupted`, which includes a\ncancelled Turn.",
+  "type": "string",
+  "enum": [
+    "idle",
+    "running",
+    "waiting_for_approval",
+    "waiting_for_user_input",
+    "completed",
+    "failed",
+    "interrupted"
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/OpenActMcpSourceResource.schema.json",
+  "title": "Resource",
+  "description": "One declared resource: its service and kind, its metadata, and its spec.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the declaration format: `v1`.",
+      "type": "string",
+      "const": "v1"
+    },
+    "service": {
+      "description": "The service the resource belongs to, such as `paramstore`.",
+      "type": "string",
+      "const": "openact"
+    },
+    "resourceType": {
+      "description": "The kind of resource within its service, such as `param`.",
+      "type": "string",
+      "const": "mcp-source"
+    },
+    "metadata": {
+      "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/contracts.declarative.McpSourceSpec"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "service",
+    "resourceType",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.McpSourceSpec": {
+      "description": "A remote MCP server reached over HTTP, whose tools become MCP tool\nresources when you refresh the source.\n\nA source names no credential. Where the server needs a login, its\n`requestBinding` reads `auth`, the credential each call passes.",
+      "type": "object",
+      "properties": {
+        "url": {
+          "description": "The server's Streamable HTTP address, such as\n`https://mcp.deepwiki.com/mcp`. The older HTTP with SSE transport is\nnot supported.",
+          "type": "string"
+        },
+        "requestBinding": {
+          "description": "Headers and query parameters sent to the server, such as an\n`Authorization` header that reads `auth`.",
+          "$ref": "#/$defs/contracts.core.HttpParameterBindings"
+        },
+        "connectTimeoutMs": {
+          "description": "Milliseconds to wait for the server to accept a connection. Defaults\nto 30000.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1,
+          "default": 30000
+        },
+        "requestTimeoutMs": {
+          "description": "Milliseconds one request to the server may take. Defaults to 60000.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1,
+          "default": 60000
+        },
+        "idleTimeoutMs": {
+          "description": "Milliseconds an unused session with the server is kept open. Defaults\nto 300000.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1,
+          "default": 300000
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ]
+    },
+    "contracts.core.HttpParameterBindings": {
+      "description": "Extra HTTP headers and query parameters to send with the requests, by\nname. A value is a string, number or boolean, or a list of them to send\nthe parameter more than once; `null` or an empty list removes one that is\nset by default.",
+      "type": "object",
+      "properties": {
+        "headers": {
+          "description": "Headers, by name. `Host`, `Content-Length` and `Transfer-Encoding`\ncannot be set, and a name cannot appear twice in different case.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "query": {
+          "description": "Query parameters, by name. One the URL already has under the same name\nis replaced.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

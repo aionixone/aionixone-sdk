@@ -51,7 +51,7 @@ BucketRetentionSelection = TypedDict("BucketRetentionSelection", {
     "prefix": NotRequired["None | str"],
 })
 
-type BucketRetentionState = Literal["running", "completed", "superseded"]
+type BucketRetentionState = Literal["running"] | Literal["completed"] | Literal["superseded"]
 
 BucketRetentionStatus = TypedDict("BucketRetentionStatus", {
     "latest": NotRequired["BucketRetentionProgress | None"],

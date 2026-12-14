@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/AuthorizeResponse.schema.json",
+  "title": "contracts.credvault.AuthorizeResponse",
+  "description": "Where to send the user to sign in.",
+  "type": "object",
+  "properties": {
+    "authorizationUrl": {
+      "description": "Open this address in the user's browser to sign in at the provider.",
+      "type": "string"
+    },
+    "sessionId": {
+      "description": "The ID of this sign-in attempt.",
+      "type": "string"
+    },
+    "expiresAt": {
+      "description": "The sign-in must finish before this time.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "authorizationUrl",
+    "sessionId",
+    "expiresAt"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

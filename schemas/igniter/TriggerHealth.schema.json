@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/igniter/TriggerHealth.schema.json",
+  "title": "contracts.igniter.TriggerHealth",
+  "description": "Whether a trigger is working, worked out when you ask. For a `polling`\nor `imap` trigger it follows the last check of the source; otherwise it\nsays whether the runtime has loaded the trigger.",
+  "type": "object",
+  "properties": {
+    "status": {
+      "description": "Whether the trigger is working.",
+      "$ref": "#/$defs/contracts.igniter.TriggerHealthStatus"
+    },
+    "checkedAt": {
+      "description": "When this answer was worked out.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "message": {
+      "description": "Why the trigger is not working; present when `status` is\n`unhealthy`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "lastEventAt": {
+      "description": "When the source of a `polling` or `imap` trigger was last checked:\nthe last check that succeeded when `status` is `healthy`, the failed\none when it is `unhealthy`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "checkedAt"
+  ],
+  "$defs": {
+    "contracts.igniter.TriggerHealthStatus": {
+      "description": "Whether a trigger is working.",
+      "oneOf": [
+        {
+          "description": "The trigger is working: the last check of its source succeeded or,\nwhen there is no check to go by, the runtime has loaded the trigger.",
+          "type": "string",
+          "const": "healthy"
+        },
+        {
+          "description": "The trigger is not working: the last check of its source failed.",
+          "type": "string",
+          "const": "unhealthy"
+        },
+        {
+          "description": "Nothing is known yet.",
+          "type": "string",
+          "const": "unknown"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

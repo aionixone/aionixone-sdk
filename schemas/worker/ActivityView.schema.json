@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/ActivityView.schema.json",
+  "title": "contracts.worker.ActivityView",
+  "type": "object",
+  "properties": {
+    "activityId": {
+      "$ref": "#/$defs/contracts.worker.ActivityId"
+    },
+    "slotId": {
+      "$ref": "#/$defs/contracts.worker.SlotId"
+    },
+    "occurrenceId": {
+      "$ref": "#/$defs/contracts.worker.OccurrenceId"
+    },
+    "state": {
+      "$ref": "#/$defs/contracts.worker.ActivityState"
+    },
+    "stateVersion": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "leaseExpiresAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "claimReference": {
+      "type": "string"
+    },
+    "boundAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "startedAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastHeartbeatAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "terminalAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "terminalReasonCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "activityId",
+    "slotId",
+    "occurrenceId",
+    "state",
+    "stateVersion",
+    "leaseExpiresAt",
+    "claimReference",
+    "boundAt"
+  ],
+  "$defs": {
+    "contracts.worker.ActivityId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.SlotId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.OccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.ActivityState": {
+      "type": "string",
+      "enum": [
+        "bound",
+        "running",
+        "released",
+        "expired",
+        "fenced"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

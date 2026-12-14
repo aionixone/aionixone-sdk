@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/DeviceTokenRequest.schema.json",
+  "title": "contracts.credvault.DeviceTokenRequest",
+  "description": "A poll for a device-code sign-in.",
+  "type": "object",
+  "properties": {
+    "deviceCode": {
+      "description": "The `deviceCode` returned when the sign-in started.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "deviceCode"
+  ]
+}

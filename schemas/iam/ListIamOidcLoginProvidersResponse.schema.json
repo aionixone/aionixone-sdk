@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/ListIamOidcLoginProvidersResponse.schema.json",
+  "title": "contracts.iam.ListIamOidcLoginProvidersResponse",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.IamOidcLoginProvider"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items"
+  ],
+  "$defs": {
+    "contracts.iam.IamOidcLoginProvider": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/contracts.iam.IamIdentityProviderRef"
+        },
+        "issuer": {
+          "$ref": "#/$defs/contracts.authn.OidcProviderIssuer"
+        },
+        "redirectProfiles": {
+          "$ref": "#/$defs/contracts.authn.OidcRedirectProfiles"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "issuer",
+        "redirectProfiles"
+      ]
+    },
+    "contracts.iam.IamIdentityProviderRef": {
+      "type": "string"
+    },
+    "contracts.authn.OidcProviderIssuer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "contracts.authn.OidcRedirectProfiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.authn.OidcRedirectProfile"
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "contracts.authn.OidcRedirectProfile": {
+      "type": "string",
+      "enum": [
+        "browser",
+        "cli_pkce"
+      ]
+    }
+  }
+}

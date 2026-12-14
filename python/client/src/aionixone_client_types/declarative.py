@@ -239,7 +239,7 @@ OAuth2AuthorizationSpec = TypedDict("OAuth2AuthorizationSpec", {
     "requestedScopes": Required["list[str]"],
 })
 
-type OAuth2ClientAuthEncoding = Literal["rfc6749", "rawBasic"]
+type OAuth2ClientAuthEncoding = Literal["rfc6749"] | Literal["rawBasic"]
 
 OAuth2ClientSpecVariant0 = TypedDict("OAuth2ClientSpecVariant0", {
     "clientAuthEncoding": NotRequired["OAuth2ClientAuthEncoding"],
@@ -279,7 +279,7 @@ OAuth2ScopeOption = TypedDict("OAuth2ScopeOption", {
     "value": Required["str"],
 })
 
-type OAuth2TokenAuthMethod = Literal["client_secret_post", "client_secret_basic", "none"]
+type OAuth2TokenAuthMethod = Literal["client_secret_post"] | Literal["client_secret_basic"] | Literal["none"]
 
 ObservedOccurrence = TypedDict("ObservedOccurrence", {
     "occurrence": Required["ExpectedOccurrence"],

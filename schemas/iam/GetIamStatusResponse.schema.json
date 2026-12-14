@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/GetIamStatusResponse.schema.json",
+  "title": "contracts.iam.GetIamStatusResponse",
+  "description": "Read-only IAM status for audit/operations; never a write precondition.",
+  "type": "object",
+  "properties": {
+    "current": {
+      "$ref": "#/$defs/contracts.iam.IamSnapshotObservation"
+    }
+  },
+  "required": [
+    "current"
+  ],
+  "$defs": {
+    "contracts.iam.IamSnapshotObservation": {
+      "description": "Which version of the organization's access rules gave the answer. Two\nanswers that carry the same values were decided on the same rules.",
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "iamStateRevision": {
+          "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+        },
+        "snapshotRevision": {
+          "$ref": "#/$defs/contracts.iam.IamSnapshotRevision"
+        },
+        "publicationDigest": {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "componentDigest": {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "semantics": {
+          "$ref": "#/$defs/contracts.authz.AuthorizationSemanticsIdentity"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tenant",
+        "iamStateRevision",
+        "snapshotRevision",
+        "publicationDigest",
+        "componentDigest",
+        "semantics"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.iam.IamSnapshotRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.authz.AuthorizationSemanticsIdentity": {
+      "description": "Which version of the platform's rules for deciding access gave the\nanswer: how roles, operations and targets were defined when it was made.",
+      "type": "object",
+      "properties": {
+        "snapshotFormatVersion": {
+          "type": "string"
+        },
+        "authorizationModelVersion": {
+          "type": "string"
+        },
+        "builtinPolicyRevision": {
+          "type": "string"
+        },
+        "targetCatalogDigest": {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        },
+        "operationCatalogDigest": {
+          "$ref": "#/$defs/contracts.core.DigestRef"
+        }
+      },
+      "required": [
+        "snapshotFormatVersion",
+        "authorizationModelVersion",
+        "builtinPolicyRevision",
+        "targetCatalogDigest",
+        "operationCatalogDigest"
+      ]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/ForwardCursorPage(observability.FunctionLogEntry).schema.json",
+  "title": "contracts.core.ForwardCursorPage<contracts.observability.FunctionLogEntry>",
+  "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.FunctionLogEntry"
+      }
+    },
+    "nextCursor": {
+      "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hasMore": {
+      "description": "Whether there may be more rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.observability.FunctionLogEntry": {
+      "description": "One line of a Function's output.",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "description": "When the line was printed.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "executionId": {
+          "description": "The call the line belongs to.",
+          "type": "string"
+        },
+        "attempt": {
+          "description": "For a submitted call, the attempt that printed the line; each attempt\nhas its own lines. Exactly one of this and `assignmentId` is set.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "assignmentId": {
+          "description": "For a call that was waited for, the run that printed the line.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "versionId": {
+          "description": "The version of the Function that ran.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stream": {
+          "description": "Where the line went: `stdout`, `stderr`, or `system` for a line the\nplatform adds.",
+          "$ref": "#/$defs/contracts.observability.LogStream"
+        },
+        "sequence": {
+          "description": "The line's place among the lines of one run; with the call and the\nattempt or run it orders lines across pages.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "message": {
+          "description": "The text of the line.",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "Whether the line was too long and was cut.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "timestamp",
+        "executionId",
+        "stream",
+        "sequence",
+        "message",
+        "truncated"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.observability.LogStream": {
+      "type": "string",
+      "enum": [
+        "stdout",
+        "stderr",
+        "system"
+      ]
+    }
+  }
+}

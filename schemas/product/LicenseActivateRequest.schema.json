@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/product/LicenseActivateRequest.schema.json",
+  "title": "contracts.product.LicenseActivateRequest",
+  "description": "A one-time activation secret from the Vendor Portal. The instance sends\nit to its Vendor: the one its configuration names, otherwise the one its\nrelease names.",
+  "type": "object",
+  "properties": {
+    "activationSecret": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "activationSecret"
+  ]
+}

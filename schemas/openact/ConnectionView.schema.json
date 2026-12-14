@@ -1,0 +1,687 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/ConnectionView.schema.json",
+  "title": "contracts.openact.ConnectionView",
+  "description": "A connection as a read returns it.",
+  "type": "object",
+  "properties": {
+    "trn": {
+      "description": "The connection's TRN.",
+      "type": "string"
+    },
+    "resource": {
+      "description": "The connection's declaration.",
+      "$ref": "#/$defs/contracts.openact.OpenActConnectionResource"
+    },
+    "occurrence": {
+      "description": "The resource's UID and generation, from the same read as the\nresource. A caller that edits or deletes what it read sends this back\nas its precondition.",
+      "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+    },
+    "provider": {
+      "description": "The Provider `metadata.providerRef` names, with the name and icon to show\nfor it; absent when no Provider is named or it cannot be found.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.ProviderChip"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "createdAt": {
+      "description": "When the connection was created.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "updatedAt": {
+      "description": "When the connection was last changed.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "required": [
+    "trn",
+    "resource",
+    "occurrence",
+    "createdAt",
+    "updatedAt"
+  ],
+  "$defs": {
+    "contracts.openact.OpenActConnectionResource": {
+      "title": "Resource",
+      "description": "One declared resource: its service and kind, its metadata, and its spec.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "The version of the declaration format: `v1`.",
+          "type": "string",
+          "const": "v1"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "type": "string",
+          "const": "openact"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string",
+          "const": "connection"
+        },
+        "metadata": {
+          "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+        },
+        "spec": {
+          "$ref": "#/$defs/contracts.declarative.ConnectionSpec"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec"
+      ],
+      "additionalProperties": false
+    },
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.ConnectionSpec": {
+      "title": "ConnectionSpec",
+      "description": "Where an outside system is and how to reach it: the connector it uses (`variant`) and that connector's settings (`config`).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "http"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.HttpConnectionConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "postgresql"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.PostgresConnectionConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "sftp"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.SftpConnectionConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "smtp"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.openact.SmtpConnectionConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.openact.HttpConnectionConfig": {
+      "description": "Where an HTTP connection sends requests, and the headers, query and body\nfields every call through it carries.",
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "description": "The address every request starts from; an action's `path` is added to\nit. For example `https://httpbin.org`.",
+          "type": "string"
+        },
+        "requestBinding": {
+          "description": "Headers, query parameters and top-level body fields every call\nthrough this connection sends. They are applied after the action's, so\nfor the same name the connection's value wins. They may read `auth`,\nthe material a call passes.",
+          "$ref": "#/$defs/contracts.openact.HttpConnectionBindingSpec",
+          "default": {
+            "headers": {},
+            "query": {},
+            "body": {}
+          }
+        },
+        "followRedirects": {
+          "description": "Whether to follow HTTP redirects. A redirect to another origin, such\nas a signed download URL, carries the Action's own headers but none of\nthe Connection's parameters, no credential headers or cookies and no\nrequest body; a redirect that would resend the body there is not\nfollowed.",
+          "type": "boolean",
+          "default": true
+        },
+        "maxRedirects": {
+          "description": "The most redirects to follow in one call. Defaults to 10.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0,
+          "default": 10
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "baseUrl"
+      ]
+    },
+    "contracts.openact.HttpConnectionBindingSpec": {
+      "description": "The headers, query parameters and body fields a connection adds to every\ncall. Values work as in an action. A body field replaces the action's\ntop-level field of the same name whole; the two are not merged.",
+      "type": "object",
+      "properties": {
+        "headers": {
+          "description": "Headers to send, such as an `Authorization` header built from `auth`.\nA `null` value removes the header.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "query": {
+          "description": "Query parameters to send. A `null` value removes the parameter.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "body": {
+          "description": "Top-level body fields to set. A `null` value is sent as `null`.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.openact.PostgresConnectionConfig": {
+      "description": "A PostgreSQL database and the login each call reads from its credential.\n\nDeploying a Connection stores it; sessions are opened by calls.",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "Host name or IP address of the database server.",
+          "type": "string"
+        },
+        "port": {
+          "description": "TCP port; omitted means 5432.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 5432
+        },
+        "database": {
+          "description": "Database name.",
+          "type": "string"
+        },
+        "login": {
+          "description": "User name and password, each an expression over `auth`.",
+          "$ref": "#/$defs/contracts.openact.PostgresLogin"
+        },
+        "tls": {
+          "description": "Encryption and server identity; omitted means `verifyFull`.",
+          "$ref": "#/$defs/contracts.openact.PostgresTlsConfig",
+          "default": {
+            "mode": "verifyFull"
+          }
+        },
+        "connectTimeoutSecs": {
+          "description": "Longest time to obtain a session, waiting for an idle one and opening\na new one with TLS and login both counted; omitted means 5.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1,
+          "default": 5
+        },
+        "pool": {
+          "description": "Session reuse on each worker.",
+          "$ref": "#/$defs/contracts.openact.PostgresPoolConfig",
+          "default": {
+            "maxConnections": 4,
+            "idleTimeoutSecs": 60
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "database",
+        "login"
+      ]
+    },
+    "contracts.openact.PostgresLogin": {
+      "description": "The database login. Each value is an expression over `auth`, the\ncredential a call passes.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "description": "Database user, for example `{% auth.username %}`.",
+          "type": "string"
+        },
+        "password": {
+          "description": "Password, for example `{% auth.password %}`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "username",
+        "password"
+      ]
+    },
+    "contracts.openact.PostgresTlsConfig": {
+      "description": "How the connection to the database is encrypted, and which certificate\nauthorities are trusted.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "`verifyFull`, `require` or `disable`.",
+          "$ref": "#/$defs/contracts.openact.PostgresTlsMode",
+          "default": "verifyFull"
+        },
+        "caCertificates": {
+          "description": "PEM certificates of private CAs trusted in addition to the operating\nsystem store; only with `verifyFull`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.openact.PostgresTlsMode": {
+      "description": "Whether the connection to the database is encrypted, and whether the\nserver's certificate is checked.",
+      "oneOf": [
+        {
+          "title": "Verify full",
+          "description": "Encrypt and accept only a certificate that chains to the operating\nsystem store or `caCertificates` and names the host.",
+          "type": "string",
+          "const": "verifyFull"
+        },
+        {
+          "title": "Require",
+          "description": "Encrypt without checking the server certificate.",
+          "type": "string",
+          "const": "require"
+        },
+        {
+          "title": "Disable",
+          "description": "Connect in plain text.",
+          "type": "string",
+          "const": "disable"
+        }
+      ]
+    },
+    "contracts.openact.PostgresPoolConfig": {
+      "description": "How many database sessions each worker keeps open for reuse, and for how\nlong.",
+      "type": "object",
+      "properties": {
+        "maxConnections": {
+          "description": "Sessions one pool keeps on one worker; omitted means 4. Each worker\nkeeps a separate pool for each set of connection settings and login.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1,
+          "default": 4
+        },
+        "idleTimeoutSecs": {
+          "description": "Seconds a returned session stays open unused; omitted means 60.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1,
+          "default": 60
+        }
+      },
+      "additionalProperties": false
+    },
+    "contracts.openact.SftpConnectionConfig": {
+      "description": "An SFTP server, pinned to its host key, and the folder every action works\nin. The login is read from the credential a call passes.",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "The server's host name or IP address.",
+          "type": "string"
+        },
+        "port": {
+          "description": "The SSH port. Defaults to 22.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 22
+        },
+        "basePath": {
+          "description": "The folder every action works in, such as `/exports`. Every path an\naction names is relative to it and cannot leave it. It must start\nwith `/` and must not be `/` itself.",
+          "type": "string"
+        },
+        "timeoutSecs": {
+          "description": "Seconds to wait for the server to answer. Defaults to 30.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1,
+          "default": 30
+        },
+        "hostKeySha256": {
+          "description": "The SHA-256 fingerprint of the server's host key, as\n`ssh-keygen -lf - -E sha256` prints it: `SHA256:` and then 43\nbase64 characters. A server that shows another key is refused.",
+          "$ref": "#/$defs/contracts.openact.SftpHostKeySha256"
+        },
+        "login": {
+          "description": "The username and the password or private key, each an expression over\n`auth`, the credential a call passes.",
+          "$ref": "#/$defs/contracts.openact.SftpLogin"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "basePath",
+        "hostKeySha256",
+        "login"
+      ]
+    },
+    "contracts.openact.SftpHostKeySha256": {
+      "description": "The SHA-256 fingerprint of an SSH server's host key: `SHA256:` and then\nthe 43-character base64 digest without padding.",
+      "type": "string",
+      "pattern": "^SHA256:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]$"
+    },
+    "contracts.openact.SftpLogin": {
+      "description": "How to log in to the SFTP server: with a password or with a private key.\nEach value is an expression over `auth`, such as `{% auth.password %}`.",
+      "anyOf": [
+        {
+          "title": "Password",
+          "description": "Log in with a username and password.",
+          "type": "object",
+          "properties": {
+            "username": {
+              "description": "The username.",
+              "type": "string"
+            },
+            "password": {
+              "description": "The password.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "username",
+            "password"
+          ]
+        },
+        {
+          "title": "Private key",
+          "description": "Log in with a username and private key.",
+          "type": "object",
+          "properties": {
+            "username": {
+              "description": "The username.",
+              "type": "string"
+            },
+            "privateKey": {
+              "description": "Private key of an Ed25519, ECDSA or RSA key in the OpenSSH, PKCS#8,\nPKCS#1 or SEC1 PEM format or the PuTTY format. `ssh-keygen -p -f <key>`\nrewrites a key in the OpenSSH format.",
+              "type": "string"
+            },
+            "passphrase": {
+              "description": "Passphrase of an encrypted private key; an unencrypted key does not use it.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "username",
+            "privateKey"
+          ]
+        }
+      ]
+    },
+    "contracts.openact.SmtpConnectionConfig": {
+      "description": "The mail server an SMTP connection sends through, how to encrypt the\nconnection, and the default sender. The login, if any, is read from the\ncredential a call passes.",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "The mail server's host name or IP address.",
+          "type": "string"
+        },
+        "port": {
+          "description": "The server port. Defaults to 587; set 465 for `encryption: tls`.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535,
+          "default": 587
+        },
+        "encryption": {
+          "description": "How the connection is encrypted. Defaults to `startTls`.",
+          "$ref": "#/$defs/contracts.openact.EncryptionMode",
+          "default": "startTls"
+        },
+        "timeoutSecs": {
+          "description": "Seconds to wait for the server. Defaults to 30.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 1,
+          "default": 30
+        },
+        "defaultFrom": {
+          "description": "The sender address when a message sets no `from`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "defaultReplyTo": {
+          "description": "The reply address when a message sets no `replyTo`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "tlsCaCertificates": {
+          "description": "PEM certificates of private certificate authorities to trust for this\nserver, besides the usual ones. Only with `startTls` or `tls`.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "maxItems": 8
+        },
+        "login": {
+          "description": "The username and password, each an expression over `auth`, the\ncredential a call passes. Without it, mail is sent without signing\nin.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.openact.SmtpLogin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ]
+    },
+    "contracts.openact.EncryptionMode": {
+      "description": "How the connection to the mail server is encrypted.",
+      "oneOf": [
+        {
+          "title": "None",
+          "description": "No encryption; the login and the message travel in the clear.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "title": "STARTTLS",
+          "description": "Connect in the clear, then switch to TLS before signing in, usually\non port 587. A server that does not offer it is refused.",
+          "type": "string",
+          "const": "startTls"
+        },
+        {
+          "title": "TLS",
+          "description": "Use TLS from the start, usually on port 465.",
+          "type": "string",
+          "const": "tls"
+        }
+      ]
+    },
+    "contracts.openact.SmtpLogin": {
+      "description": "The SMTP login. Each value is an expression over `auth`, such as\n`{% auth.password %}`.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "description": "The username.",
+          "type": "string"
+        },
+        "password": {
+          "description": "The password.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "username",
+        "password"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.core.ProviderChip": {
+      "description": "A Provider as a resource shows it: its TRN, key, name and icon.",
+      "type": "object",
+      "properties": {
+        "trn": {
+          "description": "The Provider's TRN.",
+          "type": "string"
+        },
+        "key": {
+          "description": "The Provider's key, the last part of its TRN, such as `github`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "The Provider's name to show.",
+          "type": "string"
+        },
+        "iconUrl": {
+          "description": "The address of the Provider's icon; absent when it has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trn",
+        "key",
+        "label"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

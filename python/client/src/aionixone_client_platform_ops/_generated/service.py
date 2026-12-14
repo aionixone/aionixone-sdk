@@ -57,9 +57,9 @@ class PlatformOpsAuditResource:
     ) -> _types_core.ForwardCursorPage[_types_audit.AuditEventSummary]:
         """Query audit events
 
-        View tenant Audit activity
+        Find audit events by time, actor, resource, event type or result, a page at a time
 
-        Query commercial audit events through the audit query plane.
+        Find the tenant's audit events by time range, actor, resource, event type, source or result.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Product_CapabilityUnavailable`.
@@ -88,7 +88,9 @@ class PlatformOpsAuditResource:
     ) -> _types_audit.AuditEventDetail:
         """Read audit activity
 
-        Open Audit activity details
+        Read one audit event: who did what to which resource, and the result
+
+        Read one audit event: who did what to which resource, when, and the result. Its payload is read separately.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Audit_EventNotFound`, `Product_CapabilityUnavailable`.
@@ -127,6 +129,10 @@ class PlatformOpsAuditEvidenceResource:
     ) -> _types_audit.AuditEventPayload:
         """Read audit payload
 
+        Read the payload recorded with one audit event, unless retention has removed it
+
+        Read the payload recorded with one audit event. Once retention has removed it, only the event itself can be read.
+
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Audit_EventNotFound`, `Audit_PayloadShredded`, `Product_CapabilityUnavailable`.
 
@@ -164,7 +170,9 @@ class PlatformOpsAuditExportResource:
     ) -> _types_audit.AuditExportJobResponse:
         """Create audit export
 
-        Create a commercial audit export job.
+        Start an export of the audit events a selector matches; download it once it completes
+
+        Start an export of the audit events a selector matches, as a file in the format you choose, with or without each event's payload. Read the export until it has completed, then download it.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Product_CapabilityUnavailable`.
@@ -193,7 +201,9 @@ class PlatformOpsAuditExportResource:
     ) -> BinaryResponse[_types_audit.AuditExportArtifact]:
         """Download audit export
 
-        Download a commercial audit export artifact.
+        Download the file of a completed audit export
+
+        Download the file of an audit export that has completed.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Audit_ExportNotFound`, `Audit_ExportNotReady`, `Product_CapabilityUnavailable`.
@@ -222,14 +232,17 @@ class PlatformOpsAuditExportResource:
     ) -> _types_core.ForwardCursorPage[_types_audit.AuditExportJobResponse]:
         """List audit exports
 
-        List recoverable commercial audit export jobs.
+        List the tenant's audit exports, a page at a time
+
+        List the tenant's audit exports, a page at a time.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Product_CapabilityUnavailable`.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -255,8 +268,9 @@ class PlatformOpsAuditExportResource:
         Each page is one call with its own time budget and retries.
 
         Args:
-            limit: Page size, between one and the shared maximum.
-            cursor: Opaque cursor returned by the previous page.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
@@ -278,7 +292,9 @@ class PlatformOpsAuditExportResource:
     ) -> _types_audit.AuditExportJobResponse:
         """Read audit export
 
-        Read a commercial audit export job.
+        Read an audit export and whether it has completed
+
+        Read an audit export: what it selected and whether it has completed or failed.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Audit_ExportNotFound`, `Product_CapabilityUnavailable`.
@@ -315,7 +331,9 @@ class PlatformOpsAuditIntegrityResource:
     ) -> _types_audit.AuditIntegrityBounds:
         """Read audit integrity bounds
 
-        Read the retained tenant audit integrity verification bounds.
+        Read the range of audit sequence numbers that can be verified
+
+        Read the range of the tenant's audit sequence numbers that can still be checked for changes.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Product_CapabilityUnavailable`.
@@ -343,7 +361,9 @@ class PlatformOpsAuditIntegrityResource:
     ) -> _types_audit.AuditIntegrityVerifyResponse:
         """Verify audit integrity
 
-        Verify commercial audit integrity chain state.
+        Check that the audit events between two sequence numbers are unchanged since they were recorded
+
+        Check that the audit events between two sequence numbers are unchanged since they were recorded. Read the integrity bounds first for the range that can be checked.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Product_CapabilityUnavailable`.
@@ -378,9 +398,11 @@ class PlatformOpsHealthResource:
         *,
         timeout: float | None = None,
     ) -> _types_core.ObservabilityControlHealthResponse:
-        """Read observability control health
+        """Read observability health
 
-        Read observability control-plane health status.
+        Check the observability stores: whether each answers, and how long it keeps data
+
+        Check the observability stores: whether each answers, how long each keeps data, and whether every running process reports its metrics.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_ServiceUnavailable`, `Internal_SystemError`.
@@ -417,13 +439,16 @@ class PlatformOpsObservabilityResource:
     ) -> _types_core.BasicErrorSummaryResponse:
         """Read basic observability error summary
 
-        Count visible Error-level canonical log records retained in the bounded Core basic store. This is not a request or execution failure count.
+        Count the error-level entries you can see in the instance's own log files over the last 1 to 60 minutes
+
+        Count the error-level entries you can see in the instance's own log files over the last 1 to 60 minutes. It counts log entries, not failed requests or calls.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Observability_BasicWindowOutOfRange`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Observability_BasicWindowOutOfRange`, `Internal_Timeout`.
 
         Args:
-            window_minutes: The `windowMinutes` query parameter.
+            window_minutes: How many minutes back from now to count, from 1 to 60; absent counts
+                the last 60.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -445,13 +470,16 @@ class PlatformOpsObservabilityResource:
     ) -> _types_core.ErrorSummaryResponse:
         """Read observability error summary
 
-        Count visible Error-level canonical log records retained in the query window. This is not a request or execution failure count.
+        Count the error-level log entries you can see over a window
+
+        Count the error-level log entries you can see over a window. It counts log entries, not failed requests or calls.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            window_minutes: The `windowMinutes` query parameter.
+            window_minutes: How many minutes back from now to count; absent uses the instance's
+                default window.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -472,14 +500,14 @@ class PlatformOpsObservabilityResource:
         *,
         timeout: float | None = None,
     ) -> _types_observability.EventTimelineQueryResponse:
-        """Query Observed Telemetry Events
+        """Query diagnostic events
 
-        Query observability event timelines
+        Find the events recorded to help diagnose problems, by time, service, resource or execution
 
-        Query diagnostic Observed Telemetry Events through the platform query plane.
+        Find the events the platform recorded to help diagnose problems, by time range, service, resource or execution. For the history of a workflow or a resource, read the service that owns it.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -496,6 +524,68 @@ class PlatformOpsObservabilityResource:
             timeout=timeout,
         ))
 
+    def log_aggregate(
+        self,
+        body: _types_observability.LogAggregateQuery,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_observability.LogAggregateResponse:
+        """Count tenant logs
+
+        Count matching tenant logs by time and selected dimensions
+
+        Count matching logs in time buckets and request candidate counts for services and levels.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_observability.LogAggregateResponse", self._engine.call(
+            _catalog.PLATFORM_OPS_OBSERVABILITY_LOG_AGGREGATE,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
+    def log_group_query(
+        self,
+        body: _types_observability.LogGroupQuery,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_observability.LogGroupResponse:
+        """Group tenant logs
+
+        Group matching tenant logs before pagination
+
+        Page through matching groups in a fixed time window, newest activity first.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_observability.LogGroupResponse", self._engine.call(
+            _catalog.PLATFORM_OPS_OBSERVABILITY_LOG_GROUP_QUERY,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
     def log_query(
         self,
         body: _types_observability.LogQuery,
@@ -505,10 +595,12 @@ class PlatformOpsObservabilityResource:
     ) -> _types_observability.LogQueryResponse:
         """Query observability logs
 
-        Query historical observability logs through the platform query plane.
+        Find log entries by time, service, resource, execution, trace or text
+
+        Find log entries by time range, service, resource, execution, trace, level or text.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -525,6 +617,37 @@ class PlatformOpsObservabilityResource:
             timeout=timeout,
         ))
 
+    def log_tail(
+        self,
+        body: _types_observability.LogTailQuery,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_observability.LogTailResponse:
+        """Follow tenant logs
+
+        Follow arrivals in a bounded tenant log window
+
+        Read recent arrivals within a bounded window using a live watermark.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_observability.LogTailResponse", self._engine.call(
+            _catalog.PLATFORM_OPS_OBSERVABILITY_LOG_TAIL,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
     def metrics_summary_query(
         self,
         body: _types_core.MetricSummaryQuery,
@@ -534,7 +657,9 @@ class PlatformOpsObservabilityResource:
     ) -> _types_core.MetricSummaryResponse:
         """Query observability metrics summary
 
-        Query bounded observability metrics summaries through the platform query plane.
+        Summarize metrics over a window, broken down by the fields you choose
+
+        Summarize metrics over a time window, for one service or all, broken down by the fields you choose.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_MetricScopeUnsupported`, `Observability_MetricDimensionUnsupported`, `Product_CapabilityUnavailable`.
@@ -563,7 +688,9 @@ class PlatformOpsObservabilityResource:
     ) -> _types_core.ObservabilityPurgeResult:
         """Purge observability data
 
-        Execute bounded observability data cleanup through the platform query plane.
+        Delete the tenant's logs, events and summaries recorded before a time
+
+        Delete the tenant's logs, events and summaries recorded before a time, optionally for one service. Traces and metrics are not deleted; their stores remove them when they expire. Needs an external log store: the instance's own log files cannot be purged.
 
         Replay: not declared; an attempt with an unknown result is not retried.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_PurgeSelectorUnbounded`.
@@ -592,16 +719,17 @@ class PlatformOpsObservabilityResource:
     ) -> _types_core.TopErrorCodesResponse:
         """Read top observability error codes
 
-        Read observability top error codes
+        List the error codes log entries carried most often over a window
 
-        Read the highest-frequency observability error codes.
+        List the error codes log entries carried most often over a window, most frequent first.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Product_CapabilityUnavailable`.
 
         Args:
-            window_minutes: The `windowMinutes` query parameter.
-            limit: The `limit` query parameter.
+            window_minutes: How many minutes back from now to count; absent uses the instance's
+                default window.
+            limit: How many codes to return, most frequent first; at least 1.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -624,7 +752,9 @@ class PlatformOpsObservabilityResource:
     ) -> _types_observability.TraceQueryResponse:
         """Query observability traces
 
-        Query historical observability traces through the platform query plane.
+        Find traces by time, service, resource, request or execution
+
+        Find traces by time range, service, resource, request or execution.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`.
@@ -653,7 +783,9 @@ class PlatformOpsObservabilityResource:
     ) -> _types_observability.TraceSpanQueryResponse:
         """Query visible spans of one trace
 
-        Return a bounded, authorized portion of a sampled trace, including parent and causal links.
+        Read the steps of one trace that you may see
+
+        Read the steps of one trace that you may see, up to a limit, with each step's parent and links. Sampling or the time window can leave steps out.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`.
@@ -690,7 +822,9 @@ class PlatformOpsProductCapabilityResource:
     ) -> _types_product.ProductCapabilitiesResponse:
         """List Product capabilities
 
-        List principal-safe Product module capabilities
+        List the product's modules: whether the License includes each, whether it is running, and its features
+
+        List the product's modules: whether the License includes each, whether it is running and can serve, and its features.
 
         Replay: has no effect; retried after an attempt with an unknown result.
         Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_SystemError`.

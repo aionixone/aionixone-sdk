@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/AccessRequirementSet.schema.json",
+  "title": "contracts.core.AccessRequirementSet",
+  "description": "The permissions the account a resource runs as needs for what its\ndeclaration does. It lists what the declaration needs, not what the\naccount is granted now.",
+  "type": "object",
+  "properties": {
+    "suggestedSubject": {
+      "description": "The default account of this resource.",
+      "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+    },
+    "suggestedPolicy": {
+      "description": "A name for the access policy that grants these permissions to that\naccount. Like the account's, it is made from the resource's TRN, so\nthe same resource always gets the same names.",
+      "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.AccessRequirement"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "suggestedSubject",
+    "suggestedPolicy",
+    "requirements"
+  ],
+  "$defs": {
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.AccessRequirement": {
+      "description": "One permission the resource's account needs: an operation, the resource\nit is needed on, and the part of the declaration that needs it.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "description": "The operation the account must be allowed to run.",
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "target": {
+          "$ref": "#/$defs/contracts.core.AccessRequirementTarget"
+        },
+        "origin": {
+          "$ref": "#/$defs/contracts.core.AccessOrigin"
+        },
+        "via": {
+          "$ref": "#/$defs/contracts.core.AccessRequirementVia"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "target",
+        "origin",
+        "via"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.AccessRequirementTarget": {
+      "description": "The resource a permission is needed on.",
+      "oneOf": [
+        {
+          "description": "One resource, named by its TRN without a version, even when the\ndeclaration names one version of it.",
+          "type": "object",
+          "properties": {
+            "trn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "kind": {
+              "type": "string",
+              "const": "exact"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trn"
+          ]
+        },
+        {
+          "description": "A resource known only when the call runs.",
+          "type": "object",
+          "properties": {
+            "expression": {
+              "description": "The expression that gives the resource. Absent when the\noperation takes it from its input.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "dynamic"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "No resource is named: the permission is for the operation itself.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "operationScoped"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.AccessOrigin": {
+      "description": "The part of the resource's declaration that needs the permission.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "The field that makes the call, such as `target` or `tools[*]`.",
+          "type": "string"
+        },
+        "step": {
+          "description": "The name of the workflow step that makes the call, when the call is\ninside a workflow definition.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Where exactly the call is written, as a JSON Pointer: the step in the\ndefinition, or the entry of a list such as `/tools/0`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "field"
+      ]
+    },
+    "contracts.core.AccessRequirementVia": {
+      "description": "Why the permission is needed.",
+      "oneOf": [
+        {
+          "description": "The declaration calls the operation itself.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "direct"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "description": "Another operation the declaration calls needs it too, such as a\ncall that also reads the credential it names.",
+          "type": "object",
+          "properties": {
+            "operationId": {
+              "description": "The operation the declaration calls.",
+              "$ref": "#/$defs/contracts.core.OperationId"
+            },
+            "sameAsPrimary": {
+              "description": "Whether the permission is needed on the same resource as that\noperation.",
+              "type": "boolean"
+            },
+            "kind": {
+              "type": "string",
+              "const": "secondary"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "operationId",
+            "sameAsPrimary"
+          ]
+        }
+      ]
+    }
+  }
+}

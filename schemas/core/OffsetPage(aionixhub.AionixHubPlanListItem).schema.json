@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(aionixhub.AionixHubPlanListItem).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.aionixhub.AionixHubPlanListItem>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubPlanListItem"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubPlanListItem": {
+      "description": "One deployment in a package's deployment list.",
+      "type": "object",
+      "properties": {
+        "basedOn": {
+          "description": "The plan this one was planned again from; absent for a plan made from\nthe package's manifest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trn": {
+          "description": "The deployment's TRN.",
+          "type": "string"
+        },
+        "planId": {
+          "type": "string"
+        },
+        "operationId": {
+          "description": "The ID of the run that started this plan; absent until it starts.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "number": {
+          "description": "The deployment's number within its package: #1, #2, ...",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "action": {
+          "description": "`apply` to deploy the package, `delete` to remove it.",
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationAction"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubDeploymentStatus"
+        },
+        "previousReleaseVersion": {
+          "description": "The release deployed when this plan was made.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "releaseVersion": {
+          "description": "The release this deployment publishes when it succeeds.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "destructive": {
+          "description": "`true` when a step deletes a resource.",
+          "type": "boolean"
+        },
+        "summary": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubPlanSummary"
+        },
+        "stepCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "completedStepCount": {
+          "description": "Steps that have completed; zero before the deployment starts.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "startedAt": {
+          "description": "When the deployment started; absent before it starts.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endedAt": {
+          "description": "When the deployment ended; absent until it ends.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "createdBy": {
+          "description": "Who made the plan.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trn",
+        "planId",
+        "number",
+        "action",
+        "status",
+        "destructive",
+        "summary",
+        "stepCount",
+        "completedStepCount",
+        "createdAt",
+        "createdBy"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationAction": {
+      "description": "Whether an operation writes (`apply`) or deletes (`delete`). A package's\n`delete` removes every resource the package manages, then the package.",
+      "type": "string",
+      "enum": [
+        "apply",
+        "delete"
+      ]
+    },
+    "contracts.aionixhub.AionixHubDeploymentStatus": {
+      "description": "Where a deployment stands: `pending` (planned and waiting to start),\n`no_changes` (nothing to change), `running`, `cancelling`, or finished as\n`succeeded`, `failed` or `cancelled`.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "no_changes",
+        "running",
+        "cancelling",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "contracts.aionixhub.AionixHubPlanSummary": {
+      "description": "How many resources a deployment creates, updates, deletes and leaves\nunchanged.",
+      "type": "object",
+      "properties": {
+        "createCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "updateCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "deleteCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "unchangedCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "createCount",
+        "updateCount",
+        "deleteCount",
+        "unchangedCount"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

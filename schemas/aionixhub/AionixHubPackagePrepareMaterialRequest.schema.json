@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubPackagePrepareMaterialRequest.schema.json",
+  "title": "contracts.aionixhub.AionixHubPackagePrepareMaterialRequest",
+  "description": "Get ready to upload the files of one resource of a saved plan.",
+  "type": "object",
+  "properties": {
+    "planId": {
+      "description": "The saved plan.",
+      "type": "string"
+    },
+    "resourceKey": {
+      "description": "The resource, by its key in the manifest.",
+      "$ref": "#/$defs/contracts.aionixhub.LocalResourceKey"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "planId",
+    "resourceKey"
+  ],
+  "$defs": {
+    "contracts.aionixhub.LocalResourceKey": {
+      "description": "The key of a resource in a package manifest, such as `summary`: a lowercase letter, then up to 63 lowercase letters, digits or `_` (`^[a-z][a-z0-9_]{0,63}$`). Plans and errors name the resource by it.",
+      "type": "string"
+    }
+  }
+}

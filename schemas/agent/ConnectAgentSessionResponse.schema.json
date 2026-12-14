@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ConnectAgentSessionResponse.schema.json",
+  "title": "contracts.agent.ConnectAgentSessionResponse",
+  "description": "How to open the session: the WebSocket path and a token that opens it.",
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "description": "The new session's ID.",
+      "type": "string"
+    },
+    "websocketPath": {
+      "description": "The path to open the WebSocket on.",
+      "type": "string"
+    },
+    "connectToken": {
+      "description": "A short-lived token that opens the WebSocket once.",
+      "type": "string"
+    },
+    "expiresAt": {
+      "description": "When the token stops working.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "sessionId",
+    "websocketPath",
+    "connectToken"
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/AgentToolStatisticsResponse.schema.json",
+  "title": "contracts.agent.AgentToolStatisticsResponse",
+  "description": "The tool calls of a window, read apart from the Turn statistics. Giving\nboth requests the same `end` makes them cover the same time; they are\nstill two reads, so a call recorded in between shows in one only.",
+  "type": "object",
+  "properties": {
+    "retention": {
+      "$ref": "#/$defs/contracts.governance.StatisticsRetention"
+    },
+    "window": {
+      "$ref": "#/$defs/contracts.governance.StatisticsWindow"
+    },
+    "computedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.agent.AgentToolFigures"
+      }
+    },
+    "toolsTruncated": {
+      "description": "More tools ran than `tools` lists; these rows cannot give a global rate.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "retention",
+    "window",
+    "computedAt",
+    "tools",
+    "toolsTruncated"
+  ],
+  "$defs": {
+    "contracts.governance.StatisticsRetention": {
+      "description": "How long run history is kept, which limits the windows statistics can\ncover.",
+      "type": "object",
+      "properties": {
+        "retentionSeconds": {
+          "description": "How long run history is kept, in seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "availableWindows": {
+          "description": "The windows that fit in it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.governance.StatisticsWindowKind"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "retentionSeconds",
+        "availableWindows"
+      ]
+    },
+    "contracts.governance.StatisticsWindowKind": {
+      "description": "How far back statistics look from the query's `end`, and the slices its\ntrend is split into.",
+      "oneOf": [
+        {
+          "description": "24 hours in 24 one-hour buckets.",
+          "type": "string",
+          "const": "last_24h"
+        },
+        {
+          "description": "7 days in 28 six-hour buckets.",
+          "type": "string",
+          "const": "last_7d"
+        },
+        {
+          "description": "30 days in 30 one-day buckets.",
+          "type": "string",
+          "const": "last_30d"
+        }
+      ]
+    },
+    "contracts.governance.StatisticsWindow": {
+      "description": "The span of time the figures cover.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The window asked for.",
+          "$ref": "#/$defs/contracts.governance.StatisticsWindowKind"
+        },
+        "start": {
+          "description": "Where the window starts.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "Where the window ends: the query's `end`, or the time of the query.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "bucketSeconds": {
+          "description": "How long each slice of the trend is, in seconds.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "start",
+        "end",
+        "bucketSeconds"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.agent.AgentToolFigures": {
+      "description": "The calls of one tool recorded in the window, by result.",
+      "type": "object",
+      "properties": {
+        "toolName": {
+          "type": "string"
+        },
+        "operationId": {
+          "description": "The operation the tool calls; none for a built-in tool.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resourceRef": {
+          "description": "The resource the tool is bound to, if it names one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "succeeded": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "notExecuted": {
+          "description": "Calls that never ran, such as a call whose approval was rejected.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unknown": {
+          "description": "Calls that started and whose end the Agent could not confirm.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "failureRate": {
+          "description": "`failed / (succeeded + failed)`; none without a known result.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "toolName",
+        "total",
+        "succeeded",
+        "failed",
+        "notExecuted",
+        "unknown"
+      ]
+    }
+  }
+}

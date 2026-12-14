@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/openact/OpenActValidationResponse.schema.json",
+  "title": "contracts.openact.OpenActValidationResponse",
+  "description": "The answer to a check that passed: the call would be accepted.",
+  "type": "object",
+  "properties": {
+    "targetTrn": {
+      "description": "The action or MCP tool that was checked.",
+      "type": "string"
+    },
+    "workloadKind": {
+      "description": "What would be called: `openact.action.execution` for an action,\n`openact.mcp-tool.execution` for an MCP tool.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "targetTrn",
+    "workloadKind"
+  ]
+}

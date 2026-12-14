@@ -16,7 +16,9 @@ export type ProviderhubProviderIconReadResponse = BinaryResponse<ProviderIconRea
 /** The query of `providerhub.provider.icon_read`, by wire names. */
 export interface ProviderhubProviderIconReadQuery {
   /**
-   * Exact canonical content digest embedded in the Provider chip URL.
+   * The icon's digest: `sha256:` and the hex SHA-256 of the icon's bytes,
+   * as the icon URL carries it. A digest that is not the Provider's
+   * current icon is not found.
    */
   readonly digest: string;
 }
@@ -27,23 +29,23 @@ export type ProviderhubProviderListResponse = OffsetPage<ProviderListItem>;
 /** The query of `providerhub.provider.list`, by wire names. */
 export interface ProviderhubProviderListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the provider's tags; every selector must match.
+   * A tag to look for in the provider's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }

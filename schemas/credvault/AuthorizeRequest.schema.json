@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/AuthorizeRequest.schema.json",
+  "title": "CredVaultAuthorizeRequest",
+  "description": "Starts a browser sign-in for the OAuth2Authorization named in the path.",
+  "type": "object",
+  "properties": {
+    "redirectUri": {
+      "description": "Where the provider sends the browser back after sign-in. Omit it to\nuse the platform's callback address. Either way the OAuth2Client's\n`redirectUris` must allow it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state": {
+      "description": "Any value of yours, handed back unchanged as `userState` when the\nsign-in completes. It is not sent to the provider.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

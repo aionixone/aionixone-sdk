@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/objectstore/BucketRetentionStatus.schema.json",
+  "title": "contracts.objectstore.BucketRetentionStatus",
+  "description": "The progress of the bucket's latest apply of its expiry rules.",
+  "type": "object",
+  "properties": {
+    "latest": {
+      "description": "The latest apply; absent until the bucket's rules are first applied.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.objectstore.BucketRetentionProgress"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.objectstore.BucketRetentionProgress": {
+      "description": "The bucket's latest apply of its expiry rules to the objects it holds. The\nnext apply replaces it.",
+      "type": "object",
+      "properties": {
+        "selection": {
+          "description": "The selection applied.",
+          "$ref": "#/$defs/contracts.objectstore.BucketRetentionSelection"
+        },
+        "state": {
+          "description": "Where the apply stands.",
+          "$ref": "#/$defs/contracts.objectstore.BucketRetentionState"
+        },
+        "startedAt": {
+          "description": "When the apply started.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "updatedAt": {
+          "description": "When it last made progress or changed state.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "affectedObjects": {
+          "description": "How many objects' deadlines it has changed so far.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "state",
+        "startedAt",
+        "updatedAt",
+        "affectedObjects"
+      ]
+    },
+    "contracts.objectstore.BucketRetentionSelection": {
+      "description": "Which objects of a bucket to bring under its current expiry rules, for a\npreview and then an apply with the same body. It names the bucket's\ndeclaration as it is now, so a change to the declaration, or deleting and\ncreating the bucket again, makes it out of date.",
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "description": "The bucket's UID and generation, as `bucket-read` returns them in\n`occurrence`.",
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "prefix": {
+          "description": "Only objects whose key is under this prefix, written as whole path\nsegments without a trailing `/`; absent covers the whole bucket.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "occurrence"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.objectstore.BucketRetentionState": {
+      "oneOf": [
+        {
+          "description": "The apply is still going through the bucket's objects.",
+          "type": "string",
+          "const": "running"
+        },
+        {
+          "description": "Every selected object has its new deadline.",
+          "type": "string",
+          "const": "completed"
+        },
+        {
+          "description": "The bucket's declaration changed while it ran, which stopped it;\nobjects it had already reached keep their new deadlines.",
+          "type": "string",
+          "const": "superseded"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

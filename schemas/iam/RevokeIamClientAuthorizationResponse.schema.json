@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/RevokeIamClientAuthorizationResponse.schema.json",
+  "title": "contracts.iam.RevokeIamClientAuthorizationResponse",
+  "description": "When a client authorization ended. Revoking one that had ended answers\nwith the time it first did.",
+  "type": "object",
+  "properties": {
+    "revokedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "revokedAt"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/worker/ObservedPage(worker.SlotView).schema.json",
+  "title": "contracts.worker.ObservedPage<contracts.worker.SlotView>",
+  "description": "One page of a list, as the list stood at `snapshotAt`. Every later page\nread with its cursor shows the list as it stood at that same time.",
+  "type": "object",
+  "properties": {
+    "snapshotAt": {
+      "description": "The time the first page was read; every page shows the list as it\nstood then.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.worker.SlotView%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "snapshotAt",
+    "page"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ForwardCursorPage<contracts.worker.SlotView>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.worker.SlotView"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.worker.SlotView": {
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "$ref": "#/$defs/contracts.worker.SlotId"
+        },
+        "occurrenceId": {
+          "$ref": "#/$defs/contracts.worker.OccurrenceId"
+        },
+        "slotKey": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/contracts.worker.SlotState"
+        },
+        "stateVersion": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "registeredAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "readyAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "drainedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "terminalAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "terminalReasonCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "slotId",
+        "occurrenceId",
+        "slotKey",
+        "state",
+        "stateVersion",
+        "registeredAt"
+      ]
+    },
+    "contracts.worker.SlotId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.OccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.SlotState": {
+      "type": "string",
+      "enum": [
+        "registering",
+        "ready",
+        "draining",
+        "drained",
+        "lost",
+        "disabled"
+      ]
+    }
+  }
+}

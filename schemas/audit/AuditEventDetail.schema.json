@@ -1,0 +1,942 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/audit/AuditEventDetail.schema.json",
+  "title": "contracts.audit.AuditEventDetail",
+  "description": "One audit event in full: what happened, who did it and to what, and the\nevidence that it is intact. Its payload is read separately, with\n`audit-evidence-event-payload-read`.",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "$ref": "#/$defs/contracts.core.EventId"
+    },
+    "eventType": {
+      "$ref": "#/$defs/contracts.audit.AuditEventType"
+    },
+    "factClass": {
+      "$ref": "#/$defs/contracts.audit.AuditFactClass"
+    },
+    "result": {
+      "$ref": "#/$defs/contracts.audit.AuditResultKind"
+    },
+    "tenant": {
+      "$ref": "#/$defs/contracts.core.TenantId"
+    },
+    "actors": {
+      "$ref": "#/$defs/contracts.audit.AuditRequestActors"
+    },
+    "source": {
+      "$ref": "#/$defs/contracts.audit.AuditSourceRef"
+    },
+    "resource": {
+      "$ref": "#/$defs/contracts.audit.AuditResourceRef"
+    },
+    "canonicalTarget": {
+      "type": "string"
+    },
+    "relatedResources": {
+      "description": "Other resources the event refers to; listed while its payload is\nkept.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.audit.AuditResourceLink"
+      }
+    },
+    "occurredAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "receivedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "requestId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.RequestId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "traceId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.TraceId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "correlationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "integrity": {
+      "$ref": "#/$defs/contracts.audit.AuditEventIntegrityEvidence"
+    },
+    "payload": {
+      "$ref": "#/$defs/contracts.audit.AuditEventPayloadEvidence"
+    },
+    "retention": {
+      "$ref": "#/$defs/contracts.audit.AuditEventRetentionEvidence"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "eventType",
+    "factClass",
+    "result",
+    "tenant",
+    "actors",
+    "source",
+    "resource",
+    "canonicalTarget",
+    "relatedResources",
+    "occurredAt",
+    "receivedAt",
+    "integrity",
+    "payload",
+    "retention"
+  ],
+  "$defs": {
+    "contracts.core.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.audit.AuditEventType": {
+      "type": "string"
+    },
+    "contracts.audit.AuditFactClass": {
+      "description": "What kind of activity an audit event records. Studio's **View** shows\n`resource_changed` and `governed_execution` as business activity, and the\nothers as security, audit access and audit administration.",
+      "type": "string",
+      "enum": [
+        "resource_changed",
+        "governed_execution",
+        "security_action",
+        "audit_access",
+        "audit_administration"
+      ]
+    },
+    "contracts.audit.AuditResultKind": {
+      "description": "How the audited operation ended: it succeeded, was denied, or failed.",
+      "type": "string",
+      "enum": [
+        "success",
+        "denied",
+        "failed"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.audit.AuditRequestActors": {
+      "description": "Who performed an audited operation: who it ran as, and how the call\nreached it.",
+      "type": "object",
+      "properties": {
+        "effective": {
+          "description": "Who the operation ran as.",
+          "$ref": "#/$defs/contracts.principal.Principal"
+        },
+        "origin": {
+          "description": "Where the call came from: a signed-in person or program, or a\nplatform process.",
+          "$ref": "#/$defs/contracts.principal.CallProvenance"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "effective",
+        "origin"
+      ]
+    },
+    "contracts.principal.Principal": {
+      "description": "Who did something: a user, a service account, or a process of the\nplatform itself. It names them, never how they signed in.",
+      "oneOf": [
+        {
+          "description": "A user.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "user"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.UserPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        },
+        {
+          "description": "A service account.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "service_account"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.ServiceAccountPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        },
+        {
+          "description": "A process of the platform itself.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "process"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.ProcessPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        }
+      ]
+    },
+    "contracts.principal.UserPrincipal": {
+      "description": "A user: which user, and which account it was exactly.",
+      "type": "object",
+      "properties": {
+        "identity": {
+          "description": "Which user: a platform user, or a user of one organization.",
+          "$ref": "#/$defs/contracts.principal.UserIdentity"
+        },
+        "state": {
+          "description": "The user's UID and security epoch.",
+          "$ref": "#/$defs/contracts.principal.PrincipalSecurityState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "state"
+      ]
+    },
+    "contracts.principal.UserIdentity": {
+      "description": "A user by its ID: a platform user, who manages the instance itself, or a user of one organization, given with the organization's tenant ID.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "authority": {
+              "const": "platform"
+            },
+            "userId": {
+              "$ref": "#/$defs/contracts.core.UserId"
+            }
+          },
+          "required": [
+            "authority",
+            "userId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "authority": {
+              "const": "tenant"
+            },
+            "tenantId": {
+              "$ref": "#/$defs/contracts.core.TenantId"
+            },
+            "userId": {
+              "$ref": "#/$defs/contracts.core.UserId"
+            }
+          },
+          "required": [
+            "authority",
+            "tenantId",
+            "userId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.principal.PrincipalSecurityState": {
+      "description": "Which account it was exactly: its UID, which an account deleted and\ncreated again under the same name does not share, and its security epoch.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "description": "The account's UID.",
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "securityEpoch": {
+          "$ref": "#/$defs/contracts.principal.SecurityEpoch"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "securityEpoch"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.principal.SecurityEpoch": {
+      "description": "A number that goes up each time the account's sign-ins are revoked, such\nas when its password changes or it is disabled. What was issued before\nthat stops working.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "contracts.principal.ServiceAccountPrincipal": {
+      "description": "A service account: its organization, its ID, and which account it was\nexactly.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "description": "The tenant ID of the organization the service account belongs to.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "serviceAccountId": {
+          "description": "The service account's ID, which is its name, such as `orders/runner`.",
+          "$ref": "#/$defs/contracts.core.ServiceAccountId"
+        },
+        "state": {
+          "description": "The service account's UID and security epoch.",
+          "$ref": "#/$defs/contracts.principal.PrincipalSecurityState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "serviceAccountId",
+        "state"
+      ]
+    },
+    "contracts.core.ServiceAccountId": {
+      "description": "The ID of a service account: its name, such as `orders/runner`.",
+      "type": "string"
+    },
+    "contracts.principal.ProcessPrincipal": {
+      "description": "A process of the platform itself, such as a worker: what it works for,\nwhich part of the platform it is, and which process it was exactly.",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "description": "What the process works for: the whole instance, or one organization.",
+          "$ref": "#/$defs/contracts.principal.ProcessScope"
+        },
+        "localIdentity": {
+          "description": "Which part of the platform the process is.",
+          "$ref": "#/$defs/contracts.principal.PlatformProcessIdentity"
+        },
+        "state": {
+          "description": "The process's UID and security epoch.",
+          "$ref": "#/$defs/contracts.principal.PrincipalSecurityState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "localIdentity",
+        "state"
+      ]
+    },
+    "contracts.principal.ProcessScope": {
+      "description": "What a platform process works for: the whole instance, or one\norganization in it.",
+      "oneOf": [
+        {
+          "description": "The whole instance.",
+          "type": "object",
+          "properties": {
+            "deployment_id": {
+              "$ref": "#/$defs/contracts.core.DeploymentId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "deployment"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "deployment_id"
+          ]
+        },
+        {
+          "description": "One organization in the instance.",
+          "type": "object",
+          "properties": {
+            "deployment_id": {
+              "$ref": "#/$defs/contracts.core.DeploymentId"
+            },
+            "tenant_id": {
+              "$ref": "#/$defs/contracts.core.TenantId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "tenant"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "deployment_id",
+            "tenant_id"
+          ]
+        }
+      ]
+    },
+    "contracts.core.DeploymentId": {
+      "description": "The ID of an AionixOne instance, given when the instance is first set up.",
+      "type": "string"
+    },
+    "contracts.principal.PlatformProcessIdentity": {
+      "description": "Which part of the platform a process is: its component, such as\n`control-api`, and its kind. It stays the same when the process restarts.",
+      "type": "object",
+      "properties": {
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.principal.PlatformProcessKind"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "componentId",
+        "kind"
+      ]
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.principal.PlatformProcessKind": {
+      "description": "The kind of a platform process: `control-api`, `worker`, `runtime`,\n`local-operator` or `supervisor`.",
+      "type": "string",
+      "enum": [
+        "control-api",
+        "worker",
+        "runtime",
+        "local-operator",
+        "supervisor"
+      ]
+    },
+    "contracts.principal.CallProvenance": {
+      "description": "What started a chain of calls: a person or program that signed in, a\ntrigger, or the platform itself. It says where the calls came from; it\nnever grants access.",
+      "oneOf": [
+        {
+          "description": "A person or program that signed in.",
+          "type": "object",
+          "properties": {
+            "principal": {
+              "description": "Who signed in.",
+              "$ref": "#/$defs/contracts.principal.IdentityPrincipal"
+            },
+            "kind": {
+              "type": "string",
+              "const": "identity"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "principal"
+          ]
+        },
+        {
+          "description": "A trigger: a schedule, a webhook or a polling trigger.",
+          "type": "object",
+          "properties": {
+            "trigger": {
+              "description": "The trigger, by its TRN, UID and generation.",
+              "$ref": "#/$defs/contracts.authn.ExactResourceOccurrence"
+            },
+            "configuredBy": {
+              "description": "Who set the trigger up.",
+              "$ref": "#/$defs/contracts.principal.IdentityPrincipal"
+            },
+            "kind": {
+              "type": "string",
+              "const": "scheduled"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "trigger",
+            "configuredBy"
+          ]
+        },
+        {
+          "description": "A platform process acting on its own.",
+          "type": "object",
+          "properties": {
+            "component": {
+              "description": "The process's component, such as `aionixfn.worker.execute`.",
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "platform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "component"
+          ]
+        }
+      ]
+    },
+    "contracts.principal.IdentityPrincipal": {
+      "description": "Who did something, where only a user or a service account can: never a\nprocess of the platform.",
+      "oneOf": [
+        {
+          "description": "A user.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "user"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.UserPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        },
+        {
+          "description": "A service account.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "service_account"
+            },
+            "principal": {
+              "$ref": "#/$defs/contracts.principal.ServiceAccountPrincipal"
+            }
+          },
+          "required": [
+            "kind",
+            "principal"
+          ]
+        }
+      ]
+    },
+    "contracts.authn.ExactResourceOccurrence": {
+      "description": "One resource exactly: the parts of its TRN, and its UID and generation,\nso it is never taken for a resource deleted and created again under the\nsame name.",
+      "type": "object",
+      "properties": {
+        "resource": {
+          "description": "The parts of the resource's TRN.",
+          "$ref": "#/$defs/contracts.core.TenantResourceComponents"
+        },
+        "occurrence": {
+          "description": "The resource's UID and generation.",
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "occurrence"
+      ]
+    },
+    "contracts.core.TenantResourceComponents": {
+      "description": "The TRN of an organization's resource, given as its parts: tenant ID,\nservice, kind of resource, name and, for one version, the version.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "description": "The organization's tenant ID, such as `test0001`.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string"
+        },
+        "localIdentity": {
+          "description": "The resource's name, such as `orders/currency`; absent when the\nresource is the organization itself, as in\n`trn:iam:tenant:test0001:tenant`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualifier": {
+          "description": "The version, such as `v3`, when the TRN names one version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tenantId",
+        "service",
+        "resourceType"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.audit.AuditSourceRef": {
+      "description": "The operation an audit event records.",
+      "type": "object",
+      "properties": {
+        "domain": {
+          "description": "The service or platform area the operation belongs to.",
+          "$ref": "#/$defs/contracts.operation.OperationDomainId"
+        },
+        "operationId": {
+          "description": "The operation, such as `aionixhub.resource.apply`.",
+          "$ref": "#/$defs/contracts.core.OperationId"
+        }
+      },
+      "required": [
+        "domain",
+        "operationId"
+      ]
+    },
+    "contracts.operation.OperationDomainId": {
+      "description": "The part of the platform an operation belongs to: one service, or a part\nof the platform as a whole.",
+      "oneOf": [
+        {
+          "description": "An operation of a service; `namespace` names the service, such as\n`stepflow`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "service"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.core.AionixService"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        },
+        {
+          "description": "An operation of the platform as a whole; `namespace` names the part,\nsuch as `license`.",
+          "type": "object",
+          "properties": {
+            "family": {
+              "type": "string",
+              "const": "platform"
+            },
+            "namespace": {
+              "$ref": "#/$defs/contracts.operation.PlatformDomainId"
+            }
+          },
+          "required": [
+            "family",
+            "namespace"
+          ]
+        }
+      ]
+    },
+    "contracts.operation.PlatformDomainId": {
+      "description": "A part of the platform that is not one service: `worker`,\n`platform-identity` (platform users and sign-in), `observability` (logs,\ntraces and metrics) or `license`.",
+      "type": "string",
+      "enum": [
+        "worker",
+        "platform-identity",
+        "observability",
+        "license"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.audit.AuditResourceRef": {
+      "description": "What an audit event is about: one resource, a group of resources, or\nsomething that is not a tenant's resource.",
+      "oneOf": [
+        {
+          "description": "One resource.",
+          "type": "object",
+          "properties": {
+            "occurrence": {
+              "description": "The resource, by its TRN, UID and generation, so a resource deleted\nand created again under the same name is told apart.",
+              "$ref": "#/$defs/contracts.authn.ExactResourceOccurrence"
+            },
+            "kind": {
+              "type": "string",
+              "const": "exact_occurrence"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "occurrence"
+          ]
+        },
+        {
+          "description": "A group of resources, such as a tenant's.",
+          "type": "object",
+          "properties": {
+            "canonicalTarget": {
+              "description": "What the group is, such as `trn:iam:tenant:test0001:tenant`.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "collection"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "canonicalTarget"
+          ]
+        },
+        {
+          "description": "Something that is not a tenant's resource, such as the License, the\nplatform's accounts or a Worker.",
+          "type": "object",
+          "properties": {
+            "canonicalTarget": {
+              "description": "What it is.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "trust_boundary"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "canonicalTarget"
+          ]
+        }
+      ]
+    },
+    "contracts.audit.AuditResourceLink": {
+      "description": "A resource an audit event refers to, with its TRN ready to link to. Use\n`canonicalTarget` as it is, rather than building a TRN from `resource`.",
+      "type": "object",
+      "properties": {
+        "resource": {
+          "description": "The parts of the resource's TRN.",
+          "$ref": "#/$defs/contracts.core.TenantResourceComponents"
+        },
+        "canonicalTarget": {
+          "description": "The resource's TRN, such as\n`trn:objectstore:tenant:test0001:bucket/order-exports`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "canonicalTarget"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.TraceId": {
+      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+      "type": "string"
+    },
+    "contracts.audit.AuditEventIntegrityEvidence": {
+      "type": "object",
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "previousDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "integrityDigest": {
+          "type": "string"
+        },
+        "eventDigest": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "integrityDigest",
+        "eventDigest"
+      ]
+    },
+    "contracts.audit.AuditEventPayloadEvidence": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/contracts.audit.AuditPayloadState"
+        },
+        "schema": {
+          "$ref": "#/$defs/contracts.audit.AuditPayloadSchemaIdentity"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "shreddedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "schema",
+        "digest",
+        "sizeBytes"
+      ]
+    },
+    "contracts.audit.AuditPayloadState": {
+      "type": "string",
+      "enum": [
+        "available",
+        "shredded"
+      ]
+    },
+    "contracts.audit.AuditPayloadSchemaIdentity": {
+      "description": "Which schema an audit event's payload follows.",
+      "type": "object",
+      "properties": {
+        "typeId": {
+          "description": "The payload's type.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The schema's version.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "digest": {
+          "description": "A digest of the schema, which changes when the schema does.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "typeId",
+        "version",
+        "digest"
+      ]
+    },
+    "contracts.audit.AuditEventRetentionEvidence": {
+      "type": "object",
+      "properties": {
+        "registeredAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "payloadExpiresAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "archiveDueAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "archiveExpiresAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deleteAfterAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "held": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "registeredAt",
+        "payloadExpiresAt",
+        "archiveDueAt",
+        "deleteAfterAt",
+        "held"
+      ]
+    }
+  }
+}

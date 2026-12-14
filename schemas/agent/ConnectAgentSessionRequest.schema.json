@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/ConnectAgentSessionRequest.schema.json",
+  "title": "contracts.agent.ConnectAgentSessionRequest",
+  "description": "Asks for a live session on one thread: the client connecting, and what\nit does not want sent.",
+  "type": "object",
+  "properties": {
+    "threadTrn": {
+      "description": "The thread to attach to.",
+      "type": "string"
+    },
+    "client": {
+      "$ref": "#/$defs/contracts.agent.ConnectAgentSessionClientInfo"
+    },
+    "capabilities": {
+      "$ref": "#/$defs/contracts.agent.ConnectAgentSessionCapabilities"
+    }
+  },
+  "required": [
+    "threadTrn",
+    "client",
+    "capabilities"
+  ],
+  "$defs": {
+    "contracts.agent.ConnectAgentSessionClientInfo": {
+      "description": "The client connecting: its name, version and display title.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.agent.ConnectAgentSessionCapabilities": {
+      "description": "What the client does not want sent over the session.",
+      "type": "object",
+      "properties": {
+        "optOutNotificationMethods": {
+          "description": "Notification methods the client does not want.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

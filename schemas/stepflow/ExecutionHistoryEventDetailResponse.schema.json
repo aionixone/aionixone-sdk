@@ -1,0 +1,3763 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/stepflow/ExecutionHistoryEventDetailResponse.schema.json",
+  "title": "contracts.stepflow.ExecutionHistoryEventDetailResponse",
+  "type": "object",
+  "properties": {
+    "header": {
+      "$ref": "#/$defs/contracts.stepflow.ExecutionViewHeader"
+    },
+    "position": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "event": {
+      "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryEvent"
+    },
+    "context": {
+      "$ref": "#/$defs/contracts.stepflow.ExecutionEventContext"
+    },
+    "presentation": {
+      "$ref": "#/$defs/contracts.stepflow.ExecutionEventPresentation"
+    },
+    "cause": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionEventCause"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "header",
+    "position",
+    "event",
+    "context",
+    "presentation"
+  ],
+  "$defs": {
+    "contracts.stepflow.ExecutionViewHeader": {
+      "description": "Which execution a history view shows, and up to which point of its\nhistory. The events of an execution's history are numbered from 1, across\nits child workflows and redrives; `watermark` is the number of the last\nevent the view includes. Views read at the same watermark show the same\nhistory.",
+      "type": "object",
+      "properties": {
+        "workflowRunId": {
+          "description": "The ID of the execution the view shows.",
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "historyTreeRootRunId": {
+          "description": "The ID of the top-level execution whose history this is; the same as\n`workflowRunId` unless the execution is a child workflow.",
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "historySchemaVersion": {
+          "description": "The version of the history format.",
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "watermark": {
+          "description": "The number of the last history event the view includes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "generatedAt": {
+          "description": "When the view was read.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workflowRunId",
+        "historyTreeRootRunId",
+        "historySchemaVersion",
+        "watermark",
+        "generatedAt"
+      ]
+    },
+    "contracts.core.ExecutionName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.stepflow.ExecutionHistoryEvent": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "$ref": "#/$defs/contracts.stepflow.EventId"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "format": "uint16",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "subject": {
+          "$ref": "#/$defs/contracts.stepflow.SubjectRef"
+        },
+        "rootRunId": {
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "runId": {
+          "$ref": "#/$defs/contracts.core.ExecutionName"
+        },
+        "runSequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "recordedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "causationEventId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "eventId",
+        "schemaVersion",
+        "subject",
+        "rootRunId",
+        "runId",
+        "runSequence",
+        "occurredAt",
+        "recordedAt"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution.created"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionCreatedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution.started"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionStartedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution.cancellation_requested"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionCancellationRequestedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution.succeeded"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionSucceededPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution.failed"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionFailedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution.cancelled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionCancelledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "execution.redriven"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionRedrivenPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.entered"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepEnteredPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.retry_started"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepRetryStartedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.waiting"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepWaitingPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.succeeded"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepSucceededPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.failed"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepFailedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.cancelled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepCancelledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.retry_scheduled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepRetryScheduledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "step.error_caught"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepErrorCaughtPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.invocation_scheduled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskInvocationScheduledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.attempt_started"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskAttemptStartedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.attempt_external_accepted"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskAttemptExternalAcceptedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.attempt_succeeded"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskAttemptSucceededPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.attempt_failed"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskAttemptFailedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.attempt_cancelled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskAttemptCancelledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.attempt_lease_lost"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskAttemptLeaseLostPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.invocation_failed"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskInvocationFailedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "task.invocation_cancelled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TaskInvocationCancelledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "timer.scheduled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TimerScheduledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "timer.fired"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TimerFiredPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "timer.cancelled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.TimerCancelledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "signal_wait.registered"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.SignalWaitRegisteredPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "signal_wait.satisfied"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.SignalWaitSatisfiedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "signal_wait.timed_out"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.SignalWaitTimedOutPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "signal_wait.cancelled"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.SignalWaitCancelledPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "members.created"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepMembersCreatedPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "members.cancelled_before_start"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepMembersCancelledBeforeStartPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "members.skipped_by_fail_fast"
+            },
+            "payload": {
+              "$ref": "#/$defs/contracts.stepflow.StepMembersSkippedByFailFastPayload"
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.EventId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.SubjectRef": {
+      "description": "The part of a run that an event or a view row is about: a run, an entry\ninto a step, an attempt and what it waits on, a Task step's call, a Map\nitem, a Parallel branch, a timer or a signal wait.",
+      "oneOf": [
+        {
+          "description": "A run: the execution, a child workflow, or a Map item or Parallel\nbranch.",
+          "type": "object",
+          "properties": {
+            "runId": {
+              "description": "The run's ID.",
+              "$ref": "#/$defs/contracts.core.ExecutionName"
+            },
+            "type": {
+              "type": "string",
+              "const": "execution"
+            }
+          },
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "description": "One entry into a step.",
+          "type": "object",
+          "properties": {
+            "stepOccurrenceId": {
+              "description": "The entry's ID.",
+              "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepOccurrence"
+            }
+          },
+          "required": [
+            "type",
+            "stepOccurrenceId"
+          ]
+        },
+        {
+          "description": "One attempt of a step.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt's ID.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The pause of an attempt while it waits.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "suspension"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The call a Task step's attempt makes.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "taskInvocation"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "One try of that call by a worker.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Task step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "taskAttemptNo": {
+              "description": "The try, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "taskAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "taskAttemptNo"
+          ]
+        },
+        {
+          "description": "One branch of a Parallel step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Parallel step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "description": "The branch's position among the branches, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "parallelBranch"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        },
+        {
+          "description": "One item of a Map step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Map step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "description": "The item's position in the array, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "mapItem"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        },
+        {
+          "description": "A timer.",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "description": "What the timer times.",
+              "$ref": "#/$defs/contracts.stepflow.TimerOwner"
+            },
+            "type": {
+              "type": "string",
+              "const": "timer"
+            }
+          },
+          "required": [
+            "type",
+            "owner"
+          ]
+        },
+        {
+          "description": "The wait of a WaitSignal step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "signalWait"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepOccurrenceId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepAttemptId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.TimerOwner": {
+      "description": "What a timer times. It also names the timer: an execution has at most\none timer for each.",
+      "oneOf": [
+        {
+          "description": "The timeout of a child workflow that a Task step started.",
+          "type": "object",
+          "properties": {
+            "runId": {
+              "description": "The child workflow execution.",
+              "$ref": "#/$defs/contracts.core.ExecutionName"
+            },
+            "type": {
+              "type": "string",
+              "const": "childExecution"
+            }
+          },
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "description": "The pause of a Wait step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The timeout of a WaitSignal step's attempt.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "signalWait"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The pause after a failed attempt before its retry starts.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The failed attempt.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "retryEdge"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The deadline (`timeoutSeconds`) of one run of the execution, counted\nfrom its start or from a redrive.",
+          "type": "object",
+          "properties": {
+            "lifecycleEventId": {
+              "description": "The event that started that run: the execution's start, or the\nredrive.",
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "type": {
+              "type": "string",
+              "const": "executionLifecycle"
+            }
+          },
+          "required": [
+            "type",
+            "lifecycleEventId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionCreatedPayload": {
+      "type": "object",
+      "properties": {
+        "workflowVersionId": {
+          "$ref": "#/$defs/contracts.stepflow.WorkflowVersionId"
+        },
+        "input": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+        },
+        "childOwner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ChildExecutionOwner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resumePoint": {
+          "description": "For a Map item or Parallel branch run again in a redrive: where it\ncontinues from the run it replaces.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionResumePoint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "workflowVersionId",
+        "input"
+      ]
+    },
+    "contracts.stepflow.WorkflowVersionId": {
+      "description": "The ID of one workflow version, such as `v3`: the qualifier its version\nTRN ends with.",
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$"
+    },
+    "contracts.stepflow.ExecutionHistoryValueSource": {
+      "description": "How an event records a value, such as a step's input or output: in the\nevent itself, kept elsewhere and referred to, the same as a value of an\nearlier event, or no longer available.",
+      "oneOf": [
+        {
+          "description": "The value is the empty object `{}`.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "emptyObject"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The value is in the event.",
+          "type": "object",
+          "properties": {
+            "payload": {
+              "description": "The value.",
+              "$ref": "#/$defs/contracts.core.DurableInvocationPayloadRef"
+            },
+            "type": {
+              "type": "string",
+              "const": "produced"
+            }
+          },
+          "required": [
+            "type",
+            "payload"
+          ]
+        },
+        {
+          "description": "The value is kept once, where `owner` says, and the event refers to\nit.",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "description": "Where the value is kept.",
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueOwnerRef"
+            },
+            "metadata": {
+              "description": "The value's size and digest.",
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueMetadata"
+            },
+            "type": {
+              "type": "string",
+              "const": "owned"
+            }
+          },
+          "required": [
+            "type",
+            "owner",
+            "metadata"
+          ]
+        },
+        {
+          "description": "The value is the same as a value an earlier event recorded.",
+          "type": "object",
+          "properties": {
+            "sourceEventId": {
+              "description": "The earlier event.",
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "sourceSlot": {
+              "description": "Which of its values.",
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSlot"
+            },
+            "type": {
+              "type": "string",
+              "const": "aliased"
+            }
+          },
+          "required": [
+            "type",
+            "sourceEventId",
+            "sourceSlot"
+          ]
+        },
+        {
+          "description": "The value is no longer available.",
+          "type": "object",
+          "properties": {
+            "sizeBytes": {
+              "description": "The value's size, if it is known.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "digest": {
+              "description": "The value's digest, if it is known.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "description": "Why it is not available.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "redacted"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "contracts.core.DurableInvocationPayloadRef": {
+      "description": "A value an invocation took or gave, such as its input, output or error:\nthe value itself, or, when it is not kept, its size and hash.",
+      "type": "object",
+      "properties": {
+        "storageKind": {
+          "description": "Whether the value is here (`inline`) or not kept (`purged` or\n`redacted`).",
+          "$ref": "#/$defs/contracts.core.DurableInvocationPayloadStorageKind"
+        },
+        "inlineJson": {
+          "description": "The value; present only when `storageKind` is `inline`. It can be\nJSON `null`."
+        },
+        "sizeBytes": {
+          "description": "The value's size as JSON, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "digest": {
+          "description": "A SHA-256 hash of the value, written `sha256:v1:<hex>`.",
+          "type": "string"
+        },
+        "redactionReason": {
+          "description": "Why the value is not kept; present only when `storageKind` is\n`redacted`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "storageKind",
+        "sizeBytes",
+        "digest"
+      ]
+    },
+    "contracts.core.DurableInvocationPayloadStorageKind": {
+      "description": "Whether an invocation's value is here (`inline`) or not kept (`purged` or\n`redacted`).",
+      "type": "string",
+      "enum": [
+        "inline",
+        "purged",
+        "redacted"
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryValueOwnerRef": {
+      "description": "Where a value that the history refers to is kept: an execution's input,\nthe input or result of a Task step's call, the input of a Parallel branch\nor a Map item, or the data a signal carried. The value is kept there once,\nand events refer to it.",
+      "oneOf": [
+        {
+          "description": "The input of an execution or a child workflow.",
+          "type": "object",
+          "properties": {
+            "runId": {
+              "description": "The run.",
+              "$ref": "#/$defs/contracts.core.ExecutionName"
+            },
+            "type": {
+              "type": "string",
+              "const": "executionInput"
+            }
+          },
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "description": "The input a Task step's call was sent.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Task step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "taskInput"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The result a Task step's call returned.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Task step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "taskResult"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "description": "The input of one branch of a Parallel step.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Parallel step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "description": "The branch's position, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "parallelBranchInput"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        },
+        {
+          "description": "The input of one item of a Map step.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the Map step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "description": "The item's position, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "mapItemInput"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        },
+        {
+          "description": "The data a signal carried to a WaitSignal step.",
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "description": "The attempt of the WaitSignal step.",
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "signalPayload"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryValueMetadata": {
+      "description": "The size and digest of a value the history refers to, which tell whether\ntwo values are the same without reading them.",
+      "type": "object",
+      "properties": {
+        "sizeBytes": {
+          "description": "The size of the value as JSON, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "digest": {
+          "description": "A digest of the value.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sizeBytes",
+        "digest"
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryValueSlot": {
+      "description": "Which value of a step an event records: the step's `input`, the\nworkflow variables before it ran (`variablesBefore`), the input its call\nwas sent (`runtimeInput`), the result the call returned before the step's\nmappings (`rawResult`), the step's `output`, the variables after it ran\n(`variablesAfter`), or the data a signal carried (`signalPayload`).",
+      "type": "string",
+      "enum": [
+        "input",
+        "variablesBefore",
+        "runtimeInput",
+        "rawResult",
+        "output",
+        "variablesAfter",
+        "signalPayload"
+      ]
+    },
+    "contracts.stepflow.ChildExecutionOwner": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "task"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "parallelBranch"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "memberIndex": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "mapItem"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId",
+            "memberIndex"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionResumePoint": {
+      "description": "Where a redriven execution continues.",
+      "oneOf": [
+        {
+          "description": "The execution stopped in a step that did not succeed: the step runs\nagain, with the same input and variables it had.",
+          "type": "object",
+          "properties": {
+            "sourceStepOccurrenceId": {
+              "description": "The entry into the step where the execution stopped.",
+              "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+            },
+            "type": {
+              "type": "string",
+              "const": "reenterStep"
+            }
+          },
+          "required": [
+            "type",
+            "sourceStepOccurrenceId"
+          ]
+        },
+        {
+          "description": "The execution stopped after a step finished and before the next step\nstarted: the next step starts.",
+          "type": "object",
+          "properties": {
+            "sourceSettlementEventId": {
+              "description": "The event that finished the earlier step.",
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "type": {
+              "type": "string",
+              "const": "continueAfterStep"
+            }
+          },
+          "required": [
+            "type",
+            "sourceSettlementEventId"
+          ]
+        },
+        {
+          "description": "The execution stopped before its first step: the first step starts.",
+          "type": "object",
+          "properties": {
+            "sourceCreationEventId": {
+              "description": "The event that created the execution.",
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "type": {
+              "type": "string",
+              "const": "startAtEntry"
+            }
+          },
+          "required": [
+            "type",
+            "sourceCreationEventId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionStartedPayload": {
+      "type": "object",
+      "properties": {
+        "runtimeIdentity": {
+          "description": "The identity the execution runs as, as a TRN.",
+          "type": "string"
+        },
+        "redriveCount": {
+          "description": "How many times the execution had been redriven when this event\nhappened; only on events of a top-level execution.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "runtimeIdentity"
+      ]
+    },
+    "contracts.stepflow.ExecutionCancellationRequestedPayload": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionCancellationReason"
+        },
+        "requester": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionCancellationRequester"
+        },
+        "redriveCount": {
+          "description": "How many times the execution had been redriven when this event\nhappened; only on events of a top-level execution.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "reason",
+        "requester"
+      ]
+    },
+    "contracts.stepflow.ExecutionCancellationReason": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "requested"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "parentCancelled"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "failFast"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The execution ran past the workflow's `timeoutSeconds`. The work in\nprogress is cancelled, and the execution ends as failed, not\ncancelled.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "deadlineExceeded"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Stepflow hit an internal error while running the execution. The work\nin progress is cancelled, and the execution ends as failed, not\ncancelled.",
+          "type": "object",
+          "properties": {
+            "reason": {
+              "description": "What went wrong.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "internalFailure"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ]
+        },
+        {
+          "description": "The execution's history reached the most events one execution may\nhold. The work in progress is cancelled, and the execution ends as\nfailed, not cancelled.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "historyLimitExceeded"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "system"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionCancellationRequester": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/contracts.core.RequestId"
+            },
+            "type": {
+              "type": "string",
+              "const": "request"
+            }
+          },
+          "required": [
+            "type",
+            "requestId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/contracts.core.ExecutionName"
+            },
+            "type": {
+              "type": "string",
+              "const": "execution"
+            }
+          },
+          "required": [
+            "type",
+            "runId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "system"
+            }
+          },
+          "required": [
+            "type",
+            "component"
+          ]
+        }
+      ]
+    },
+    "contracts.core.RequestId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.ExecutionSucceededPayload": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "redriveCount": {
+          "description": "How many times the execution had been redriven when this event\nhappened; only on events of a top-level execution.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      }
+    },
+    "contracts.stepflow.ExecutionFailedPayload": {
+      "type": "object",
+      "properties": {
+        "failure": {
+          "$ref": "#/$defs/contracts.stepflow.FailureSource"
+        },
+        "redriveCount": {
+          "description": "How many times the execution had been redriven when this event\nhappened; only on events of a top-level execution.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "failure"
+      ]
+    },
+    "contracts.stepflow.FailureSource": {
+      "description": "How an event records a failure: in full, where the failure first\nhappened, or as a reference to the event that recorded it first.",
+      "oneOf": [
+        {
+          "description": "The failure, recorded where it happened.",
+          "type": "object",
+          "properties": {
+            "failure": {
+              "description": "The failure.",
+              "$ref": "#/$defs/contracts.stepflow.StepflowFailure"
+            },
+            "type": {
+              "type": "string",
+              "const": "originated"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "failure"
+          ]
+        },
+        {
+          "description": "The same failure as an earlier event recorded.",
+          "type": "object",
+          "properties": {
+            "originEventId": {
+              "description": "The event that recorded the failure.",
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "type": {
+              "type": "string",
+              "const": "referenced"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "originEventId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepflowFailure": {
+      "description": "Why a workflow execution or one of its steps failed: the error, where\nit happened, whether the step is retried, and the failures that led to it.",
+      "type": "object",
+      "properties": {
+        "error": {
+          "description": "The error, with its code and message.",
+          "$ref": "#/$defs/contracts.core.ServiceError"
+        },
+        "origin": {
+          "description": "The execution and the step the failure happened in.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowFailureOrigin"
+        },
+        "retry": {
+          "description": "Whether the step's `retry` rules run it again.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowRetryDecision"
+        },
+        "causes": {
+          "description": "The failures this one comes from: the failed items of a Map step,\nthe failed branches of a Parallel step, or a child workflow's failure.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.stepflow.StepflowFailure"
+          }
+        }
+      },
+      "required": [
+        "error",
+        "origin",
+        "retry"
+      ]
+    },
+    "contracts.core.ServiceError": {
+      "description": "The error every API returns: its kind and code to act on, a message to\nread and, when they apply, details, the resource it is about, and how long\nto wait before trying again.",
+      "type": "object",
+      "properties": {
+        "errorType": {
+          "description": "The kind of error, such as `NotFound`; workflow retry and catch rules\nmatch on it.",
+          "$ref": "#/$defs/contracts.core.ErrorType"
+        },
+        "errorCode": {
+          "description": "The error's code, such as `Internal_ValidationFailed`. A code always\ncomes with the same `errorType`.",
+          "type": "string"
+        },
+        "message": {
+          "description": "What went wrong, in words for people to read.",
+          "type": "string"
+        },
+        "retryAfterSecs": {
+          "description": "How many seconds to wait before trying again; given with some errors,\nsuch as `RateLimited`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "details": {
+          "description": "More about the error, as JSON; what it holds depends on `errorCode`."
+        },
+        "resource": {
+          "description": "The resource the error is about, such as its TRN.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "errorType",
+        "errorCode",
+        "message"
+      ]
+    },
+    "contracts.core.ErrorType": {
+      "description": "The kind of an error, such as `NotFound` or `RateLimited`. Each kind has\none HTTP status. A workflow step's retry and catch rules choose errors by\nkind; `All` matches every error.",
+      "oneOf": [
+        {
+          "description": "A passing failure, such as a dropped connection; trying again may\nwork. HTTP 500.",
+          "type": "string",
+          "const": "Transient"
+        },
+        {
+          "description": "Too many requests, or a quota is used up. Wait `retryAfterSecs` when\nit is given, then try again. HTTP 429.",
+          "type": "string",
+          "const": "RateLimited"
+        },
+        {
+          "description": "The work took too long. HTTP 504.",
+          "type": "string",
+          "const": "Timeout"
+        },
+        {
+          "description": "The service cannot take the request now; try again later. HTTP 503.",
+          "type": "string",
+          "const": "Unavailable"
+        },
+        {
+          "description": "The resource does not exist. HTTP 404.",
+          "type": "string",
+          "const": "NotFound"
+        },
+        {
+          "description": "The resource existed, but it is no longer kept. HTTP 410.",
+          "type": "string",
+          "const": "Gone"
+        },
+        {
+          "description": "The request is not valid. HTTP 400.",
+          "type": "string",
+          "const": "Validation"
+        },
+        {
+          "description": "The request was valid, but the function or action it ran failed.\nHTTP 422.",
+          "type": "string",
+          "const": "ExecutionFailed"
+        },
+        {
+          "description": "The caller is not signed in, or its credentials are not accepted.\nHTTP 401.",
+          "type": "string",
+          "const": "Unauthorized"
+        },
+        {
+          "description": "The caller is not allowed to do this. HTTP 403.",
+          "type": "string",
+          "const": "Forbidden"
+        },
+        {
+          "description": "The request conflicts with the resource as it is now: it already\nexists, or it changed in between. HTTP 409.",
+          "type": "string",
+          "const": "Conflict"
+        },
+        {
+          "description": "The resource does not accept the request method. HTTP 405.",
+          "type": "string",
+          "const": "MethodNotAllowed"
+        },
+        {
+          "description": "The request body is larger than accepted. HTTP 413.",
+          "type": "string",
+          "const": "PayloadTooLarge"
+        },
+        {
+          "description": "The request's media type or content encoding is not accepted. HTTP 415.",
+          "type": "string",
+          "const": "UnsupportedMediaType"
+        },
+        {
+          "description": "The request reached a host name that does not serve it. HTTP 421.",
+          "type": "string",
+          "const": "MisdirectedRequest"
+        },
+        {
+          "description": "Something is set up wrongly and must be fixed before trying again.\nHTTP 500.",
+          "type": "string",
+          "const": "Configuration"
+        },
+        {
+          "description": "An error inside the platform. HTTP 500.",
+          "type": "string",
+          "const": "Internal"
+        },
+        {
+          "description": "The work was cancelled. HTTP 499.",
+          "type": "string",
+          "const": "Cancelled"
+        },
+        {
+          "description": "In a retry or catch rule, matches every error. No error is of this\nkind.",
+          "type": "string",
+          "const": "All"
+        }
+      ]
+    },
+    "contracts.stepflow.StepflowFailureOrigin": {
+      "description": "Where a failure happened: in which execution, and in the execution\nitself or in one of its steps.",
+      "type": "object",
+      "properties": {
+        "execution": {
+          "description": "The execution that failed.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowFailureExecution"
+        },
+        "location": {
+          "description": "The execution as a whole, or the step and attempt that failed.",
+          "$ref": "#/$defs/contracts.stepflow.StepflowFailureLocation"
+        }
+      },
+      "required": [
+        "execution",
+        "location"
+      ]
+    },
+    "contracts.stepflow.StepflowFailureExecution": {
+      "description": "The execution a failure happened in: a Durable execution, an Express\nexecution, or a step test.",
+      "oneOf": [
+        {
+          "description": "A Durable execution, which keeps its history.",
+          "type": "object",
+          "properties": {
+            "runTrn": {
+              "description": "The TRN of the run the failure happened in.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "durable"
+            }
+          },
+          "required": [
+            "type",
+            "runTrn"
+          ]
+        },
+        {
+          "description": "An Express execution, which keeps no history.",
+          "type": "object",
+          "properties": {
+            "executionId": {
+              "description": "The ID of the Express execution.",
+              "$ref": "#/$defs/contracts.stepflow.ExpressExecutionId"
+            },
+            "workflowVersionTrn": {
+              "description": "The TRN of the workflow version it ran, such as\n`trn:stepflow:tenant:test0001:workflow/orders/triage:v1`.",
+              "type": "string"
+            },
+            "scopePath": {
+              "description": "The Map items and Parallel branches the failed step was in,\nfrom the outside in; empty at the top level.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/contracts.stepflow.StepflowScopeSegment"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "express"
+            }
+          },
+          "required": [
+            "type",
+            "executionId",
+            "workflowVersionTrn",
+            "scopePath"
+          ]
+        },
+        {
+          "description": "A one-off test of a Task step, made with the Step Test operation;\nthere is no execution record.",
+          "type": "object",
+          "properties": {
+            "workflowTrn": {
+              "description": "The TRN of the workflow the tested step belongs to.",
+              "type": "string"
+            },
+            "definitionScopePath": {
+              "description": "Where the tested step sits in the definition: `/` for a step at\nthe top level, or a path such as `/steps/ProcessItems/itemProcessor`\nfor a step inside a Map step.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "stepTest"
+            }
+          },
+          "required": [
+            "type",
+            "workflowTrn",
+            "definitionScopePath"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExpressExecutionId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepflowScopeSegment": {
+      "description": "One Map item or Parallel branch on the way to a failed step.",
+      "oneOf": [
+        {
+          "description": "One item of a Map step.",
+          "type": "object",
+          "properties": {
+            "container": {
+              "description": "The Map step.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "containerAttempt": {
+              "description": "The attempt of the Map step, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "index": {
+              "description": "The item's position in the array, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "mapItem"
+            }
+          },
+          "required": [
+            "type",
+            "container",
+            "containerAttempt",
+            "index"
+          ]
+        },
+        {
+          "description": "One branch of a Parallel step.",
+          "type": "object",
+          "properties": {
+            "container": {
+              "description": "The Parallel step.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeRef"
+            },
+            "containerAttempt": {
+              "description": "The attempt of the Parallel step, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "index": {
+              "description": "The branch's position among the step's branches, counted from 0.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "parallelBranch"
+            }
+          },
+          "required": [
+            "type",
+            "container",
+            "containerAttempt",
+            "index"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.DefinitionNodeRef": {
+      "description": "One step of one workflow version.",
+      "type": "object",
+      "properties": {
+        "workflowVersionId": {
+          "description": "The workflow version, such as `v3`.",
+          "$ref": "#/$defs/contracts.stepflow.WorkflowVersionId"
+        },
+        "definitionNodeKey": {
+          "description": "The key that names the step in that version.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        }
+      },
+      "required": [
+        "workflowVersionId",
+        "definitionNodeKey"
+      ]
+    },
+    "contracts.stepflow.DefinitionNodeKey": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.stepflow.StepflowFailureLocation": {
+      "description": "Where in an execution a failure happened: in the execution as a whole,\nsuch as when it ran out of time, or in one attempt of one step.",
+      "oneOf": [
+        {
+          "description": "The execution as a whole.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "execution"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "One attempt of one step.",
+          "type": "object",
+          "properties": {
+            "nodeKey": {
+              "description": "The step's key in the workflow version.",
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+            },
+            "stepName": {
+              "description": "The step's name.",
+              "type": "string"
+            },
+            "stepType": {
+              "description": "The step's type.",
+              "$ref": "#/$defs/contracts.stepflow.StepKind"
+            },
+            "attempt": {
+              "description": "The attempt that failed, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "step"
+            }
+          },
+          "required": [
+            "type",
+            "nodeKey",
+            "stepName",
+            "stepType",
+            "attempt"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepKind": {
+      "description": "The type of a step, as the `type` field of the step gives it in the\nworkflow definition.",
+      "type": "string",
+      "enum": [
+        "task",
+        "set",
+        "wait",
+        "waitSignal",
+        "router",
+        "succeed",
+        "fail",
+        "parallel",
+        "map"
+      ]
+    },
+    "contracts.stepflow.StepflowRetryDecision": {
+      "description": "Whether a failed step runs again under its `retry` rules.",
+      "oneOf": [
+        {
+          "description": "The step has no `retry` rules.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "notConfigured"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "No `retry` rule covers this error, or the error is one that running\nthe step again cannot change.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "notMatched"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The step runs again.",
+          "type": "object",
+          "properties": {
+            "nextAttempt": {
+              "description": "The attempt that runs next, counted from 1.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "delayMs": {
+              "description": "How long, in milliseconds, before it starts.",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "scheduled"
+            }
+          },
+          "required": [
+            "type",
+            "nextAttempt",
+            "delayMs"
+          ]
+        },
+        {
+          "description": "The rule that covers this error allows no more retries.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "exhausted"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionCancelledPayload": {
+      "type": "object",
+      "properties": {
+        "cancellationEventId": {
+          "$ref": "#/$defs/contracts.stepflow.EventId"
+        },
+        "redriveCount": {
+          "description": "How many times the execution had been redriven when this event\nhappened; only on events of a top-level execution.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "cancellationEventId"
+      ]
+    },
+    "contracts.stepflow.ExecutionRedrivenPayload": {
+      "type": "object",
+      "properties": {
+        "redriveCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "runtimeIdentity": {
+          "description": "The identity the execution runs as, as a TRN; the same as when it\nstarted.",
+          "type": "string"
+        },
+        "requestId": {
+          "description": "The ID of the request that redrove the execution, as the audit log\nrecords it. It does not stop the same redrive being sent twice.",
+          "$ref": "#/$defs/contracts.core.RequestId"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resumePoint": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionResumePoint"
+        }
+      },
+      "required": [
+        "redriveCount",
+        "runtimeIdentity",
+        "requestId",
+        "resumePoint"
+      ]
+    },
+    "contracts.stepflow.StepEnteredPayload": {
+      "description": "A step was entered; its first attempt starts with the same event.",
+      "type": "object",
+      "properties": {
+        "stepOccurrenceId": {
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "admission": {
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptAdmission"
+        }
+      },
+      "required": [
+        "stepOccurrenceId",
+        "admission"
+      ]
+    },
+    "contracts.stepflow.StepAttemptAdmission": {
+      "type": "object",
+      "properties": {
+        "workflowVersionId": {
+          "$ref": "#/$defs/contracts.stepflow.WorkflowVersionId"
+        },
+        "definitionNodeKey": {
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        },
+        "stepKind": {
+          "$ref": "#/$defs/contracts.stepflow.StepKind"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "occurrenceNo": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "input": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+        },
+        "variablesBefore": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+        }
+      },
+      "required": [
+        "workflowVersionId",
+        "definitionNodeKey",
+        "stepKind",
+        "displayName",
+        "occurrenceNo",
+        "input",
+        "variablesBefore"
+      ]
+    },
+    "contracts.stepflow.StepRetryStartedPayload": {
+      "description": "A retry of a step started, after an earlier attempt failed and its\n`retry` rules scheduled another.",
+      "type": "object",
+      "properties": {
+        "stepOccurrenceId": {
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "attemptNo": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "stepOccurrenceId",
+        "attemptNo"
+      ]
+    },
+    "contracts.stepflow.StepWaitingPayload": {
+      "type": "object",
+      "properties": {
+        "stepAttemptId": {
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+        },
+        "reason": {
+          "$ref": "#/$defs/contracts.stepflow.SuspensionReason"
+        },
+        "awaitedSubject": {
+          "$ref": "#/$defs/contracts.stepflow.SubjectRef"
+        },
+        "resolutionInput": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "stepAttemptId",
+        "reason",
+        "awaitedSubject"
+      ]
+    },
+    "contracts.stepflow.SuspensionReason": {
+      "type": "string",
+      "enum": [
+        "taskInvocation",
+        "childExecution",
+        "timer",
+        "signalWait",
+        "memberSet"
+      ]
+    },
+    "contracts.stepflow.StepSucceededPayload": {
+      "description": "The values a step attempt ended with: the result of its call, its\noutput and the workflow variables after it. Each event that ends an\nattempt carries them.",
+      "type": "object",
+      "properties": {
+        "stepOccurrenceId": {
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "rawResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variablesAfter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resumption": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptResumption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nextNodeKey": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detail": {
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptDetail"
+        }
+      },
+      "required": [
+        "stepOccurrenceId",
+        "detail"
+      ]
+    },
+    "contracts.stepflow.StepAttemptResumption": {
+      "type": "object",
+      "properties": {
+        "resumedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "resumedAt"
+      ]
+    },
+    "contracts.stepflow.StepAttemptDetail": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "routeIndex": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint32",
+              "minimum": 0
+            },
+            "routeKey": {
+              "type": "string"
+            },
+            "targetNodeKey": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "conditionIdentity": {
+              "type": "string"
+            },
+            "evaluationResultDigest": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "router"
+            }
+          },
+          "required": [
+            "type",
+            "routeKey",
+            "conditionIdentity",
+            "evaluationResultDigest"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "changedPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "beforeDigest": {
+              "type": "string"
+            },
+            "afterDigest": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "set"
+            }
+          },
+          "required": [
+            "type",
+            "changedPaths",
+            "beforeDigest",
+            "afterDigest"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepFailedPayload": {
+      "description": "The values a step attempt ended with: the result of its call, its\noutput and the workflow variables after it. Each event that ends an\nattempt carries them.",
+      "type": "object",
+      "properties": {
+        "stepOccurrenceId": {
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "rawResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variablesAfter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resumption": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptResumption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failure": {
+          "$ref": "#/$defs/contracts.stepflow.FailureSource"
+        }
+      },
+      "required": [
+        "stepOccurrenceId",
+        "failure"
+      ]
+    },
+    "contracts.stepflow.StepCancelledPayload": {
+      "type": "object",
+      "properties": {
+        "cancellationEventId": {
+          "$ref": "#/$defs/contracts.stepflow.EventId"
+        },
+        "settlement": {
+          "$ref": "#/$defs/contracts.stepflow.StepCancellationSettlement"
+        }
+      },
+      "required": [
+        "cancellationEventId",
+        "settlement"
+      ]
+    },
+    "contracts.stepflow.StepCancellationSettlement": {
+      "description": "Where a step was when it was cancelled: in a running attempt, or\nwaiting for a retry that had not started yet.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "stepAttemptId": {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "resumption": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.stepflow.StepAttemptResumption"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "activeAttempt"
+            }
+          },
+          "required": [
+            "type",
+            "stepAttemptId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lastSettledStepAttemptId": {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            "type": {
+              "type": "string",
+              "const": "retryBackoff"
+            }
+          },
+          "required": [
+            "type",
+            "lastSettledStepAttemptId"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.StepRetryScheduledPayload": {
+      "description": "The values a step attempt ended with: the result of its call, its\noutput and the workflow variables after it. Each event that ends an\nattempt carries them.",
+      "type": "object",
+      "properties": {
+        "stepOccurrenceId": {
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "rawResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variablesAfter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resumption": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptResumption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failure": {
+          "$ref": "#/$defs/contracts.stepflow.FailureSource"
+        },
+        "reservedNextAttemptId": {
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+        },
+        "nextAttemptNo": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "policyIndex": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "delayMs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "stepOccurrenceId",
+        "failure",
+        "reservedNextAttemptId",
+        "nextAttemptNo",
+        "policyIndex",
+        "delayMs"
+      ]
+    },
+    "contracts.stepflow.StepErrorCaughtPayload": {
+      "description": "The values a step attempt ended with: the result of its call, its\noutput and the workflow variables after it. Each event that ends an\nattempt carries them.",
+      "type": "object",
+      "properties": {
+        "stepOccurrenceId": {
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "rawResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variablesAfter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resumption": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptResumption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "failure": {
+          "$ref": "#/$defs/contracts.stepflow.FailureSource"
+        },
+        "catcherIndex": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "targetNodeKey": {
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        }
+      },
+      "required": [
+        "stepOccurrenceId",
+        "failure",
+        "catcherIndex",
+        "targetNodeKey"
+      ]
+    },
+    "contracts.stepflow.TaskInvocationScheduledPayload": {
+      "description": "A call to one operation: which operation, the resource it acts on, and\nthe connection, credential or bucket the call uses.",
+      "type": "object",
+      "properties": {
+        "stepAttemptId": {
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+        },
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.operation.StepflowTaskCompletion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeoutMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "input": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+        }
+      },
+      "required": [
+        "stepAttemptId",
+        "operationId",
+        "input"
+      ]
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
+    },
+    "contracts.core.OperationUsing": {
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "type": "object",
+      "properties": {
+        "connectionRef": {
+          "description": "The TRN of the connection the call goes through. It names no version:\nthe connection is used as it is now.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "credentialRef": {
+          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "oauth2AuthorizationRef": {
+          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-aionix-reference": true
+        },
+        "fileStorage": {
+          "description": "Where the files the call produces are stored.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.FileStorageTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      }
+    },
+    "contracts.core.FileStorageTarget": {
+      "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",
+      "type": "object",
+      "properties": {
+        "bucketRef": {
+          "description": "The TRN of the bucket the files are stored in. It names no version.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "prefix": {
+          "description": "Where in the bucket the files go, such as `reports/daily/`: one or more\nparts, each ending in `/`; no part is `.` or `..`. Without it, files go\nat the top of the bucket.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:(?:[^/.]|\\.[^/.]|\\.\\.[^/])[^/]*/)+$"
+        },
+        "fileName": {
+          "description": "The file name to give the stored file, in place of any name the other\nsystem gives. It is not blank, has no `/`, and is not `.` or `..`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[^/]*[^\\s/.][^/]*|\\.{3,}|[.\\s]*\\s[.\\s]*\\.[.\\s]*|[.\\s]*\\.[.\\s]*\\s[.\\s]*)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bucketRef"
+      ]
+    },
+    "contracts.operation.StepflowTaskCompletion": {
+      "description": "Whether a `task` step waits for the end of the work its operation goes on\ndoing after it answers: `terminal` waits, and `response` goes on as soon\nas the call is accepted.",
+      "type": "string",
+      "enum": [
+        "response",
+        "terminal"
+      ]
+    },
+    "contracts.stepflow.TaskAttemptStartedPayload": {
+      "type": "object",
+      "properties": {
+        "workerIdentity": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "workerIdentity"
+      ]
+    },
+    "contracts.stepflow.TaskAttemptExternalAcceptedPayload": {
+      "description": "The run that the Task's call started in the called service, for an\noperation that goes on running after it answers; the Task waits for it.",
+      "type": "object",
+      "properties": {
+        "execution": {
+          "$ref": "#/$defs/contracts.authn.ExactResourceOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "execution"
+      ]
+    },
+    "contracts.authn.ExactResourceOccurrence": {
+      "description": "One resource exactly: the parts of its TRN, and its UID and generation,\nso it is never taken for a resource deleted and created again under the\nsame name.",
+      "type": "object",
+      "properties": {
+        "resource": {
+          "description": "The parts of the resource's TRN.",
+          "$ref": "#/$defs/contracts.core.TenantResourceComponents"
+        },
+        "occurrence": {
+          "description": "The resource's UID and generation.",
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "occurrence"
+      ]
+    },
+    "contracts.core.TenantResourceComponents": {
+      "description": "The TRN of an organization's resource, given as its parts: tenant ID,\nservice, kind of resource, name and, for one version, the version.",
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "description": "The organization's tenant ID, such as `test0001`.",
+          "$ref": "#/$defs/contracts.core.TenantId"
+        },
+        "service": {
+          "description": "The service the resource belongs to, such as `paramstore`.",
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "resourceType": {
+          "description": "The kind of resource within its service, such as `param`.",
+          "type": "string"
+        },
+        "localIdentity": {
+          "description": "The resource's name, such as `orders/currency`; absent when the\nresource is the organization itself, as in\n`trn:iam:tenant:test0001:tenant`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualifier": {
+          "description": "The version, such as `v3`, when the TRN names one version.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tenantId",
+        "service",
+        "resourceType"
+      ]
+    },
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.stepflow.TaskAttemptSucceededPayload": {
+      "description": "The Task's call returned a result; the call ends.",
+      "type": "object",
+      "properties": {
+        "sourceVersionTrn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.VersionTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.stepflow.TaskAttemptFailedPayload": {
+      "description": "The Task's call failed; the call ends.",
+      "type": "object",
+      "properties": {
+        "failure": {
+          "$ref": "#/$defs/contracts.stepflow.FailureSource"
+        }
+      },
+      "required": [
+        "failure"
+      ]
+    },
+    "contracts.stepflow.TaskAttemptCancelledPayload": {
+      "description": "The Task's call was cancelled while a worker ran it; the call ends.",
+      "type": "object",
+      "properties": {
+        "cancellationEventId": {
+          "$ref": "#/$defs/contracts.stepflow.EventId"
+        }
+      },
+      "required": [
+        "cancellationEventId"
+      ]
+    },
+    "contracts.stepflow.TaskAttemptLeaseLostPayload": {
+      "description": "The worker running the Task's call stopped answering before it\nreturned a result; another worker can take the call over.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    },
+    "contracts.stepflow.TaskInvocationFailedPayload": {
+      "description": "The Task's call failed while no worker was running it.",
+      "type": "object",
+      "properties": {
+        "lastTaskAttemptNo": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "failure": {
+          "$ref": "#/$defs/contracts.stepflow.FailureSource"
+        }
+      },
+      "required": [
+        "failure"
+      ]
+    },
+    "contracts.stepflow.TaskInvocationCancelledPayload": {
+      "description": "The Task's call was cancelled while no worker was running it.",
+      "type": "object",
+      "properties": {
+        "lastTaskAttemptNo": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "cancellationEventId": {
+          "$ref": "#/$defs/contracts.stepflow.EventId"
+        }
+      },
+      "required": [
+        "cancellationEventId"
+      ]
+    },
+    "contracts.stepflow.TimerScheduledPayload": {
+      "type": "object",
+      "properties": {
+        "fireAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "fireAt"
+      ]
+    },
+    "contracts.stepflow.TimerFiredPayload": {
+      "type": "object"
+    },
+    "contracts.stepflow.TimerCancelledPayload": {
+      "type": "object"
+    },
+    "contracts.stepflow.SignalWaitRegisteredPayload": {
+      "type": "object",
+      "properties": {
+        "signalName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "signalName"
+      ]
+    },
+    "contracts.stepflow.SignalWaitSatisfiedPayload": {
+      "type": "object",
+      "properties": {
+        "signalId": {
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
+        }
+      },
+      "required": [
+        "signalId",
+        "payload"
+      ]
+    },
+    "contracts.stepflow.SignalWaitTimedOutPayload": {
+      "type": "object"
+    },
+    "contracts.stepflow.SignalWaitCancelledPayload": {
+      "type": "object"
+    },
+    "contracts.stepflow.StepMembersCreatedPayload": {
+      "type": "object",
+      "properties": {
+        "memberKind": {
+          "$ref": "#/$defs/contracts.stepflow.MemberKind"
+        },
+        "memberCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "memberSetDigest": {
+          "type": "string"
+        },
+        "maxConcurrency": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "sourceStepAttemptId": {
+          "description": "In a redrive, the earlier attempt of the same step these items or\nbranches replace; those that succeeded there keep their results and\ndo not run again.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "memberKind",
+        "memberCount",
+        "memberSetDigest",
+        "maxConcurrency"
+      ]
+    },
+    "contracts.stepflow.MemberKind": {
+      "description": "Whether a run inside a step is an item of a Map step or a branch of a\nParallel step.",
+      "type": "string",
+      "enum": [
+        "mapItem",
+        "parallelBranch"
+      ]
+    },
+    "contracts.stepflow.StepMembersCancelledBeforeStartPayload": {
+      "description": "Items of a Map step, or branches of a Parallel step, that had not started\nwere cancelled before they started. The cancel request caused it.",
+      "type": "object",
+      "properties": {
+        "memberKind": {
+          "$ref": "#/$defs/contracts.stepflow.MemberKind"
+        },
+        "affectedCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "affectedSetDigest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "memberKind",
+        "affectedCount",
+        "affectedSetDigest"
+      ]
+    },
+    "contracts.stepflow.StepMembersSkippedByFailFastPayload": {
+      "description": "Items of a Map step, or branches of a Parallel step, that had not started\nwill not run, because another one failed. That failure caused it.",
+      "type": "object",
+      "properties": {
+        "memberKind": {
+          "$ref": "#/$defs/contracts.stepflow.MemberKind"
+        },
+        "affectedCount": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "affectedSetDigest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "memberKind",
+        "affectedCount",
+        "affectedSetDigest"
+      ]
+    },
+    "contracts.stepflow.ExecutionEventContext": {
+      "description": "Where in the execution an event happened: the step it belongs to, the Map\nitems and Parallel branches on the way to that step, and the operation a\nTask step calls.",
+      "type": "object",
+      "properties": {
+        "step": {
+          "description": "The step the event belongs to; absent for an event of the execution\nas a whole.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionEventStep"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "memberPath": {
+          "description": "The Map items and Parallel branches the step is in, from the outside\nin; empty for a step at the top level.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.stepflow.MemberPathSegment"
+          }
+        },
+        "operationReference": {
+          "description": "The operation the Task step calls, for an event of a Task step.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "memberPath"
+      ]
+    },
+    "contracts.stepflow.ExecutionEventStep": {
+      "description": "The step an event belongs to.",
+      "type": "object",
+      "properties": {
+        "stepOccurrenceId": {
+          "description": "The ID of this entry into the step. A step entered again, such as on\na redrive, has a new entry.",
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "stepAttemptId": {
+          "description": "The attempt the event belongs to, for an event of one attempt.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "definitionNodeKey": {
+          "description": "The step's key in the workflow version.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        },
+        "displayName": {
+          "description": "The step's name.",
+          "type": "string"
+        },
+        "stepKind": {
+          "description": "The step's type.",
+          "$ref": "#/$defs/contracts.stepflow.StepKind"
+        }
+      },
+      "required": [
+        "stepOccurrenceId",
+        "definitionNodeKey",
+        "displayName",
+        "stepKind"
+      ]
+    },
+    "contracts.stepflow.MemberPathSegment": {
+      "description": "One Map item or Parallel branch on the way from the execution to a step\ninside it.",
+      "type": "object",
+      "properties": {
+        "containerStepOccurrenceId": {
+          "description": "The entry into the Map or Parallel step.",
+          "$ref": "#/$defs/contracts.stepflow.StepOccurrenceId"
+        },
+        "containerStepAttemptId": {
+          "description": "The attempt of the Map or Parallel step.",
+          "$ref": "#/$defs/contracts.stepflow.StepAttemptId"
+        },
+        "containerDefinitionNodeKey": {
+          "description": "The Map or Parallel step's key in the workflow version.",
+          "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+        },
+        "containerDisplayName": {
+          "description": "The Map or Parallel step's name.",
+          "type": "string"
+        },
+        "memberKind": {
+          "description": "Whether this is a Map item or a Parallel branch.",
+          "$ref": "#/$defs/contracts.stepflow.MemberKind"
+        },
+        "memberIndex": {
+          "description": "The item's position in the array, or the branch's position among the\nbranches, counted from 0.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "containerStepOccurrenceId",
+        "containerStepAttemptId",
+        "containerDefinitionNodeKey",
+        "containerDisplayName",
+        "memberKind",
+        "memberIndex"
+      ]
+    },
+    "contracts.core.OperationReference": {
+      "description": "A call to one operation: which operation, the resource it acts on, and\nthe connection, credential or bucket the call uses.",
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "$ref": "#/$defs/contracts.core.OperationId"
+        },
+        "resourceRef": {
+          "description": "The resource the operation acts on, named by its TRN, such as\n`trn:stepflow:tenant:test0001:workflow/orders/record-event`. Whether\nit is needed depends on the operation.",
+          "type": "string",
+          "x-aionix-reference": true
+        },
+        "using": {
+          "description": "The connection, credential or bucket the call uses. Only an\noperation that takes them accepts them.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.OperationUsing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "operationId"
+      ]
+    },
+    "contracts.stepflow.ExecutionEventPresentation": {
+      "description": "How to show an event: the key of its label, what it means for the run,\nwho sees it, and the few facts a list shows of it.",
+      "type": "object",
+      "properties": {
+        "labelKey": {
+          "type": "string"
+        },
+        "semanticRole": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryEventRole"
+        },
+        "visibility": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryVisibility"
+        },
+        "summary": {
+          "$ref": "#/$defs/contracts.stepflow.ExecutionEventSummary"
+        }
+      },
+      "required": [
+        "labelKey",
+        "semanticRole",
+        "visibility",
+        "summary"
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryEventRole": {
+      "description": "What an event means for the run, for showing it: `neutral`; `progress`,\nthe run moved on; `waiting`; `succeeded`; `failed`; `caught`, a `catch`\nrule took over a failure; `retryScheduled`, a failed step runs again;\n`leaseLost`, the worker running a Task's call stopped answering and\nanother can take it over; `cancelled`.",
+      "type": "string",
+      "enum": [
+        "neutral",
+        "progress",
+        "waiting",
+        "succeeded",
+        "failed",
+        "caught",
+        "retryScheduled",
+        "leaseLost",
+        "cancelled"
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryVisibility": {
+      "description": "Which events a list shows by default. `business` events tell what the\nrun did; `detail` events tell how it was carried out, such as a worker\ntaking up a Task's call, or a timer that was cancelled.",
+      "type": "string",
+      "enum": [
+        "business",
+        "detail"
+      ]
+    },
+    "contracts.stepflow.ExecutionEventSummary": {
+      "description": "The few facts of an event that a list shows, depending on its kind.\nRead the event for all of them.",
+      "type": "object",
+      "properties": {
+        "attemptNo": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "nextAttemptNo": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "delayMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "signalName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "affectedCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "targetDefinitionNodeKey": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.stepflow.DefinitionNodeKey"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "redriveCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      }
+    },
+    "contracts.stepflow.ExecutionEventCause": {
+      "description": "The event that caused this one, found also when it is on another page\nof the list.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "eventId": {
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "runId": {
+              "$ref": "#/$defs/contracts.core.ExecutionName"
+            },
+            "position": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "kind": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryEventKind"
+            },
+            "type": {
+              "type": "string",
+              "const": "resolved"
+            }
+          },
+          "required": [
+            "type",
+            "eventId",
+            "runId",
+            "position",
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "eventId": {
+              "$ref": "#/$defs/contracts.stepflow.EventId"
+            },
+            "reason": {
+              "$ref": "#/$defs/contracts.stepflow.ExecutionEventCauseUnavailable"
+            },
+            "type": {
+              "type": "string",
+              "const": "unavailable"
+            }
+          },
+          "required": [
+            "type",
+            "eventId",
+            "reason"
+          ]
+        }
+      ]
+    },
+    "contracts.stepflow.ExecutionHistoryEventKind": {
+      "description": "What an event in an execution's history records, such as\n`execution.started`, `step.entered`, `task.attempt_failed` or\n`signal_wait.satisfied`. The first part says what the event is\nabout: the execution, a step, a Task's call, a timer, a signal\nwait, or the items of a Map step or branches of a Parallel step\n(`members`).",
+      "type": "string",
+      "enum": [
+        "execution.created",
+        "execution.started",
+        "execution.cancellation_requested",
+        "execution.succeeded",
+        "execution.failed",
+        "execution.cancelled",
+        "execution.redriven",
+        "step.entered",
+        "step.retry_started",
+        "step.waiting",
+        "step.succeeded",
+        "step.failed",
+        "step.cancelled",
+        "step.retry_scheduled",
+        "step.error_caught",
+        "task.invocation_scheduled",
+        "task.attempt_started",
+        "task.attempt_external_accepted",
+        "task.attempt_succeeded",
+        "task.attempt_failed",
+        "task.attempt_cancelled",
+        "task.attempt_lease_lost",
+        "task.invocation_failed",
+        "task.invocation_cancelled",
+        "timer.scheduled",
+        "timer.fired",
+        "timer.cancelled",
+        "signal_wait.registered",
+        "signal_wait.satisfied",
+        "signal_wait.timed_out",
+        "signal_wait.cancelled",
+        "members.created",
+        "members.cancelled_before_start",
+        "members.skipped_by_fail_fast"
+      ]
+    },
+    "contracts.stepflow.ExecutionEventCauseUnavailable": {
+      "oneOf": [
+        {
+          "description": "The cause is outside this view: in another run's history, or after the\nview's watermark.",
+          "type": "string",
+          "const": "outsideView"
+        },
+        {
+          "description": "The cause is no longer stored.",
+          "type": "string",
+          "const": "notFound"
+        }
+      ]
+    }
+  }
+}

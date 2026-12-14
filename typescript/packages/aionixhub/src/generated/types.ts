@@ -13,23 +13,23 @@ export type AionixhubPackageListResponse = OffsetPage<AionixHubPackageResponse>;
 /** The query of `aionixhub.package.list`, by wire names. */
 export interface AionixhubPackageListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the package's tags; every selector must match.
+   * A tag to look for in the package's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -46,17 +46,17 @@ export type AionixhubPackageOperationEventListResponse = ListAionixHubDeployment
 /** The query of `aionixhub.package.operation_event_list`, by wire names. */
 export interface AionixhubPackageOperationEventListQuery {
   /**
-   * Events after this ledger position; zero reads from the start.
+   * Read the events after this `seq`; `0` reads from the first.
    */
   readonly sinceSeq?: bigint | null;
   /**
-   * At most this many events; the server caps it.
+   * At most this many events, from 1 to 200; 200 when absent.
    */
   readonly limit?: number | null;
   /**
-   * Only the events of this plan step, as the deployment narrates them: a
-   * confirmation of the step's result belongs to the step. The cursor is
-   * unchanged by the filter. A step that is not in the plan is a validation error.
+   * Only the events of this step, including the confirmation of a lost
+   * result. `seq` and `nextSeq` still count all of the deployment's
+   * events. A step the plan does not have is a validation error.
    */
   readonly stepId?: string | null;
 }
@@ -72,7 +72,15 @@ export type AionixhubPackageOperationStreamResponse = AionixHubDeploymentStreamE
 
 /** The query of `aionixhub.package.operation_stream`, by wire names. */
 export interface AionixhubPackageOperationStreamQuery {
+  /**
+   * Stream the changes after this `seq`: the `latestSeq` of the operation
+   * as you last read it, or `0` for all of them.
+   */
   readonly sinceSeq: bigint;
+  /**
+   * How often, in seconds, the server sends a keep-alive while nothing
+   * changes: 5 to 60, 15 when absent.
+   */
   readonly keepAliveSeconds?: bigint | null;
 }
 
@@ -88,19 +96,19 @@ export type AionixhubPackagePlanListResponse = OffsetPage<AionixHubPlanListItem>
 /** The query of `aionixhub.package.plan_list`, by wire names. */
 export interface AionixhubPackagePlanListQuery {
   /**
-   * Case-insensitive literal substring matched against the plan ID.
+   * Text to look for in the plan ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -120,19 +128,19 @@ export type AionixhubReleaseListResponse = OffsetPage<AionixHubReleaseListItem>;
 /** The query of `aionixhub.release.list`, by wire names. */
 export interface AionixhubReleaseListQuery {
   /**
-   * Case-insensitive literal substring matched against the release version.
+   * Text to look for in the release version, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -167,19 +175,19 @@ export type AionixhubResourceOperationEventListResponse = OffsetPage<AionixHubOp
 /** The query of `aionixhub.resource.operation_event_list`, by wire names. */
 export interface AionixhubResourceOperationEventListQuery {
   /**
-   * Case-insensitive literal substring matched against the event ID.
+   * Text to look for in the event ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: AionixHubOperationEventSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }
@@ -190,19 +198,19 @@ export type AionixhubResourceOperationListResponse = OffsetPage<AionixHubOperati
 /** The query of `aionixhub.resource.operation_list`, by wire names. */
 export interface AionixhubResourceOperationListQuery {
   /**
-   * Case-insensitive literal substring matched against the operation ID.
+   * Text to look for in the operation ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
@@ -227,7 +235,15 @@ export type AionixhubResourceOperationStreamResponse = AionixHubOperationStreamE
 
 /** The query of `aionixhub.resource.operation_stream`, by wire names. */
 export interface AionixhubResourceOperationStreamQuery {
+  /**
+   * Stream the changes after this `seq`: the `latestSeq` of the operation
+   * as you last read it, or `0` for all of them.
+   */
   readonly sinceSeq: bigint;
+  /**
+   * How often, in seconds, the server sends a keep-alive while nothing
+   * changes: 5 to 60, 15 when absent.
+   */
   readonly keepAliveSeconds?: bigint | null;
 }
 

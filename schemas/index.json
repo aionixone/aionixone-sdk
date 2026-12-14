@@ -1,140 +1,184 @@
-[
-  {
-    "apiVersion": "v1",
-    "service": "agent",
-    "resourceType": "mcp-endpoint",
-    "schema": "v1/agent/mcp-endpoint.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "agent",
-    "resourceType": "profile",
-    "schema": "v1/agent/profile.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "agent",
-    "resourceType": "prompt",
-    "schema": "v1/agent/prompt.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "agent",
-    "resourceType": "skill",
-    "schema": "v1/agent/skill.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "aionixfn",
-    "resourceType": "function",
-    "schema": "v1/aionixfn/function.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "aionixfn",
-    "resourceType": "layer",
-    "schema": "v1/aionixfn/layer.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "credvault",
-    "resourceType": "credential",
-    "schema": "v1/credvault/credential.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "credvault",
-    "resourceType": "oauth2-authorization",
-    "schema": "v1/credvault/oauth2-authorization.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "credvault",
-    "resourceType": "oauth2-client",
-    "schema": "v1/credvault/oauth2-client.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "iam",
-    "resourceType": "access-group",
-    "schema": "v1/iam/access-group.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "iam",
-    "resourceType": "access-policy",
-    "schema": "v1/iam/access-policy.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "iam",
-    "resourceType": "identity-provider",
-    "schema": "v1/iam/identity-provider.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "iam",
-    "resourceType": "role-binding",
-    "schema": "v1/iam/role-binding.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "iam",
-    "resourceType": "service-account",
-    "schema": "v1/iam/service-account.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "igniter",
-    "resourceType": "trigger",
-    "schema": "v1/igniter/trigger.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "igniter",
-    "resourceType": "webhook-source",
-    "schema": "v1/igniter/webhook-source.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "objectstore",
-    "resourceType": "bucket",
-    "schema": "v1/objectstore/bucket.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "openact",
-    "resourceType": "action",
-    "schema": "v1/openact/action.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "openact",
-    "resourceType": "connection",
-    "schema": "v1/openact/connection.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "openact",
-    "resourceType": "mcp-source",
-    "schema": "v1/openact/mcp-source.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "paramstore",
-    "resourceType": "param",
-    "schema": "v1/paramstore/param.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "providerhub",
-    "resourceType": "provider",
-    "schema": "v1/providerhub/provider.schema.json"
-  },
-  {
-    "apiVersion": "v1",
-    "service": "stepflow",
-    "resourceType": "workflow",
-    "schema": "v1/stepflow/workflow.schema.json"
-  }
-]
+{
+  "$schema": "https://www.schemastore.org/schema-catalog.json",
+  "version": 1,
+  "schemas": [
+    {
+      "name": "agent/mcp-endpoint",
+      "description": "Declare an agent MCP endpoint",
+      "url": "https://www.aionixone.com/schemas/agent/AgentMcpEndpointResource.schema.json"
+    },
+    {
+      "name": "agent/profile",
+      "description": "Declare an agent profile",
+      "url": "https://www.aionixone.com/schemas/agent/AgentProfileResource.schema.json"
+    },
+    {
+      "name": "agent/prompt",
+      "description": "Declare an agent prompt",
+      "url": "https://www.aionixone.com/schemas/agent/AgentPromptResource.schema.json"
+    },
+    {
+      "name": "agent/skill",
+      "description": "Declare an agent skill package",
+      "url": "https://www.aionixone.com/schemas/agent/AgentSkillResource.schema.json"
+    },
+    {
+      "name": "aionixfn/function",
+      "description": "Declare an AionixFn function",
+      "url": "https://www.aionixone.com/schemas/aionixfn/DeclarativeFunctionResource.schema.json"
+    },
+    {
+      "name": "aionixfn/layer",
+      "description": "Declare an AionixFn layer",
+      "url": "https://www.aionixone.com/schemas/aionixfn/DeclarativeLayerResource.schema.json"
+    },
+    {
+      "name": "credvault/credential",
+      "description": "Declare a credential resource",
+      "url": "https://www.aionixone.com/schemas/credvault/CredVaultCredentialAuthoringResource.schema.json"
+    },
+    {
+      "name": "credvault/oauth2-authorization",
+      "description": "Declare an OAuth2 authorization resource",
+      "url": "https://www.aionixone.com/schemas/credvault/CredVaultOAuth2AuthorizationResource.schema.json"
+    },
+    {
+      "name": "credvault/oauth2-client",
+      "description": "Declare an OAuth2 client resource",
+      "url": "https://www.aionixone.com/schemas/credvault/CredVaultOAuth2ClientAuthoringResource.schema.json"
+    },
+    {
+      "name": "iam/access-group",
+      "description": "Declare an access group",
+      "url": "https://www.aionixone.com/schemas/iam/AuthAccessGroupResource.schema.json"
+    },
+    {
+      "name": "iam/access-policy",
+      "description": "Declare access statements",
+      "url": "https://www.aionixone.com/schemas/iam/AuthAccessPolicyResource.schema.json"
+    },
+    {
+      "name": "iam/role-binding",
+      "description": "Bind a built-in role to subjects",
+      "url": "https://www.aionixone.com/schemas/iam/AuthRoleBindingResource.schema.json"
+    },
+    {
+      "name": "iam/service-account",
+      "description": "Declare a service account",
+      "url": "https://www.aionixone.com/schemas/iam/AuthServiceAccountResource.schema.json"
+    },
+    {
+      "name": "iam/identity-provider",
+      "description": "Declare an OIDC identity provider",
+      "url": "https://www.aionixone.com/schemas/iam/IamIdentityProviderResource.schema.json"
+    },
+    {
+      "name": "igniter/trigger",
+      "description": "Declare an igniter trigger",
+      "url": "https://www.aionixone.com/schemas/igniter/IgniterTriggerResource.schema.json"
+    },
+    {
+      "name": "igniter/webhook-source",
+      "description": "Declare an igniter webhook source",
+      "url": "https://www.aionixone.com/schemas/igniter/IgniterWebhookSourceResource.schema.json"
+    },
+    {
+      "name": "objectstore/bucket",
+      "description": "Declare an objectstore bucket",
+      "url": "https://www.aionixone.com/schemas/objectstore/ObjectstoreBucketResource.schema.json"
+    },
+    {
+      "name": "openact/action",
+      "description": "Declare an OpenAct action",
+      "url": "https://www.aionixone.com/schemas/openact/OpenActActionResource.schema.json"
+    },
+    {
+      "name": "openact/connection",
+      "description": "Declare an OpenAct connection",
+      "url": "https://www.aionixone.com/schemas/openact/OpenActConnectionResource.schema.json"
+    },
+    {
+      "name": "openact/mcp-source",
+      "description": "Declare an OpenAct MCP source",
+      "url": "https://www.aionixone.com/schemas/openact/OpenActMcpSourceResource.schema.json"
+    },
+    {
+      "name": "paramstore/param",
+      "description": "Declare a ParamStore parameter",
+      "url": "https://www.aionixone.com/schemas/paramstore/ParamStoreParamResource.schema.json"
+    },
+    {
+      "name": "providerhub/provider",
+      "description": "Declare a provider",
+      "url": "https://www.aionixone.com/schemas/providerhub/ProviderAuthoringResource.schema.json"
+    },
+    {
+      "name": "stepflow/workflow",
+      "description": "Declare a workflow",
+      "url": "https://www.aionixone.com/schemas/stepflow/WorkflowAuthoringResource.schema.json"
+    },
+    {
+      "name": "contracts.aionixhub.PackageManifest",
+      "description": "A package manifest: the package's name and release version, the values a deployment asks for, and the resources the package declares.",
+      "fileMatch": [
+        "package.yaml"
+      ],
+      "url": "https://www.aionixone.com/schemas/aionixhub/PackageManifest.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.WorkflowDSL",
+      "description": "Execution logic of a Workflow. The execution mode and the input Schema belong to the Workflow resource, not to this definition.",
+      "url": "https://www.aionixone.com/schemas/stepflow/WorkflowDSL.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.FailStep",
+      "description": "Ends the execution as failed, with an error name and a cause the caller and the execution history see.",
+      "url": "https://www.aionixone.com/schemas/stepflow/FailStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.MapStep",
+      "description": "Runs the same steps once for each item of an array and collects the results, in item order, into an array.",
+      "url": "https://www.aionixone.com/schemas/stepflow/MapStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.ParallelStep",
+      "description": "Runs several branches at the same time on the same input and collects their results, in branch order, into an array.",
+      "url": "https://www.aionixone.com/schemas/stepflow/ParallelStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.RouterStep",
+      "description": "Chooses the next step: the first route whose condition is true, otherwise the default.",
+      "url": "https://www.aionixone.com/schemas/stepflow/RouterStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.SetStep",
+      "description": "Assigns workflow variables and shapes data without calling anything.",
+      "url": "https://www.aionixone.com/schemas/stepflow/SetStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.SucceedStep",
+      "description": "Ends the execution as succeeded, with its `output` as the execution's result.",
+      "url": "https://www.aionixone.com/schemas/stepflow/SucceedStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.TaskStep",
+      "description": "Calls one platform operation, such as invoking a function or an action, and passes its result on.",
+      "url": "https://www.aionixone.com/schemas/stepflow/TaskStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.WaitSignalStep",
+      "description": "Pauses a durable execution until a signal is sent to this wait; the signal's payload is the step's `result`.",
+      "url": "https://www.aionixone.com/schemas/stepflow/WaitSignalStep.schema.json"
+    },
+    {
+      "name": "contracts.stepflow.WaitStep",
+      "description": "Pauses the execution for a number of seconds or until a point in time.",
+      "url": "https://www.aionixone.com/schemas/stepflow/WaitStep.schema.json"
+    },
+    {
+      "name": "contracts.agent.AgentSkillProperties",
+      "description": "The frontmatter of a skill's `SKILL.md`: its name and description, and an optional license, compatibility note and metadata.",
+      "url": "https://www.aionixone.com/schemas/agent/AgentSkillProperties.schema.json"
+    }
+  ]
+}

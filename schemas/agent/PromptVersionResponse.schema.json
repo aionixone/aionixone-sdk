@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/agent/PromptVersionResponse.schema.json",
+  "title": "contracts.agent.PromptVersionResponse",
+  "description": "One version of a Prompt, with its definition.",
+  "type": "object",
+  "properties": {
+    "versionTrn": {
+      "description": "The version's TRN, such as `…:v3`.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    },
+    "promptTrn": {
+      "description": "The TRN of the resource this is a version of.",
+      "type": "string"
+    },
+    "publishedAt": {
+      "description": "When the version was published.",
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "artifactDigest": {
+      "type": "string"
+    },
+    "manifestDigest": {
+      "type": "string"
+    },
+    "definition": {
+      "$ref": "#/$defs/contracts.agent.PromptDefinition"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "versionTrn",
+    "promptTrn",
+    "publishedAt",
+    "artifactDigest",
+    "manifestDigest",
+    "definition"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.agent.PromptDefinition": {
+      "description": "A Prompt's content: its instructions and its request templates.",
+      "type": "object",
+      "properties": {
+        "instructions": {
+          "type": "string"
+        },
+        "requestTemplates": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.agent.RequestTemplateDefinition"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "instructions"
+      ]
+    },
+    "contracts.agent.RequestTemplateDefinition": {
+      "description": "One optional request-scoped template owned by a Prompt definition.",
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "paramsSchema": true
+      },
+      "additionalProperties": false,
+      "required": [
+        "template"
+      ]
+    }
+  }
+}

@@ -30,14 +30,14 @@ export class IgniterDeliveryResource {
   }
 
   /**
-   * Cancel a delivery before its effect starts
+   * Cancel a pending or dead-letter delivery
    *
-   * Cancel a pending or dead-letter delivery whose target effect has not started; its payload is released and a compact receipt is kept for the dedup window
+   * Cancel a `pending` or `dead_letter` delivery so it is not delivered. If an earlier attempt may have taken effect, it becomes `unknown` instead of `cancelled`. A repeat of the same event is still not delivered until `sourceDedupUntil`
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Igniter_DeliveryNotFound`, `Igniter_DeliveryStateConflict`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -83,12 +83,12 @@ export class IgniterDeliveryResource {
   /**
    * Get delivery by TRN
    *
-   * Read one trigger delivery by TRN, including current state, target, target reference, and bounded error details
+   * Read one delivery by TRN: its status, target, the work the target started, and any error
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Igniter_DeliveryNotFound`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -99,12 +99,12 @@ export class IgniterDeliveryResource {
   /**
    * Redrive a dead-letter delivery
    *
-   * Redrive the same delivery with its original payload and idempotency key
+   * Try a `dead_letter` delivery again with its original event. The target gets the same idempotency key as before, so it can tell a repeat
    *
    * Replay: not idempotent; an attempt answered with `Igniter_DeliveryNotFound`, `Igniter_DeliveryStateConflict` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Igniter_DeliveryNotFound`, `Igniter_DeliveryStateConflict`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -116,12 +116,12 @@ export class IgniterDeliveryResource {
   /**
    * Acknowledge an unknown delivery outcome
    *
-   * Record an operator resolution for a delivery whose target outcome is unknown; the delivery stays unknown and never becomes delivered
+   * After checking the target, record what you found out about a delivery whose result is `unknown`. The delivery stays `unknown`, and your reason is kept as `resolutionReason`
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Igniter_DeliveryNotFound`, `Igniter_DeliveryStateConflict`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -143,14 +143,14 @@ export class IgniterTriggerResource {
   /**
    * List trigger access requirements
    *
-   * List the permissions a trigger's runtime identity needs
+   * List the permissions the service account a trigger runs as needs
    *
-   * List the permissions a trigger's runtime identity needs, calculated from the saved trigger or unsaved content.
+   * List the permissions the service account a trigger runs as needs, for the saved trigger or for a source and target you have not saved yet.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Igniter_TriggerNotFound`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -164,12 +164,12 @@ export class IgniterTriggerResource {
    *
    * Disable trigger
    *
-   * Disable a trigger so scheduled or source-driven events stop dispatching
+   * Disable a trigger so it stops taking in events from its schedule or source
    *
    * Replay: not idempotent; an attempt answered with `Internal_Conflict` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Igniter_TriggerNotFound`, `Internal_Conflict`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -182,12 +182,12 @@ export class IgniterTriggerResource {
    *
    * Enable trigger
    *
-   * Enable a disabled trigger so the runtime resumes normal dispatching
+   * Enable a disabled trigger so it delivers events again
    *
    * Replay: not idempotent; an attempt answered with `Internal_Conflict` did not run.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Igniter_TriggerNotFound`, `Internal_Conflict`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -198,12 +198,12 @@ export class IgniterTriggerResource {
   /**
    * Check trigger health status
    *
-   * Read runtime health for one trigger, including whether the source is connected and the trigger is considered healthy
+   * Read whether one trigger is working: from the last check of its source, or else from whether the runtime has loaded the trigger
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Igniter_TriggerNotFound`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -221,7 +221,7 @@ export class IgniterTriggerResource {
    * Replay: the idempotency key replays the accepted execution for 604800 seconds.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Igniter_TriggerNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -267,12 +267,12 @@ export class IgniterTriggerResource {
   /**
    * Get trigger by TRN
    *
-   * Read one trigger by TRN, including trigger metadata, source configuration, target, declared activation, and runtime observations
+   * Read one trigger by TRN: its metadata, source, target and whether it is enabled, and how it is running
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Igniter_TriggerNotFound`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -283,9 +283,9 @@ export class IgniterTriggerResource {
   /**
    * Preview periodic trigger times
    *
-   * Preview planned periodic trigger occurrences without saving or executing a trigger
+   * List the next times a schedule would run, without saving or running a trigger
    *
-   * Calculate up to ten planned occurrences with the runtime scheduler, without saving or invoking a trigger.
+   * List the next times a schedule would run, up to ten, without saving a trigger or delivering anything.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`.
@@ -303,12 +303,12 @@ export class IgniterTriggerResource {
    *
    * Sync the managed webhook subscription now
    *
-   * Bring the next reconcile round of a managed webhook subscription forward instead of waiting out its backoff; only a scheduled round moves, and the response carries the current subscription status
+   * Check a managed webhook subscription now instead of waiting for its next check, such as the wait after a failure. Only a check in the `scheduled` phase is brought forward; the response shows the subscription status
    *
    * Replay: not idempotent; an attempt with an unknown result is not retried.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Igniter_TriggerNotFound`, `Internal_Conflict`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
@@ -324,7 +324,7 @@ export class IgniterTriggerResource {
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
@@ -346,7 +346,7 @@ export class IgniterWebhookSourceResource {
   /**
    * List webhook Sources
    *
-   * List webhook Sources with their current declarations
+   * List webhook sources with their declarations
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`.
@@ -380,12 +380,12 @@ export class IgniterWebhookSourceResource {
   /**
    * Get webhook Source by TRN
    *
-   * Read one webhook Source and its current declaration
+   * Read one webhook source and its declaration
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
    * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Igniter_WebhookSourceNotFound`.
    *
-   * @param trn Igniter TRN in the route path, for example trn:igniter:tenant:test0001:trigger/nightly-sync or trn:igniter:tenant:test0001:delivery/nightly-sync/<delivery_id> depending on the command
+   * @param trn The TRN of the trigger, delivery or webhook source to act on, such as trn:igniter:tenant:test0001:trigger/orders/nightly, trn:igniter:tenant:test0001:delivery/orders/nightly/<delivery ID> or trn:igniter:tenant:test0001:webhook-source/support/github-events
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */

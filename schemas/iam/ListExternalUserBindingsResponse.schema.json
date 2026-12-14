@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/ListExternalUserBindingsResponse.schema.json",
+  "title": "contracts.iam.ListExternalUserBindingsResponse",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.iam.IamExternalUserBindingView"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items"
+  ],
+  "$defs": {
+    "contracts.iam.IamExternalUserBindingView": {
+      "description": "A link between a user and their account at an identity provider, which\nlets the user sign in through that provider.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "provider": {
+          "$ref": "#/$defs/contracts.iam.IamIdentityProviderRef"
+        },
+        "externalSubject": {
+          "description": "The user's subject (`sub`) at the provider.",
+          "$ref": "#/$defs/contracts.authn.OidcSubject"
+        },
+        "userResourceUid": {
+          "description": "The user the link signs in as.",
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.authn.ExternalIdentityStatus"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "disabledAt": {
+          "description": "When the link was disabled, if it is.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "provider",
+        "externalSubject",
+        "userResourceUid",
+        "status",
+        "createdAt"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.iam.IamIdentityProviderRef": {
+      "type": "string"
+    },
+    "contracts.authn.OidcSubject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[\\x00-\\x7F]{1,255}$"
+    },
+    "contracts.authn.ExternalIdentityStatus": {
+      "type": "string",
+      "enum": [
+        "active",
+        "disabled"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

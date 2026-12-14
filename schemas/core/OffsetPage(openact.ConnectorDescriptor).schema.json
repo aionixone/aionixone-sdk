@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(openact.ConnectorDescriptor).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.openact.ConnectorDescriptor>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.openact.ConnectorDescriptor"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.openact.ConnectorDescriptor": {
+      "description": "One connector, such as HTTP or SFTP: its name and what its connections and\nactions accept.",
+      "type": "object",
+      "properties": {
+        "variant": {
+          "description": "The connector, as a connection's or action's `variant` names it.",
+          "$ref": "#/$defs/contracts.openact.ConnectorVariant"
+        },
+        "displayName": {
+          "description": "The name to show for it.",
+          "type": "string"
+        },
+        "description": {
+          "description": "What it connects to.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The connector's version.",
+          "type": "string"
+        },
+        "connection": {
+          "description": "What a connection of this connector accepts.",
+          "$ref": "#/$defs/contracts.openact.ConnectorRoleDescriptor"
+        },
+        "action": {
+          "description": "What an action of this connector accepts.",
+          "$ref": "#/$defs/contracts.openact.ConnectorRoleDescriptor"
+        },
+        "headerOwnership": {
+          "description": "For HTTP, the headers that connections and actions cannot set.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.openact.HttpHeaderOwnership"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "variant",
+        "displayName",
+        "description",
+        "version",
+        "connection",
+        "action"
+      ]
+    },
+    "contracts.openact.ConnectorVariant": {
+      "description": "Which connector a connection or action uses: `http`, `postgresql`,\n`sftp` or `smtp`.",
+      "type": "string",
+      "enum": [
+        "http",
+        "postgresql",
+        "sftp",
+        "smtp"
+      ]
+    },
+    "contracts.openact.ConnectorRoleDescriptor": {
+      "description": "What a connection or an action of one connector accepts as its `config`.",
+      "type": "object",
+      "properties": {
+        "configSchema": {
+          "description": "The JSON Schema that `config` must match."
+        }
+      },
+      "required": [
+        "configSchema"
+      ]
+    },
+    "contracts.openact.HttpHeaderOwnership": {
+      "description": "The HTTP headers you cannot set on a connection or an action. Any other\nheader may be set on both; for the same header, the connection's value\nreplaces the action's.",
+      "type": "object",
+      "properties": {
+        "reserved": {
+          "description": "The reserved headers: `host`, `content-length` and\n`transfer-encoding`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.openact.HttpOwnedHeader"
+          }
+        }
+      },
+      "required": [
+        "reserved"
+      ]
+    },
+    "contracts.openact.HttpOwnedHeader": {
+      "description": "One HTTP header that connections and actions cannot set, because the\nHTTP client sets it.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The header name, in lower case, such as `host`.",
+          "type": "string"
+        },
+        "owner": {
+          "description": "Who sets it.",
+          "$ref": "#/$defs/contracts.openact.HttpHeaderOwner"
+        }
+      },
+      "required": [
+        "name",
+        "owner"
+      ]
+    },
+    "contracts.openact.HttpHeaderOwner": {
+      "description": "Who sets a reserved HTTP request header.",
+      "oneOf": [
+        {
+          "description": "The HTTP client sets it from the request itself.",
+          "type": "string",
+          "const": "transport"
+        }
+      ]
+    }
+  }
+}

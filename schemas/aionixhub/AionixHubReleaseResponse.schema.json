@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubReleaseResponse.schema.json",
+  "title": "contracts.aionixhub.AionixHubReleaseResponse",
+  "description": "One release of a package: what a successful deployment deployed, under\nthe manifest's `releaseVersion`. A release does not change afterwards.",
+  "type": "object",
+  "properties": {
+    "trn": {
+      "description": "The release's TRN, such as\n`trn:aionixhub:tenant:test0001:release/orders/checkout/1.2.0`.",
+      "type": "string"
+    },
+    "packageTrn": {
+      "description": "The package's TRN.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The release version, from the manifest's `releaseVersion`.",
+      "type": "string"
+    },
+    "descriptorRef": {
+      "description": "Digest of what the release deployed: the manifest, its parameter\nvalues and its resources as planned. Releases with equal digests\nhold the same content.",
+      "$ref": "#/$defs/contracts.core.DigestRef"
+    },
+    "manifest": {
+      "description": "The manifest as it was deployed.",
+      "$ref": "#/$defs/contracts.aionixhub.PackageManifest"
+    },
+    "parameterValues": {
+      "description": "The ordinary parameter values deployed, defaults included. Secret\nvalues are never kept.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "parameterInput": {
+      "description": "The values a deployment of this release's manifest asks for.",
+      "$ref": "#/$defs/contracts.aionixhub.PackageParameterInputContract"
+    },
+    "graph": {
+      "description": "The release's resources and the references between them.",
+      "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageGraph"
+    },
+    "resources": {
+      "description": "Every resource as it was deployed, keyed by resource TRN.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageDocument"
+      }
+    },
+    "createdAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    }
+  },
+  "required": [
+    "trn",
+    "packageTrn",
+    "version",
+    "descriptorRef",
+    "manifest",
+    "parameterValues",
+    "parameterInput",
+    "graph",
+    "resources",
+    "createdAt"
+  ],
+  "$defs": {
+    "contracts.core.DigestRef": {
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageManifest": {
+      "description": "A package manifest: the package's name and release version, the values\na deployment asks for, and the resources the package declares.",
+      "type": "object",
+      "properties": {
+        "manifestVersion": {
+          "$ref": "#/$defs/contracts.aionixhub.PackageManifestVersion"
+        },
+        "name": {
+          "description": "The package's name, the same for all its releases.",
+          "$ref": "#/$defs/contracts.aionixhub.PackageName"
+        },
+        "releaseVersion": {
+          "description": "The version of this content; a successful deployment publishes it as\na release.",
+          "$ref": "#/$defs/contracts.aionixhub.ReleaseVersion"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.PackageLicense"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "description": "What the package is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Text keys with text values; a package list can filter on them.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "annotations": {
+          "description": "Text keys with text values.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "parameterSchema": {
+          "description": "JSON Schema of what a deployment must be given, one property per\nparameter. A property with `x-aionix-secret: true` is a secret\nparameter."
+        },
+        "mappings": {
+          "description": "Named values that expressions read as `mappings.<name>`.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "resources": {
+          "description": "The resources the package declares, by key.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.aionixhub.PackageResource"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "manifestVersion",
+        "name",
+        "releaseVersion",
+        "resources"
+      ]
+    },
+    "contracts.aionixhub.PackageManifestVersion": {
+      "description": "The manifest format: `aionixone.package/v1`.",
+      "type": "string",
+      "enum": [
+        "aionixone.package/v1"
+      ]
+    },
+    "contracts.aionixhub.PackageName": {
+      "description": "A package's name, such as `orders/checkout`: segments joined by `/`, each a lowercase letter followed by lowercase letters, digits or `-` (`^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*$`). At most 255 bytes.",
+      "type": "string"
+    },
+    "contracts.aionixhub.ReleaseVersion": {
+      "description": "A release version, such as `1.2.0`: a letter or digit, then up to 127 letters, digits, `.`, `_`, `+` or `-` (`^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$`).",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageLicense": {
+      "description": "SPDX license expression for the package content, at most 255 bytes:\nidentifiers from the SPDX license list combined with `AND`, `OR` and\n`WITH`, and `LicenseRef-<name>` for other terms. Identifiers match in any\ncase and operators may be all lowercase; the expression is kept in the\nlist's spelling with uppercase operators.",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageResource": {
+      "description": "One resource a package declares. Any value in its `metadata` and `spec`\nmay be an expression.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "`v1`.",
+          "$ref": "#/$defs/contracts.declarative.ApiVersion"
+        },
+        "service": {
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "resourceType": {
+          "description": "The resource's type within its service, such as `workflow`.",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "The resource's metadata; it must hold `name`. Any value may be an expression; `name` is evaluated before `refs` can be read. Once evaluated, the values must be valid resource metadata.",
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": true
+        },
+        "spec": {
+          "description": "The type's fields."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec"
+      ]
+    },
+    "contracts.declarative.ApiVersion": {
+      "description": "The version of the declaration format. `v1` is the only one.",
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.aionixhub.PackageParameterInputContract": {
+      "title": "AionixHubPackageParameterInputContract",
+      "description": "The values a deployment of a manifest asks for: its ordinary parameters\nas one JSON Schema, and each secret parameter on its own. A client\ncollects each secret value separately and seals it once for each\nresource that reads it.",
+      "type": "object",
+      "properties": {
+        "ordinaryParameterSchema": {
+          "description": "JSON Schema of the ordinary parameters; it has no secret parameters."
+        },
+        "secretParameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.PackageSecretParameterInput"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ordinaryParameterSchema"
+      ]
+    },
+    "contracts.aionixhub.PackageSecretParameterInput": {
+      "title": "AionixHubPackageSecretParameterInput",
+      "description": "One secret parameter a deployment asks for, and the resources that read\nits value.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "The parameter's key in `parameterSchema`.",
+          "$ref": "#/$defs/contracts.aionixhub.SecretParameterKey"
+        },
+        "inputSchema": {
+          "description": "The JSON Schema its value must satisfy."
+        },
+        "targetResourceKeys": {
+          "description": "The resources, by key, that read the value. Each takes the value\nsealed for it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.LocalResourceKey"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "inputSchema",
+        "targetResourceKeys"
+      ]
+    },
+    "contracts.aionixhub.SecretParameterKey": {
+      "description": "The key of a secret parameter, which a resource reads as the whole value `$expr parameters.<key>`: a letter or `_`, then up to 127 letters, digits or `_` (`^[A-Za-z_][A-Za-z0-9_]{0,127}$`).",
+      "type": "string"
+    },
+    "contracts.aionixhub.LocalResourceKey": {
+      "description": "The key of a resource in a package manifest, such as `summary`: a lowercase letter, then up to 63 lowercase letters, digits or `_` (`^[a-z][a-z0-9_]{0,63}$`). Plans and errors name the resource by it.",
+      "type": "string"
+    },
+    "contracts.aionixhub.AionixHubPackageGraph": {
+      "description": "A package as a graph: its resources and the references between them.",
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageGraphNode"
+          },
+          "default": []
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageGraphEdge"
+          },
+          "default": []
+        }
+      }
+    },
+    "contracts.aionixhub.AionixHubPackageGraphNode": {
+      "description": "One resource in a package graph, identified by its TRN: when the resource\nunder one key gets a new name between releases, each name is a node.",
+      "type": "object",
+      "properties": {
+        "targetTrn": {
+          "type": "string"
+        },
+        "resourceKey": {
+          "description": "The resource's key in the manifest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "service": {
+          "type": "string"
+        },
+        "resourceType": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "order": {
+          "description": "The resource's place in the order resources are written; absent for\na resource the manifest does not have.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "origin": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageGraphOrigin"
+        }
+      },
+      "required": [
+        "targetTrn",
+        "service",
+        "resourceType",
+        "name",
+        "origin"
+      ]
+    },
+    "contracts.aionixhub.AionixHubPackageGraphOrigin": {
+      "description": "Where a resource of a package graph comes from: `declared` by the\nmanifest the graph shows, or `removed`, a resource a plan deletes, as the\nearlier manifest that had it declared it.",
+      "type": "string",
+      "enum": [
+        "declared",
+        "removed"
+      ]
+    },
+    "contracts.aionixhub.AionixHubPackageGraphEdge": {
+      "description": "One reference field from one resource to another. The resource referred\nto may be outside the package; it then has no node of its own.",
+      "type": "object",
+      "properties": {
+        "dependencyTrn": {
+          "description": "The resource referred to.",
+          "type": "string"
+        },
+        "dependentTrn": {
+          "description": "The resource whose field refers to it.",
+          "type": "string"
+        },
+        "fieldPath": {
+          "description": "The field that holds the reference, such as `layerRefs[0]`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dependencyTrn",
+        "dependentTrn",
+        "fieldPath"
+      ]
+    },
+    "contracts.aionixhub.AionixHubPackageDocument": {
+      "description": "One resource of a package as it is written, with every expression\nevaluated: its metadata and spec.",
+      "type": "object",
+      "properties": {
+        "resourceKey": {
+          "description": "The resource's key in the manifest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubPackageGraphOrigin"
+        },
+        "metadata": {
+          "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
+        },
+        "spec": {
+          "$ref": "#/$defs/contracts.declarative.AnySpec"
+        }
+      },
+      "required": [
+        "origin",
+        "metadata",
+        "spec"
+      ]
+    },
+    "contracts.declarative.ResourceMetadata": {
+      "description": "What every declared resource carries besides its spec: its name,\ndescription, tags, annotations and Provider.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The resource's name, the last part of its TRN, such as\n`orders/currency`. Most kinds of resource take parts joined by `/`;\nsome take a name of one part only.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "description": {
+          "description": "A description of the resource, to show.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Key-value pairs that label the resource, such as `team: orders`. Lists\ncan filter by them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "annotations": {
+          "description": "Key-value pairs that keep other information with the resource, such as\nthe tool that made it or an ID in another system. Lists do not filter\nby them.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_.-]+$": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "providerRef": {
+          "description": "The Provider the resource is filed under: the TRN of one of the\norganization's Providers or of a Provider that comes with the product.\nIt only files the resource for filtering and display; it never changes\nhow the resource runs. A Provider itself has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.declarative.AnySpec": {
+      "description": "A resource's spec, for any kind of resource. Its fields depend on the\nkind; the resource's service checks them."
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

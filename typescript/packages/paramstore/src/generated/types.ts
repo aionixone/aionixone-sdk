@@ -13,31 +13,31 @@ export type ParamstoreParamListResponse = OffsetPage<ParameterSummary>;
 /** The query of `paramstore.param.list`, by wire names. */
 export interface ParamstoreParamListQuery {
   /**
-   * Case-insensitive literal substring matched against name and description.
+   * Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
    */
   readonly search?: SearchTerm | null;
   /**
-   * Tag selectors written as key:value, matched against the parameter's tags; every selector must match.
+   * A tag to look for in the parameter's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
    */
   readonly tag?: readonly TagSelector[];
   /**
-   * Ordering; omitted means the collection's default order.
+   * The order of the rows; without it, the list's usual order.
    */
   readonly sort?: CollectionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many rows to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many rows to skip; 0 when omitted.
    */
   readonly offset?: number | null;
   /**
-   * Provider the resource is filed under: `any`, `none`, or a Provider TRN.
+   * Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
    */
   readonly provider?: ProviderFilter | null;
   /**
-   * Only parameters whose path starts with this literal prefix; `app/config/` selects the entries under `app/config`.
+   * Only parameters whose path starts with this text; `orders/` lists the parameters under `orders`.
    */
   readonly pathPrefix?: PathPrefix | null;
   /**
@@ -45,7 +45,7 @@ export interface ParamstoreParamListQuery {
    */
   readonly recursive?: boolean | null;
   /**
-   * Only parameters of this data type.
+   * Only parameters of this type.
    */
   readonly type?: ParamType | null;
 }
@@ -65,15 +65,15 @@ export type ParamstoreParamVersionListResponse = OffsetPage<VersionSummary>;
 /** The query of `paramstore.param.version_list`, by wire names. */
 export interface ParamstoreParamVersionListQuery {
   /**
-   * Ordering; omitted means newest version first.
+   * The order of the versions; newest first when omitted.
    */
   readonly sort?: VersionSort | null;
   /**
-   * Page size, between one and the shared maximum.
+   * How many versions to return: 1 to 1000; 50 when omitted.
    */
   readonly limit?: number | null;
   /**
-   * Row offset, counted from zero.
+   * How many versions to skip; 0 when omitted.
    */
   readonly offset?: number | null;
 }

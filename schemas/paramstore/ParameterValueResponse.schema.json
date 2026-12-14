@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/paramstore/ParameterValueResponse.schema.json",
+  "title": "contracts.paramstore.ParameterValueResponse",
+  "description": "A parameter's value as stored, and the version it came from. An\nexpression is returned as written, not computed; a value of JSON `null`\nis returned as `null`.",
+  "type": "object",
+  "properties": {
+    "value": {
+      "description": "The value as stored."
+    },
+    "versionTrn": {
+      "description": "The version that was read.",
+      "$ref": "#/$defs/contracts.declarative.VersionTrn"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "value",
+    "versionTrn"
+  ],
+  "$defs": {
+    "contracts.declarative.VersionTrn": {
+      "description": "A version's TRN: the resource's TRN followed by `:v<n>`, such as\n`trn:paramstore:tenant:test0001:param/orders/currency:v2`. A version does\nnot change once it is published.",
+      "type": "string"
+    }
+  }
+}

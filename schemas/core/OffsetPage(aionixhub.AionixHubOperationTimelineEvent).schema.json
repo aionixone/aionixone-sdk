@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/OffsetPage(aionixhub.AionixHubOperationTimelineEvent).schema.json",
+  "title": "contracts.core.OffsetPage<contracts.aionixhub.AionixHubOperationTimelineEvent>",
+  "description": "One page of a list, with how many rows the whole list has.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "description": "The rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationTimelineEvent"
+      }
+    },
+    "totalCount": {
+      "description": "How many rows the whole list has, on every page.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "hasMore": {
+      "description": "Whether there are rows after this page.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "totalCount",
+    "hasMore"
+  ],
+  "$defs": {
+    "contracts.aionixhub.AionixHubOperationTimelineEvent": {
+      "description": "One event of an operation.",
+      "type": "object",
+      "properties": {
+        "seq": {
+          "description": "Numbers the operation's events in order; a change stream continues\nafter a `seq`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "stepId": {
+          "description": "The step the event belongs to; absent for events of the operation as\na whole.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationEventKind"
+        },
+        "resourceKey": {
+          "description": "The resource's key in the manifest; absent for events of the\noperation as a whole.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetTrn": {
+          "description": "The resource the event is about; absent for events of the operation\nas a whole.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStepPhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.AionixHubOperationStepStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payload": true,
+        "createdAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "required": [
+        "seq",
+        "eventId",
+        "kind",
+        "createdAt"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationEventKind": {
+      "description": "What an event of an operation records. `operation_*` events follow the\noperation as a whole; `preflight_*` the checks made before the first\nwrite; `resource_apply_*` and `resource_delete_*` a step that writes or\ndeletes its resource; `resource_observe_*` a step that asks a service\nwhat became of a lost result.",
+      "type": "string",
+      "enum": [
+        "operation_created",
+        "operation_running",
+        "operation_succeeded",
+        "operation_failed",
+        "operation_failed_unconfirmed",
+        "operation_cancel_requested",
+        "operation_cancelled",
+        "preflight_started",
+        "preflight_succeeded",
+        "preflight_failed",
+        "resource_apply_started",
+        "resource_apply_succeeded",
+        "resource_apply_skipped",
+        "resource_apply_failed",
+        "resource_apply_cancelled",
+        "resource_delete_started",
+        "resource_delete_succeeded",
+        "resource_delete_skipped",
+        "resource_delete_failed",
+        "resource_delete_cancelled",
+        "resource_observe_started",
+        "resource_observe_succeeded",
+        "resource_observe_failed",
+        "resource_observe_cancelled",
+        "resource_verify_started",
+        "resource_verify_succeeded",
+        "resource_verify_failed",
+        "resource_verify_cancelled"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationStepPhase": {
+      "description": "What a step does: `forward` writes or deletes its resource through the\nresource's service; `observe` asks that service what became of a write\nwhose result was lost.",
+      "type": "string",
+      "enum": [
+        "preflight",
+        "observe",
+        "forward",
+        "verify"
+      ]
+    },
+    "contracts.aionixhub.AionixHubOperationStepStatus": {
+      "description": "Where one step of an operation stands.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "skipped",
+            "failed",
+            "cancelled"
+          ]
+        },
+        {
+          "description": "Its turn has not come.",
+          "type": "string",
+          "const": "pending"
+        },
+        {
+          "description": "The step runner has taken it and is about to make its call.",
+          "type": "string",
+          "const": "claimed"
+        },
+        {
+          "description": "Its call is in progress.",
+          "type": "string",
+          "const": "running"
+        },
+        {
+          "description": "Its call's result was lost; a following `observe` step asks the\nresource's service what happened.",
+          "type": "string",
+          "const": "recovery_pending"
+        },
+        {
+          "description": "It waits for earlier steps: its request takes the versions they\nwrite.",
+          "type": "string",
+          "const": "blocked"
+        }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

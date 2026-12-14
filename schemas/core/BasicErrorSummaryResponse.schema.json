@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/core/BasicErrorSummaryResponse.schema.json",
+  "title": "contracts.core.BasicErrorSummaryResponse",
+  "description": "How many error-level entries the instance's own log files hold for the\nwindow, among those you can see.",
+  "type": "object",
+  "properties": {
+    "tenant": {
+      "$ref": "#/$defs/contracts.core.TenantId"
+    },
+    "windowMinutes": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "errorRecordCount": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "source": {
+      "$ref": "#/$defs/contracts.observability.ObservabilityQuerySource"
+    },
+    "capability": {
+      "$ref": "#/$defs/contracts.observability.BasicObservabilityCapability"
+    }
+  },
+  "required": [
+    "tenant",
+    "windowMinutes",
+    "errorRecordCount",
+    "source",
+    "capability"
+  ],
+  "$defs": {
+    "contracts.core.TenantId": {
+      "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
+      "type": "string"
+    },
+    "contracts.observability.ObservabilityQuerySource": {
+      "type": "string",
+      "enum": [
+        "local_files",
+        "external_backend",
+        "derived_summary"
+      ]
+    },
+    "contracts.observability.BasicObservabilityCapability": {
+      "type": "object",
+      "properties": {
+        "bounded": {
+          "type": "boolean"
+        },
+        "cursorPagination": {
+          "type": "boolean"
+        },
+        "textSearch": {
+          "type": "boolean"
+        },
+        "backendQuery": {
+          "type": "boolean"
+        },
+        "maxLimit": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "maxWindowMinutes": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "bounded",
+        "cursorPagination",
+        "textSearch",
+        "backendQuery",
+        "maxLimit",
+        "maxWindowMinutes"
+      ]
+    }
+  }
+}

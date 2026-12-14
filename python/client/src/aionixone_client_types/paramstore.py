@@ -24,7 +24,7 @@ ParamStoreParamResource = TypedDict("ParamStoreParamResource", {
     "spec": Required["ParamSpec"],
 })
 
-type ParamType = Literal["string", "number", "boolean", "stringList", "json"]
+type ParamType = Literal["string"] | Literal["number"] | Literal["boolean"] | Literal["stringList"] | Literal["json"]
 
 ParameterManagementView = TypedDict("ParameterManagementView", {
     "createdAt": Required["Timestamp"],
