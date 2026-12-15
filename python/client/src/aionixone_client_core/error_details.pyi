@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, overload
 
-from aionixone_client_types import agent as _types_agent, aionixfn as _types_aionixfn, authn as _types_authn, core as _types_core, credvault as _types_credvault, declarative as _types_declarative, execution as _types_execution, governance as _types_governance, openact as _types_openact, paramstore as _types_paramstore, product as _types_product, stepflow as _types_stepflow
+from aionixone_client_types import agent as _types_agent, aionixfn as _types_aionixfn, authn as _types_authn, core as _types_core, credvault as _types_credvault, declarative as _types_declarative, execution as _types_execution, governance as _types_governance, observability as _types_observability, openact as _types_openact, paramstore as _types_paramstore, product as _types_product, stepflow as _types_stepflow
 
 from .errors import AionixCallError, ServiceError
 from .models import JsonValue
@@ -101,6 +101,12 @@ def error_details(error: AionixCallError | ServiceError, code: Literal["Internal
 
 @overload
 def error_details(error: AionixCallError | ServiceError, code: Literal["License_HistoryRetentionSelectionNotAllowed"]) -> _types_governance.HistoryRetentionSelectionRejectionDetails | None: ...
+
+@overload
+def error_details(error: AionixCallError | ServiceError, code: Literal["Observability_LookbackExceeded"]) -> _types_observability.LogWindowDetails | None: ...
+
+@overload
+def error_details(error: AionixCallError | ServiceError, code: Literal["Observability_TimeRangeTooLarge"]) -> _types_observability.LogWindowDetails | None: ...
 
 @overload
 def error_details(error: AionixCallError | ServiceError, code: Literal["OpenAct_AuthenticationFailed"]) -> _types_openact.ConnectorFailureDetails | None: ...

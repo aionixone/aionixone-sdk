@@ -13,7 +13,7 @@
       }
     },
     "timeRange": {
-      "description": "The window to read, at most 24 hours and ending no later than now;\nabsent reads the instance's default window up to now.",
+      "description": "The window to read, at most 24 hours and starting before now. A\nwindow that ends after now is read up to now, as the response's\n`timeRange` shows, so a client clock that runs ahead is not refused.\nAbsent reads the instance's default window up to now.",
       "anyOf": [
         {
           "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
@@ -117,6 +117,7 @@
           "$ref": "#/$defs/contracts.core.Timestamp"
         }
       },
+      "additionalProperties": false,
       "required": [
         "start",
         "end"

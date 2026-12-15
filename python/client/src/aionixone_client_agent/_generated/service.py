@@ -2262,6 +2262,104 @@ class AgentTurnResource:
             timeout=timeout,
         ))
 
+    def list(
+        self,
+        *,
+        search: _types_core.SearchTerm | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        sort: _types_agent.AgentTurnSort | None = None,
+        profile_trn: _types_declarative.ResourceTrn | None = None,
+        turn_id: str | None = None,
+        status: _types_agent.AgentTurnExecutionStatus | None = None,
+        queued_at_after: str | None = None,
+        queued_at_before: str | None = None,
+        completed_at_after: str | None = None,
+        completed_at_before: str | None = None,
+        timeout: float | None = None,
+    ) -> _types_core.ForwardCursorPage[_types_agent.AgentTurnSummary]:
+        """List Turns
+
+        List retained Turns
+
+        List retained Turns by Profile, execution status, ID, submission time or completion time. Time bounds are inclusive.
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
+
+        Args:
+            search: Text to look for in the Turn ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            sort: The order of the rows; without it, the list's usual order. Keep
+                the same order on every page you read with a cursor.
+            profile_trn: Filter by the current occurrence of this Profile.
+            turn_id: Match this exact Turn ID.
+            status: The `status` query parameter.
+            queued_at_after: The `queuedAtAfter` query parameter.
+            queued_at_before: The `queuedAtBefore` query parameter.
+            completed_at_after: The `completedAtAfter` query parameter.
+            completed_at_before: The `completedAtBefore` query parameter.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_core.ForwardCursorPage[_types_agent.AgentTurnSummary]", self._engine.call(
+            _catalog.AGENT_TURN_LIST,
+            path={},
+            query={"search": search, "limit": limit, "cursor": cursor, "sort": sort, "profileTrn": profile_trn, "turnId": turn_id, "status": status, "queuedAtAfter": queued_at_after, "queuedAtBefore": queued_at_before, "completedAtAfter": completed_at_after, "completedAtBefore": completed_at_before},
+            body=None,
+            timeout=timeout,
+        ))
+
+    def list_iter(
+        self,
+        *,
+        search: _types_core.SearchTerm | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
+        sort: _types_agent.AgentTurnSort | None = None,
+        profile_trn: _types_declarative.ResourceTrn | None = None,
+        turn_id: str | None = None,
+        status: _types_agent.AgentTurnExecutionStatus | None = None,
+        queued_at_after: str | None = None,
+        queued_at_before: str | None = None,
+        completed_at_after: str | None = None,
+        completed_at_before: str | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[_types_agent.AgentTurnSummary]:
+        """Every item of `agent.turn.list`, page after page, starting from the query given; `limit` is the size of every page.
+
+        Each page is one call with its own time budget and retries.
+
+        Args:
+            search: Text to look for in the Turn ID, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            sort: The order of the rows; without it, the list's usual order. Keep
+                the same order on every page you read with a cursor.
+            profile_trn: Filter by the current occurrence of this Profile.
+            turn_id: Match this exact Turn ID.
+            status: The `status` query parameter.
+            queued_at_after: The `queuedAtAfter` query parameter.
+            queued_at_before: The `queuedAtBefore` query parameter.
+            completed_at_after: The `completedAtAfter` query parameter.
+            completed_at_before: The `completedAtBefore` query parameter.
+            timeout: The time budget of each page's call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        while True:
+            _page = self.list(search=search, limit=limit, cursor=cursor, sort=sort, profile_trn=profile_trn, turn_id=turn_id, status=status, queued_at_after=queued_at_after, queued_at_before=queued_at_before, completed_at_after=completed_at_after, completed_at_before=completed_at_before, timeout=timeout)
+            yield from _page["items"]
+            cursor = _page.get("nextCursor")
+            if cursor is None:
+                return
+
     def read(
         self,
         trn: str,

@@ -4,3 +4,4 @@ export * from './catalog.js';
 export * from './types.js';
 export * as schema_types from './schema_types.js';
 export * from './service.js';
+export * from './authoring.js';

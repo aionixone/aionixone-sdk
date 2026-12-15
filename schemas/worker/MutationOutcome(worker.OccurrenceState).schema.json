@@ -181,9 +181,9 @@
           "const": "drain_cas_failed"
         },
         {
-          "description": "It still has running work. Drain it, or force it to end.",
+          "description": "It still has running work, whether listed as activities or counted in\n`untrackedOccupiedSlots`. Drain it, or force it to end.",
           "type": "string",
-          "const": "live_activity_exists"
+          "const": "running_work_exists"
         },
         {
           "description": "Something else changed the occurrence first while it was being ended.",

@@ -220,7 +220,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Observability_LookbackExceeded", "Internal_RateLimited", "Internal_Timeout"],
   },
   platform_ops_observability_log_aggregate: {
     operationId: "platform-ops.observability.log_aggregate",
@@ -237,7 +237,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Observability_LookbackExceeded", "Internal_RateLimited", "Internal_Timeout"],
   },
   platform_ops_observability_log_group_query: {
     operationId: "platform-ops.observability.log_group_query",
@@ -254,7 +254,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Observability_LookbackExceeded", "Internal_RateLimited", "Internal_Timeout"],
   },
   platform_ops_observability_log_query: {
     operationId: "platform-ops.observability.log_query",
@@ -270,7 +270,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Observability_LookbackExceeded", "Internal_RateLimited", "Internal_Timeout"],
   },
   platform_ops_observability_log_tail: {
     operationId: "platform-ops.observability.log_tail",
@@ -287,7 +287,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Internal_RateLimited", "Internal_Timeout"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_ConfigurationError", "Observability_BackendUnavailable", "Observability_BackendDecodeFailed", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Observability_InvalidTimeRange", "Observability_TimeRangeTooLarge", "Observability_CursorUnsupported", "Observability_InvalidSearchField", "Product_CapabilityUnavailable", "Observability_LookbackExceeded", "Internal_RateLimited", "Internal_Timeout"],
   },
   platform_ops_observability_metrics_summary_query: {
     operationId: "platform-ops.observability.metrics_summary_query",

@@ -11,6 +11,13 @@
     "timeRange": {
       "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
     },
+    "rangeRef": {
+      "description": "Optional log detail context. The trace query's own span limit still applies.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "limit": {
       "type": [
         "integer",
@@ -43,6 +50,7 @@
           "$ref": "#/$defs/contracts.core.Timestamp"
         }
       },
+      "additionalProperties": false,
       "required": [
         "start",
         "end"

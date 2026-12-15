@@ -1099,6 +1099,36 @@ AGENT_TURN_ATTACHMENT_READ = OperationFacts(
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Agent_ThreadNotFound", "Agent_TurnNotFound", "Agent_AttachmentNotFound", "Internal_NotFound"),
 )
 
+AGENT_TURN_LIST = OperationFacts(
+    operation_id="agent.turn.list",
+    sdk_method=("agent", "turn", "list"),
+    method="GET",
+    service_base_path="/api/agent",
+    path_template="/turns",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="query", wire_name="search", required=False, type_id="contracts.core.SearchTerm"),
+        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="cursor", required=False, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="sort", required=False, type_id="contracts.agent.AgentTurnSort"),
+        ParameterFacts(location="query", wire_name="profileTrn", required=False, type_id="contracts.declarative.ResourceTrn"),
+        ParameterFacts(location="query", wire_name="turnId", required=False, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="status", required=False, type_id="contracts.agent.AgentTurnExecutionStatus"),
+        ParameterFacts(location="query", wire_name="queuedAtAfter", required=False, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="queuedAtBefore", required=False, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="completedAtAfter", required=False, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="completedAtBefore", required=False, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Agent_ProfileNotFound"),
+)
+
 AGENT_TURN_READ = OperationFacts(
     operation_id="agent.turn.read",
     sdk_method=("agent", "turn", "read"),
@@ -1172,6 +1202,7 @@ OPERATIONS = (
     AGENT_THREAD_UNARCHIVE,
     AGENT_THREAD_USAGE_LIST,
     AGENT_TURN_ATTACHMENT_READ,
+    AGENT_TURN_LIST,
     AGENT_TURN_READ,
 )
 

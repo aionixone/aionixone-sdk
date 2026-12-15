@@ -30,7 +30,7 @@
           "type": "string"
         },
         "status": {
-          "$ref": "#/$defs/contracts.agent.ThreadTurnStatus"
+          "$ref": "#/$defs/contracts.agent.AgentTurnExecutionStatus"
         },
         "errorCode": {
           "description": "The registered code of the failure that ended a Failed Turn.",
@@ -98,18 +98,54 @@
         "status"
       ]
     },
-    "contracts.agent.ThreadTurnStatus": {
-      "description": "Where a Turn stands: `pending` while it waits to start or to continue,\n`running`, waiting for a person to approve a tool call or to answer a\nquestion, or how it ended: `completed`, `failed`, `interrupted` (which\nincludes cancelled) or `shutdown` when the thread was shut down.",
-      "type": "string",
-      "enum": [
-        "pending",
-        "running",
-        "waiting_for_approval",
-        "waiting_for_user_input",
-        "completed",
-        "failed",
-        "interrupted",
-        "shutdown"
+    "contracts.agent.AgentTurnExecutionStatus": {
+      "description": "Durable execution state shared by the Turn list, thread history and usage.",
+      "oneOf": [
+        {
+          "description": "Turn is durably reserved and waiting for a worker claim.",
+          "type": "string",
+          "const": "queued"
+        },
+        {
+          "description": "Turn is currently owned by a worker.",
+          "type": "string",
+          "const": "running"
+        },
+        {
+          "description": "Turn is blocked on approval and may be resumed.",
+          "type": "string",
+          "const": "waiting_for_approval"
+        },
+        {
+          "description": "Turn is blocked on user input and may be resumed.",
+          "type": "string",
+          "const": "waiting_for_user_input"
+        },
+        {
+          "description": "Turn has an answered wait and can be claimed again.",
+          "type": "string",
+          "const": "resumable"
+        },
+        {
+          "description": "Terminal successful turn.",
+          "type": "string",
+          "const": "completed"
+        },
+        {
+          "description": "Terminal failed turn.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "Terminal interrupted turn.",
+          "type": "string",
+          "const": "interrupted"
+        },
+        {
+          "description": "Terminal cancelled turn before or outside active execution.",
+          "type": "string",
+          "const": "cancelled"
+        }
       ]
     },
     "contracts.agent.AgentTurnRuntimeFacts": {

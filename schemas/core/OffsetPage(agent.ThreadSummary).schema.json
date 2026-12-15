@@ -102,13 +102,13 @@
           "$ref": "#/$defs/contracts.core.LanguageModelUsage"
         },
         "reportedTurns": {
-          "description": "Turns that ended and reported their usage.",
+          "description": "Ended Turns with at least one reported usage or a confirmed zero\nbefore any model call. Partial reports include only known tokens.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0
         },
         "unreportedTurns": {
-          "description": "Turns that ended without reporting usage, such as one whose worker\nwas lost; `tokenUsage` leaves out what they used.",
+          "description": "Ended Turns whose usage is unknown, including lost workers without\nany report. Their tokens are excluded from the aggregate.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0

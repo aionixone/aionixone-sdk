@@ -8,6 +8,7 @@ import type { OAuth2AuthorizationFailedDetails } from "./credvault/index.js";
 import type { RemovalBlocked } from "./declarative/index.js";
 import type { ExecutionPayloadLimitExceededDetails, RemoteRejectionDetails } from "./execution/index.js";
 import type { HistoryRetentionSelectionRejectionDetails, StatisticsWindowRejectionDetails } from "./governance/index.js";
+import type { LogWindowDetails } from "./observability/index.js";
 import type { ConnectorFailureDetails, FileAccessDetails, FileUnavailableDetails, FileVersionDetails, HostKeyMismatchDetails, RemotePathDetails, ResourceIdentityChangeDetails } from "./openact/index.js";
 import type { TypeMismatchDetails } from "./paramstore/index.js";
 import type { ProductCapabilityUnavailableDetails } from "./product/index.js";
@@ -46,6 +47,8 @@ export interface RegisteredErrorDetails {
   "Internal_PermissionDenied": PermissionDeniedDetails;
   "Internal_ValidationFailed": ValidationFailedDetails;
   "License_HistoryRetentionSelectionNotAllowed": HistoryRetentionSelectionRejectionDetails;
+  "Observability_LookbackExceeded": LogWindowDetails;
+  "Observability_TimeRangeTooLarge": LogWindowDetails;
   "OpenAct_AuthenticationFailed": ConnectorFailureDetails;
   "OpenAct_ConnectionFailed": ConnectorFailureDetails;
   "OpenAct_ExecutionFailed": unknown;

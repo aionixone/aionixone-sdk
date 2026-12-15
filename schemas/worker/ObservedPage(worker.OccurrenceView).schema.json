@@ -75,7 +75,7 @@
           "minimum": 0
         },
         "pause": {
-          "description": "Present while the occurrence takes no new work for lack of free space.",
+          "description": "Present while the occurrence takes no new work for lack of free space:\nonly on a ready occurrence whose lease had not run out when read.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.worker.OccurrencePause"
@@ -88,6 +88,14 @@
         "state": {
           "description": "Where the occurrence stands.",
           "$ref": "#/$defs/contracts.worker.OccurrenceState"
+        },
+        "stale": {
+          "description": "The occurrence had not ended but its lease had run out when read: it\ncounts as gone and takes no work, whatever its state says.",
+          "type": "boolean"
+        },
+        "overdueDrain": {
+          "description": "The occurrence was still draining after its drain deadline when read.",
+          "type": "boolean"
         },
         "stateVersion": {
           "description": "Changes each time the occurrence changes; give it as\n`expectedStateVersion` to drain or disable it.",
@@ -127,6 +135,13 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "drainReasonCode": {
+          "description": "Why it was asked to drain, such as `process_stopped` or an operator's\nown words. A drained occurrence ends for the same reason.",
+          "type": [
+            "string",
+            "null"
           ]
         },
         "drainDeadlineAt": {
@@ -186,6 +201,8 @@
         "ownerComponentId",
         "untrackedOccupiedSlots",
         "state",
+        "stale",
+        "overdueDrain",
         "stateVersion",
         "leaseExpiresAt",
         "lastHeartbeatAt",

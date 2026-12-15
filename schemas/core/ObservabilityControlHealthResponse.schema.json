@@ -116,6 +116,28 @@
           "format": "uint32",
           "minimum": 0
         },
+        "evaluatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "maxLookbackMinutes": {
+          "description": "Required for evaluated history. Null means no commercial restriction.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lookbackExtension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.product.ProductCapabilityUnavailableDetails"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "proofStatus": {
           "description": "Whether the store is known to answer for this kind of data.",
           "$ref": "#/$defs/contracts.observability.ObservabilityCapabilityProofStatus"
@@ -207,6 +229,27 @@
           "type": "string",
           "const": "http_status_code"
         }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.product.ProductCapabilityUnavailableDetails": {
+      "description": "The module and feature the refused call needs.",
+      "type": "object",
+      "properties": {
+        "moduleId": {
+          "type": "string"
+        },
+        "featureId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "moduleId",
+        "featureId"
       ]
     },
     "contracts.observability.ObservabilityCapabilityProofStatus": {
@@ -313,10 +356,6 @@
           "const": "not_configured"
         }
       ]
-    },
-    "contracts.core.Timestamp": {
-      "type": "string",
-      "format": "date-time"
     },
     "contracts.core.ObservabilityRetentionProof": {
       "type": "object",

@@ -6,6 +6,7 @@
   "type": "object",
   "properties": {
     "status": {
+      "description": "Whether both sources could be read and trusted, combining\n`evidence`. It does not say whether more incidents follow: a page can\nstop early, even with no items, where a source used up its scan\nbudget, and `page.hasMore` with its cursor reads on.",
       "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
     },
     "windowStartAt": {
@@ -13,7 +14,7 @@
       "$ref": "#/$defs/contracts.core.Timestamp"
     },
     "snapshotAt": {
-      "description": "The end of the time window; every page of this list ends here.",
+      "description": "Exclusive end of the window, fixed for all pages. Pass this value and\n`windowStartAt` unchanged when opening the corresponding logs.",
       "$ref": "#/$defs/contracts.core.Timestamp"
     },
     "page": {
@@ -75,7 +76,7 @@
       ]
     },
     "contracts.worker.WorkerFleetIncident": {
-      "description": "One thing that happened to a Worker process, its work or an occurrence.",
+      "description": "One thing that happened to a Worker process, its work or an occurrence.\nHost events of processes that are not Workers are not included.",
       "type": "object",
       "properties": {
         "incidentId": {
@@ -156,6 +157,8 @@
         "drain_completed",
         "occurrence_disabled",
         "occurrence_ready",
+        "occurrence_paused",
+        "occurrence_resumed",
         "activity_expired",
         "activity_fenced",
         "role_started",
@@ -289,6 +292,17 @@
           "type": [
             "string",
             "null"
+          ]
+        },
+        "incompleteThrough": {
+          "description": "Where the source answers for only part of the time window: its facts\nat or before this instant may be missing, and every later one is read.\nThe status is then `degraded`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       },

@@ -11,7 +11,7 @@
       "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
     },
     "candidateLimit": {
-      "description": "A local source can restrict the set of authorized candidates before filtering.",
+      "description": "Present when the newest this many visible records were all the\nsource searched, and older ones were excluded before filtering.",
       "type": [
         "integer",
         "null"
@@ -20,7 +20,7 @@
       "minimum": 0
     },
     "oldestCandidateAt": {
-      "description": "Earliest retained visible candidate before filtering. Only present with candidateLimit.\nOther records at this same microsecond may have been excluded.",
+      "description": "Present when records at or before this instant may be missing: older\nvisible records were excluded by `candidateLimit`, or the local files\nthat held them were removed. Every later record was searched.",
       "anyOf": [
         {
           "$ref": "#/$defs/contracts.core.Timestamp"
@@ -94,6 +94,7 @@
           "$ref": "#/$defs/contracts.core.Timestamp"
         }
       },
+      "additionalProperties": false,
       "required": [
         "start",
         "end"

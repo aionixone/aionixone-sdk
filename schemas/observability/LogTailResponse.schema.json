@@ -28,6 +28,16 @@
     "contracts.observability.LogQueryResponse": {
       "type": "object",
       "properties": {
+        "timeRange": {
+          "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+        },
+        "rangeRef": {
+          "description": "With finite lookback, the first page anchors its aggregate and related detail reads.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "items": {
           "type": "array",
           "items": {
@@ -35,7 +45,7 @@
           }
         },
         "candidateLimit": {
-          "description": "Present only when the source excluded older visible records before filtering.",
+          "description": "Present when the newest this many visible records were all the\nsource searched, and older ones were excluded before filtering.",
           "type": [
             "integer",
             "null"
@@ -44,7 +54,7 @@
           "minimum": 0
         },
         "oldestCandidateAt": {
-          "description": "Earliest retained visible candidate before filtering. Only present with candidateLimit.\nOther records at this same microsecond may have been excluded.",
+          "description": "Present when records at or before this instant may be missing: older\nvisible records were excluded by `candidateLimit`, or the local files\nthat held them were removed. Every later record was searched.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.core.Timestamp"
@@ -69,10 +79,34 @@
         }
       },
       "required": [
+        "timeRange",
         "items",
         "source",
         "capability"
       ]
+    },
+    "contracts.observability.ObservabilityTimeRange": {
+      "description": "A window of time to read; `start` must be before `end`.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "description": "The start of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "end": {
+          "description": "The end of the window.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
     },
     "contracts.observability.LogRecord": {
       "oneOf": [
@@ -254,10 +288,6 @@
           ]
         }
       ]
-    },
-    "contracts.core.Timestamp": {
-      "type": "string",
-      "format": "date-time"
     },
     "contracts.observability.LogLevel": {
       "type": "string",
@@ -3807,6 +3837,28 @@
           "format": "uint32",
           "minimum": 0
         },
+        "evaluatedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "maxLookbackMinutes": {
+          "description": "Required for evaluated history. Null means no commercial restriction.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lookbackExtension": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.product.ProductCapabilityUnavailableDetails"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "proofStatus": {
           "description": "Whether the store is known to answer for this kind of data.",
           "$ref": "#/$defs/contracts.observability.ObservabilityCapabilityProofStatus"
@@ -3898,6 +3950,23 @@
           "type": "string",
           "const": "http_status_code"
         }
+      ]
+    },
+    "contracts.product.ProductCapabilityUnavailableDetails": {
+      "description": "The module and feature the refused call needs.",
+      "type": "object",
+      "properties": {
+        "moduleId": {
+          "type": "string"
+        },
+        "featureId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "moduleId",
+        "featureId"
       ]
     },
     "contracts.observability.ObservabilityCapabilityProofStatus": {

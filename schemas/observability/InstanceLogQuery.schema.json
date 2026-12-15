@@ -7,7 +7,7 @@
   "properties": {
     "timeRange": {
       "description": "Inclusive start and exclusive end.",
-      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+      "$ref": "#/$defs/contracts.observability.LogTimeRange"
     },
     "levels": {
       "description": "Values within a dimension are alternatives. Empty lists impose no constraint.",
@@ -99,6 +99,28 @@
     "timeRange"
   ],
   "$defs": {
+    "contracts.observability.LogTimeRange": {
+      "description": "Specify exactly one absolute interval or a positive duration ending at server time.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lastMinutes": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "lastMinutes"
+          ]
+        }
+      ]
+    },
     "contracts.observability.ObservabilityTimeRange": {
       "description": "A window of time to read; `start` must be before `end`.",
       "type": "object",
@@ -112,6 +134,7 @@
           "$ref": "#/$defs/contracts.core.Timestamp"
         }
       },
+      "additionalProperties": false,
       "required": [
         "start",
         "end"

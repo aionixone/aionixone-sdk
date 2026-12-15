@@ -33,16 +33,6 @@ AgentExecutionBindingLocalWorkspace = TypedDict("AgentExecutionBindingLocalWorks
 
 type AgentExecutionBinding = AgentExecutionBindingNone | AgentExecutionBindingLocalWorkspace
 
-AgentFailedTurnSummary = TypedDict("AgentFailedTurnSummary", {
-    "agentProfileName": Required["str"],
-    "completedAt": Required["Timestamp"],
-    "errorCode": NotRequired["None | str"],
-    "errorMessage": NotRequired["None | str"],
-    "profileTrn": Required["str"],
-    "threadTrn": Required["str"],
-    "turnTrn": Required["str"],
-})
-
 AgentLanguageModelSpec = TypedDict("AgentLanguageModelSpec", {
     "credentialRef": NotRequired["None | str"],
     "maxOutputTokens": NotRequired["None | int"],
@@ -166,7 +156,7 @@ AgentStatisticsResponse = TypedDict("AgentStatisticsResponse", {
     "active": Required["AgentActiveTurnCounts"],
     "computedAt": Required["Timestamp"],
     "models": Required["list[AgentModelFigures]"],
-    "recentFailures": Required["list[AgentFailedTurnSummary]"],
+    "recentFailures": Required["list[AgentTurnSummary]"],
     "retention": Required["StatisticsRetention"],
     "trend": Required["list[AgentStatisticsBucket]"],
     "turns": Required["AgentTurnFigures"],
@@ -214,6 +204,8 @@ AgentTurnCounts = TypedDict("AgentTurnCounts", {
     "total": Required["int"],
 })
 
+type AgentTurnExecutionStatus = Literal["queued"] | Literal["running"] | Literal["waiting_for_approval"] | Literal["waiting_for_user_input"] | Literal["resumable"] | Literal["completed"] | Literal["failed"] | Literal["interrupted"] | Literal["cancelled"]
+
 AgentTurnFigures = TypedDict("AgentTurnFigures", {
     "counts": Required["AgentTurnCounts"],
     "successRate": NotRequired["None | float"],
@@ -226,6 +218,23 @@ AgentTurnRuntimeFacts = TypedDict("AgentTurnRuntimeFacts", {
     "profile": Required["AgentTurnUsedOccurrence"],
     "prompt": NotRequired["AgentTurnUsedPublishedResource | None"],
     "skills": NotRequired["list[AgentTurnUsedPublishedResource]"],
+})
+
+type AgentTurnSort = Literal["queued_at_desc", "queued_at_asc", "completed_at_desc", "completed_at_asc"]
+
+AgentTurnSummary = TypedDict("AgentTurnSummary", {
+    "agentProfileName": Required["str"],
+    "completedAt": NotRequired["Timestamp | None"],
+    "errorCode": NotRequired["None | str"],
+    "errorMessage": NotRequired["None | str"],
+    "profileTrn": Required["str"],
+    "queuedAt": Required["Timestamp"],
+    "startedAt": NotRequired["Timestamp | None"],
+    "status": Required["AgentTurnExecutionStatus"],
+    "threadTitle": NotRequired["None | str"],
+    "threadTrn": Required["str"],
+    "tokenUsage": NotRequired["LanguageModelUsage | None"],
+    "turnTrn": Required["str"],
 })
 
 AgentTurnUsedOccurrence = TypedDict("AgentTurnUsedOccurrence", {
@@ -827,20 +836,18 @@ ThreadTurn = TypedDict("ThreadTurn", {
     "preview": NotRequired["None | str"],
     "runtime": NotRequired["AgentTurnRuntimeFacts | None"],
     "startedAt": NotRequired["Timestamp | None"],
-    "status": Required["ThreadTurnStatus"],
+    "status": Required["AgentTurnExecutionStatus"],
     "tokenUsage": NotRequired["LanguageModelUsage | None"],
     "trn": Required["str"],
 })
 
 type ThreadTurnItemsView = Literal["not_loaded", "summary", "full"]
 
-type ThreadTurnStatus = Literal["pending", "running", "waiting_for_approval", "waiting_for_user_input", "completed", "failed", "interrupted", "shutdown"]
-
 ThreadTurnUsageSummary = TypedDict("ThreadTurnUsageSummary", {
     "completedAt": NotRequired["Timestamp | None"],
     "durationMs": NotRequired["None | int"],
     "startedAt": NotRequired["Timestamp | None"],
-    "status": Required["ThreadTurnStatus"],
+    "status": Required["AgentTurnExecutionStatus"],
     "tokenUsage": NotRequired["LanguageModelUsage | None"],
     "trn": Required["str"],
 })

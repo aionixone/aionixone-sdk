@@ -243,6 +243,7 @@
         "stale",
         "missing",
         "draining",
+        "paused",
         "failed",
         "unknown"
       ]
@@ -255,63 +256,83 @@
           "$ref": "#/$defs/contracts.worker.WorkerExpectedSlots"
         },
         "registeredSlots": {
-          "type": "integer",
+          "description": "Observed counts are unknown when the capacity read is incomplete.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "liveSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "readySlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "occupiedSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "availableSlots": {
-          "type": "integer",
+          "description": "Unknown if the number of free, schedulable slots cannot be verified.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "drainingSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "fencedSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "staleOccurrences": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "overdueDrains": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         }
       },
       "additionalProperties": false,
       "required": [
-        "expectedSlots",
-        "registeredSlots",
-        "liveSlots",
-        "readySlots",
-        "occupiedSlots",
-        "availableSlots",
-        "drainingSlots",
-        "fencedSlots",
-        "staleOccurrences",
-        "overdueDrains"
+        "expectedSlots"
       ]
     },
     "contracts.worker.WorkerExpectedSlots": {
@@ -753,7 +774,25 @@
         "status": {
           "$ref": "#/$defs/contracts.worker.WorkerProcessStatus"
         },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.WorkerStatusReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "description": "Version of the admitted build, if known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "startedAt": {
+          "description": "When its host started the current child. Absent once it exits.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.core.Timestamp"
@@ -764,6 +803,7 @@
           ]
         },
         "readyAt": {
+          "description": "When the current child completed its startup handoff.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.core.Timestamp"
@@ -774,6 +814,7 @@
           ]
         },
         "lastSeenAt": {
+          "description": "When its host last reported this process. Absent without a host\nreport, as for a Worker of an external group.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.core.Timestamp"
@@ -901,6 +942,33 @@
         "unknown"
       ]
     },
+    "contracts.worker.WorkerStatusReason": {
+      "description": "Additional evidence for a state that cannot be explained by its label alone.\nA missing reason conveys no detail. It never implies a healthy source.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "evidence_conflict",
+            "incomplete_coverage",
+            "source_unavailable",
+            "report_missing",
+            "progress_overdue",
+            "registration_expired",
+            "workspace_space_low"
+          ]
+        },
+        {
+          "description": "No registration takes work: none is held, or the ones held have no\nslot left that takes work.",
+          "type": "string",
+          "const": "registration_missing"
+        },
+        {
+          "description": "The process or its work did not become ready within the startup\ndeadline, including a registration that never left `registering`.",
+          "type": "string",
+          "const": "startup_deadline_exceeded"
+        }
+      ]
+    },
     "contracts.observability.ProcessSupervisorExitClass": {
       "type": "string",
       "enum": [
@@ -917,7 +985,7 @@
           "$ref": "#/$defs/contracts.core.ComponentId"
         },
         "workloadGroup": {
-          "description": "The Worker group the process belongs to, as it registered.",
+          "description": "The Worker group the process belongs to, as admitted.",
           "type": [
             "string",
             "null"
@@ -948,7 +1016,8 @@
         "status": {
           "$ref": "#/$defs/contracts.worker.WorkerRoleStatus"
         },
-        "startedAt": {
+        "progressStartedAt": {
+          "description": "When the current run of a role without slots started, as it reports\nits own progress. Absent for a role with slots.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.core.Timestamp"
@@ -958,7 +1027,8 @@
             }
           ]
         },
-        "lastSeenAt": {
+        "progressConfirmedAt": {
+          "description": "The last progress a role without slots confirmed. Only while it\nreports Ready or Paused does this move with its work; in any other\nstatus it is when the role entered that status. Absent for a role\nwith slots.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.core.Timestamp"
@@ -968,7 +1038,8 @@
             }
           ]
         },
-        "stoppedAt": {
+        "lastHeartbeatAt": {
+          "description": "The latest renewal of the registrations that carry this role: its\nPool registrations for a role with slots, its process registration\notherwise. A role with slots never takes its process registration's\nrenewal, so a stalled Pool renewal stays visible. Kept after the\nlease runs out, so its age shows how long renewals have stopped.",
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.core.Timestamp"
@@ -978,10 +1049,14 @@
             }
           ]
         },
-        "lastStopReason": {
-          "type": [
-            "string",
-            "null"
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.WorkerStatusReason"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "capacity": {
@@ -1017,47 +1092,76 @@
           "$ref": "#/$defs/contracts.worker.WorkerExpectedSlots"
         },
         "registeredSlots": {
-          "type": "integer",
+          "description": "Observed counts are unknown when the capacity read is incomplete.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "liveSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "readySlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "occupiedSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "availableSlots": {
-          "type": "integer",
+          "description": "Unknown if the number of free, schedulable slots cannot be verified.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "drainingSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "fencedSlots": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "staleOccurrences": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "overdueDrains": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
@@ -1072,15 +1176,6 @@
       "required": [
         "evidenceStatus",
         "expectedSlots",
-        "registeredSlots",
-        "liveSlots",
-        "readySlots",
-        "occupiedSlots",
-        "availableSlots",
-        "drainingSlots",
-        "fencedSlots",
-        "staleOccurrences",
-        "overdueDrains",
         "pools"
       ]
     },
@@ -1116,7 +1211,11 @@
           "minimum": 0
         },
         "availableSlots": {
-          "type": "integer",
+          "description": "Unknown if the number of free, schedulable slots cannot be verified.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
@@ -1145,7 +1244,6 @@
         "liveSlots",
         "readySlots",
         "occupiedSlots",
-        "availableSlots",
         "drainingSlots",
         "fencedSlots",
         "occurrences"
@@ -1164,7 +1262,19 @@
         "state": {
           "$ref": "#/$defs/contracts.worker.OccurrenceState"
         },
+        "pause": {
+          "description": "Present while this live registration has paused acceptance of new work.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.OccurrencePause"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "registeredSlots": {
+          "description": "Slots the registration holds that were not disabled or lost. A slot\nthat finished draining stays counted here.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0
@@ -1185,21 +1295,28 @@
           "minimum": 0
         },
         "occupiedSlots": {
+          "description": "Listed activities plus `untrackedOccupiedSlots`. Unlisted work can sit\non any slot without a listed activity, a drained or disabled one\nincluded, so this exceeds `registeredSlots` only when a slot the\nWorker still uses was disabled.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0
         },
         "availableSlots": {
-          "type": "integer",
+          "description": "Unknown if the number of free, schedulable slots cannot be verified.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
         "drainingSlots": {
+          "description": "Every registered slot while the registration drains; otherwise the\nslots draining on their own.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0
         },
         "fencedSlots": {
+          "description": "Slots an operator disabled, or lost with their owner. Draining never\nfences a slot.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0
@@ -1236,7 +1353,6 @@
         "readySlots",
         "untrackedOccupiedSlots",
         "occupiedSlots",
-        "availableSlots",
         "drainingSlots",
         "fencedSlots",
         "leaseExpiresAt",
@@ -1260,6 +1376,22 @@
         "drained",
         "lost",
         "disabled"
+      ]
+    },
+    "contracts.worker.OccurrencePause": {
+      "description": "Set while an occurrence keeps its slots but takes no new work, because\nits workspace volume has less free space than one call needs. Work\nalready running goes on. Absent while it takes work normally.",
+      "type": "object",
+      "properties": {
+        "workspaceAvailableBytes": {
+          "description": "How many bytes were free on the workspace volume when last checked.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workspaceAvailableBytes"
       ]
     },
     "contracts.worker.WorkerFleetIssue": {
@@ -1310,24 +1442,88 @@
       ]
     },
     "contracts.worker.WorkerFleetIssueKind": {
-      "description": "What is wrong with the Worker fleet now.",
-      "type": "string",
-      "enum": [
-        "topology_unproven",
-        "operational_source_unavailable",
-        "worker_registry_unavailable",
-        "missing_process",
-        "unexpected_process",
-        "process_restarting",
-        "process_restart_escalated",
-        "missing_role",
-        "unexpected_role",
-        "role_evidence_stale",
-        "missing_capacity_occurrence",
-        "stale_occurrence",
-        "desired_slot_deficit",
-        "overdue_drain",
-        "fenced_slot"
+      "description": "What is wrong with the Worker fleet now.\n\nA process raises at most one issue for its own state: the first of\n`missing_process`, `process_restart_escalated`, `startup_deadline_exceeded`,\n`process_restarting`, `role_failed`, `missing_role` and\n`role_evidence_stale` that holds. While it has one, the issues about its\nregistrations and slots are not raised: the process's issue already\nexplains them. `unexpected_process` is raised alongside, since it is about\nthe plan, not the state.",
+      "oneOf": [
+        {
+          "description": "The expected Worker plan could not be confirmed.",
+          "type": "string",
+          "const": "topology_unproven"
+        },
+        {
+          "description": "The host process reports could not be read.",
+          "type": "string",
+          "const": "runtime_source_unavailable"
+        },
+        {
+          "description": "The work reported that it failed.",
+          "type": "string",
+          "const": "role_failed"
+        },
+        {
+          "description": "The Worker registry could not be read.",
+          "type": "string",
+          "const": "worker_registry_unavailable"
+        },
+        {
+          "description": "A process in the plan is not running.",
+          "type": "string",
+          "const": "missing_process"
+        },
+        {
+          "description": "A running process is not in the plan.",
+          "type": "string",
+          "const": "unexpected_process"
+        },
+        {
+          "description": "The host is restarting the process.",
+          "type": "string",
+          "const": "process_restarting"
+        },
+        {
+          "description": "The process kept failing and the host stopped restarting it.",
+          "type": "string",
+          "const": "process_restart_escalated"
+        },
+        {
+          "description": "The process or its work did not become ready within the startup\ndeadline, including a registration that never left `registering`.",
+          "type": "string",
+          "const": "startup_deadline_exceeded"
+        },
+        {
+          "description": "The work of a process in the plan has no registration that takes\nwork, or its registrations expired.",
+          "type": "string",
+          "const": "missing_role"
+        },
+        {
+          "description": "Work without slots: its process registration expired, or its progress\nis overdue while the registration is current.",
+          "type": "string",
+          "const": "role_evidence_stale"
+        },
+        {
+          "description": "A registration's lease ran out before it ended.",
+          "type": "string",
+          "const": "stale_occurrence"
+        },
+        {
+          "description": "A registration stopped taking work because workspace space is low.",
+          "type": "string",
+          "const": "occurrence_paused"
+        },
+        {
+          "description": "The work that is up has fewer live slots than the plan expects. Not\nraised while it is starting.",
+          "type": "string",
+          "const": "desired_slot_deficit"
+        },
+        {
+          "description": "A registration is still draining past its drain deadline.",
+          "type": "string",
+          "const": "overdue_drain"
+        },
+        {
+          "description": "An operator disabled a slot of the registration.",
+          "type": "string",
+          "const": "fenced_slot"
+        }
       ]
     },
     "contracts.worker.WorkerFleetIssueSeverity": {
@@ -1372,20 +1568,25 @@
           "description": "The instance's own process plan: which Workers it runs.",
           "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
         },
-        "operational": {
-          "description": "The process metrics a Prometheus collects.",
+        "runtime": {
+          "description": "Coverage of supervised runs and admitted process identities.",
           "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
         },
         "workerRegistry": {
           "description": "The occurrences Workers registered.",
+          "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
+        },
+        "capacity": {
+          "description": "Detail coverage is independent of role eligibility.",
           "$ref": "#/$defs/contracts.worker.WorkerFleetSourceEvidence"
         }
       },
       "additionalProperties": false,
       "required": [
         "topology",
-        "operational",
-        "workerRegistry"
+        "runtime",
+        "workerRegistry",
+        "capacity"
       ]
     },
     "contracts.worker.WorkerFleetSourceEvidence": {
@@ -1412,6 +1613,17 @@
           "type": [
             "string",
             "null"
+          ]
+        },
+        "incompleteThrough": {
+          "description": "Where the source answers for only part of the time window: its facts\nat or before this instant may be missing, and every later one is read.\nThe status is then `degraded`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       },

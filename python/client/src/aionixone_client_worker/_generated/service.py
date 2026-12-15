@@ -60,6 +60,7 @@ class WorkerActivityResource:
         occurrence_id: _types_worker.OccurrenceId | None = None,
         slot_id: _types_worker.SlotId | None = None,
         state: _types_worker.ActivityState | None = None,
+        occupying_only: bool | None = None,
         timeout: float | None = None,
     ) -> _types_worker.ObservedPage[_types_worker.ActivityView]:
         """List Worker activities
@@ -76,6 +77,9 @@ class WorkerActivityResource:
             occurrence_id: Only activities of this occurrence.
             slot_id: Only activities in this slot.
             state: Only activities in this state.
+            occupying_only: Only activities that occupy their slot when read: bound or
+                running, with a lease that has not run out even if no one has
+                ended them yet. This is the listed work `occupiedSlots` counts.
             timeout: The time budget of the whole call in seconds, retries and waits included.
 
         Raises:
@@ -84,7 +88,7 @@ class WorkerActivityResource:
         return _typing.cast("_types_worker.ObservedPage[_types_worker.ActivityView]", self._engine.call(
             _catalog.WORKER_ACTIVITY_LIST,
             path={},
-            query={"limit": limit, "cursor": cursor, "occurrenceId": occurrence_id, "slotId": slot_id, "state": state},
+            query={"limit": limit, "cursor": cursor, "occurrenceId": occurrence_id, "slotId": slot_id, "state": state, "occupyingOnly": occupying_only},
             body=None,
             timeout=timeout,
         ))
@@ -97,6 +101,7 @@ class WorkerActivityResource:
         occurrence_id: _types_worker.OccurrenceId | None = None,
         slot_id: _types_worker.SlotId | None = None,
         state: _types_worker.ActivityState | None = None,
+        occupying_only: bool | None = None,
         timeout: float | None = None,
     ) -> Iterator[_types_worker.ActivityView]:
         """Every item of `worker.activity.list`, page after page, starting from the query given; `limit` is the size of every page.
@@ -110,13 +115,16 @@ class WorkerActivityResource:
             occurrence_id: Only activities of this occurrence.
             slot_id: Only activities in this slot.
             state: Only activities in this state.
+            occupying_only: Only activities that occupy their slot when read: bound or
+                running, with a lease that has not run out even if no one has
+                ended them yet. This is the listed work `occupiedSlots` counts.
             timeout: The time budget of each page's call in seconds, retries and waits included.
 
         Raises:
             AionixCallError: When a call fails, summarized over its attempts.
         """
         while True:
-            _page = self.list(limit=limit, cursor=cursor, occurrence_id=occurrence_id, slot_id=slot_id, state=state, timeout=timeout)["page"]
+            _page = self.list(limit=limit, cursor=cursor, occurrence_id=occurrence_id, slot_id=slot_id, state=state, occupying_only=occupying_only, timeout=timeout)["page"]
             yield from _page["items"]
             cursor = _page.get("nextCursor")
             if cursor is None:
@@ -249,7 +257,7 @@ class WorkerIncidentResource:
             cursor: Where to go on from: the previous page's `nextCursor`. Omit it
                 for the first page.
             start_at: Only incidents at or after this instant.
-            end_at: Only incidents at or before this instant.
+            end_at: Only incidents strictly before this instant.
             component_id: Only incidents of this component.
             node_id: Only incidents of the process with this ID.
             kind: Only incidents of this kind.
@@ -287,7 +295,7 @@ class WorkerIncidentResource:
             cursor: Where to go on from: the previous page's `nextCursor`. Omit it
                 for the first page.
             start_at: Only incidents at or after this instant.
-            end_at: Only incidents at or before this instant.
+            end_at: Only incidents strictly before this instant.
             component_id: Only incidents of this component.
             node_id: Only incidents of the process with this ID.
             kind: Only incidents of this kind.
@@ -863,84 +871,6 @@ class WorkerStaleResource:
     def __init__(self, engine: CallEngine) -> None:
         """Not part of the public API."""
         self._engine = engine
-
-    def list(
-        self,
-        *,
-        limit: int | None = None,
-        cursor: str | None = None,
-        pool_key: _types_worker.PoolKey | None = None,
-        pool_version: _types_worker.PoolVersionRef | None = None,
-        state: _types_worker.OccurrenceState | None = None,
-        owner_component_id: _types_core.ComponentId | None = None,
-        stale_only: bool | None = None,
-        timeout: float | None = None,
-    ) -> _types_worker.ObservedPage[_types_worker.StaleOccurrenceView]:
-        """List stale Worker occurrences
-
-        List occurrences that have not ended but whose lease has run out, because their Worker stopped reporting in.
-
-        Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
-
-        Args:
-            limit: How many rows to return: 1 to 200; 50 when omitted.
-            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
-                for the first page.
-            pool_key: Only occurrences of this Pool.
-            pool_version: Only occurrences of this Pool version.
-            state: Only occurrences in this state.
-            owner_component_id: Only occurrences of Workers of this platform component.
-            stale_only: Only occurrences that have not ended but whose lease has run out.
-            timeout: The time budget of the whole call in seconds, retries and waits included.
-
-        Raises:
-            AionixCallError: When a call fails, summarized over its attempts.
-        """
-        return _typing.cast("_types_worker.ObservedPage[_types_worker.StaleOccurrenceView]", self._engine.call(
-            _catalog.WORKER_STALE_LIST,
-            path={},
-            query={"limit": limit, "cursor": cursor, "poolKey": pool_key, "poolVersion": pool_version, "state": state, "ownerComponentId": owner_component_id, "staleOnly": stale_only},
-            body=None,
-            timeout=timeout,
-        ))
-
-    def list_iter(
-        self,
-        *,
-        limit: int | None = None,
-        cursor: str | None = None,
-        pool_key: _types_worker.PoolKey | None = None,
-        pool_version: _types_worker.PoolVersionRef | None = None,
-        state: _types_worker.OccurrenceState | None = None,
-        owner_component_id: _types_core.ComponentId | None = None,
-        stale_only: bool | None = None,
-        timeout: float | None = None,
-    ) -> Iterator[_types_worker.StaleOccurrenceView]:
-        """Every item of `worker.stale.list`, page after page, starting from the query given; `limit` is the size of every page.
-
-        Each page is one call with its own time budget and retries.
-
-        Args:
-            limit: How many rows to return: 1 to 200; 50 when omitted.
-            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
-                for the first page.
-            pool_key: Only occurrences of this Pool.
-            pool_version: Only occurrences of this Pool version.
-            state: Only occurrences in this state.
-            owner_component_id: Only occurrences of Workers of this platform component.
-            stale_only: Only occurrences that have not ended but whose lease has run out.
-            timeout: The time budget of each page's call in seconds, retries and waits included.
-
-        Raises:
-            AionixCallError: When a call fails, summarized over its attempts.
-        """
-        while True:
-            _page = self.list(limit=limit, cursor=cursor, pool_key=pool_key, pool_version=pool_version, state=state, owner_component_id=owner_component_id, stale_only=stale_only, timeout=timeout)["page"]
-            yield from _page["items"]
-            cursor = _page.get("nextCursor")
-            if cursor is None:
-                return
 
     def reconcile(
         self,

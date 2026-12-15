@@ -507,7 +507,7 @@ class PlatformOpsObservabilityResource:
         Find the events the platform recorded to help diagnose problems, by time range, service, resource or execution. For the history of a workflow or a resource, read the service that owns it.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -538,7 +538,7 @@ class PlatformOpsObservabilityResource:
         Count matching logs in time buckets and request candidate counts for services and levels.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -569,7 +569,7 @@ class PlatformOpsObservabilityResource:
         Page through matching groups in a fixed time window, newest activity first.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -600,7 +600,7 @@ class PlatformOpsObservabilityResource:
         Find log entries by time range, service, resource, execution, trace, level or text.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -631,7 +631,7 @@ class PlatformOpsObservabilityResource:
         Read recent arrivals within a bounded window using a live watermark.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.

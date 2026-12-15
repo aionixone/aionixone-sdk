@@ -487,6 +487,26 @@ export function parseAgentThreadItemTrn(trn: string): buildAgentThreadItemTrnInp
   };
 }
 
+export interface buildAgentTurnCollectionTrnInput {
+  tenant: string;
+}
+
+export function buildAgentTurnCollectionTrn(input: buildAgentTurnCollectionTrnInput): string {
+  return "trn:agent:tenant:{tenant}:turn/**"
+    .replace("{tenant}", assertTrnField("tenant", input.tenant))
+;
+}
+
+export function parseAgentTurnCollectionTrn(trn: string): buildAgentTurnCollectionTrnInput | null {
+  const parsed = parseTrnByPattern("trn:agent:tenant:{tenant}:turn/**", trn);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    tenant: parsed.tenant,
+  };
+}
+
 export interface buildAgentTurnItemTrnInput {
   tenant: string;
   profile: string;

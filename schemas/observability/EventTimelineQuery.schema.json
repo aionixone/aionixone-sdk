@@ -6,7 +6,14 @@
   "type": "object",
   "properties": {
     "timeRange": {
-      "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+      "$ref": "#/$defs/contracts.observability.LogTimeRange"
+    },
+    "rangeRef": {
+      "description": "For a related first page within the absolute interval of a log or group query.\nUse only the event cursor on subsequent pages.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "service": {
       "type": [
@@ -118,6 +125,28 @@
     "timeRange"
   ],
   "$defs": {
+    "contracts.observability.LogTimeRange": {
+      "description": "Specify exactly one absolute interval or a positive duration ending at server time.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.observability.ObservabilityTimeRange"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "lastMinutes": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "lastMinutes"
+          ]
+        }
+      ]
+    },
     "contracts.observability.ObservabilityTimeRange": {
       "description": "A window of time to read; `start` must be before `end`.",
       "type": "object",
@@ -131,6 +160,7 @@
           "$ref": "#/$defs/contracts.core.Timestamp"
         }
       },
+      "additionalProperties": false,
       "required": [
         "start",
         "end"

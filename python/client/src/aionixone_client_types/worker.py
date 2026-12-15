@@ -32,7 +32,7 @@ ActivityView = TypedDict("ActivityView", {
 })
 
 CapacityAggregate = TypedDict("CapacityAggregate", {
-    "availableSlots": Required["int"],
+    "availableSlots": NotRequired["None | int"],
     "configuredSlots": Required["int"],
     "liveSlots": Required["int"],
     "occupiedSlots": Required["int"],
@@ -46,7 +46,7 @@ CapacityReport = TypedDict("CapacityReport", {
 })
 
 CapacitySnapshot = TypedDict("CapacitySnapshot", {
-    "availableSlots": Required["int"],
+    "availableSlots": NotRequired["None | int"],
     "configuredSlots": Required["int"],
     "drainingSlots": Required["int"],
     "fencedSlots": Required["int"],
@@ -57,7 +57,7 @@ CapacitySnapshot = TypedDict("CapacitySnapshot", {
     "snapshotAt": Required["Timestamp"],
 })
 
-type ConflictReason = Literal["pool_binding_mismatch"] | Literal["state_version_mismatch"] | Literal["lease_expired"] | Literal["activation_cas_failed"] | Literal["drain_cas_failed"] | Literal["live_activity_exists"] | Literal["terminal_cas_failed"] | Literal["activity_cas_or_lease_failed"] | Literal["slot_cas_or_parent_lease_failed"] | Literal["slot_disable_cas_failed"] | Literal["live_occurrence_already_exists"] | Literal["exclusive_placement_held"] | Literal["slot_unavailable"]
+type ConflictReason = Literal["pool_binding_mismatch"] | Literal["state_version_mismatch"] | Literal["lease_expired"] | Literal["activation_cas_failed"] | Literal["drain_cas_failed"] | Literal["running_work_exists"] | Literal["terminal_cas_failed"] | Literal["activity_cas_or_lease_failed"] | Literal["slot_cas_or_parent_lease_failed"] | Literal["slot_disable_cas_failed"] | Literal["live_occurrence_already_exists"] | Literal["exclusive_placement_held"] | Literal["slot_unavailable"]
 
 DrainRequest = TypedDict("DrainRequest", {
     "deadlineSeconds": NotRequired["None | int"],
@@ -113,17 +113,20 @@ type OccurrenceState = Literal["registering", "ready", "draining", "drained", "l
 OccurrenceView = TypedDict("OccurrenceView", {
     "activatedAt": NotRequired["Timestamp | None"],
     "drainDeadlineAt": NotRequired["Timestamp | None"],
+    "drainReasonCode": NotRequired["None | str"],
     "drainRequestedAt": NotRequired["Timestamp | None"],
     "drainedAt": NotRequired["Timestamp | None"],
     "lastHeartbeatAt": Required["Timestamp"],
     "leaseExpiresAt": Required["Timestamp"],
     "observedFacts": Required["OccurrenceObservedFacts"],
     "occurrenceId": Required["OccurrenceId"],
+    "overdueDrain": Required["bool"],
     "ownerComponentId": Required["ComponentId"],
     "pause": NotRequired["OccurrencePause | None"],
     "placementMetadata": Required["dict[str, JsonValue]"],
     "poolVersion": Required["PoolVersionRef"],
     "registeredAt": Required["Timestamp"],
+    "stale": Required["bool"],
     "state": Required["OccurrenceState"],
     "stateVersion": Required["int"],
     "terminalAt": NotRequired["Timestamp | None"],
@@ -208,13 +211,9 @@ SlotView = TypedDict("SlotView", {
     "terminalReasonCode": NotRequired["None | str"],
 })
 
-StaleOccurrenceView = TypedDict("StaleOccurrenceView", {
-    "leaseExpiredAt": Required["Timestamp"],
-    "occurrence": Required["OccurrenceView"],
-    "staleSince": Required["Timestamp"],
-})
-
 type TransitionId = str
+
+type TransitionKind = Literal["lifecycle", "occurrence_paused", "occurrence_resumed"]
 
 TransitionView = TypedDict("TransitionView", {
     "canonicalTarget": Required["str"],
@@ -234,6 +233,7 @@ TransitionView = TypedDict("TransitionView", {
     "requestId": Required["RequestId"],
     "traceId": NotRequired["TraceId | None"],
     "transitionId": Required["TransitionId"],
+    "transitionKind": Required["TransitionKind"],
 })
 
 type WorkerEntityKind = Literal["pool-definition", "occurrence", "slot", "activity"]
@@ -241,16 +241,16 @@ type WorkerEntityKind = Literal["pool-definition", "occurrence", "slot", "activi
 type WorkerExpectedSlots = int | None
 
 WorkerFleetCapacitySummary = TypedDict("WorkerFleetCapacitySummary", {
-    "availableSlots": Required["int"],
-    "drainingSlots": Required["int"],
+    "availableSlots": NotRequired["None | int"],
+    "drainingSlots": NotRequired["None | int"],
     "expectedSlots": Required["WorkerExpectedSlots"],
-    "fencedSlots": Required["int"],
-    "liveSlots": Required["int"],
-    "occupiedSlots": Required["int"],
-    "overdueDrains": Required["int"],
-    "readySlots": Required["int"],
-    "registeredSlots": Required["int"],
-    "staleOccurrences": Required["int"],
+    "fencedSlots": NotRequired["None | int"],
+    "liveSlots": NotRequired["None | int"],
+    "occupiedSlots": NotRequired["None | int"],
+    "overdueDrains": NotRequired["None | int"],
+    "readySlots": NotRequired["None | int"],
+    "registeredSlots": NotRequired["None | int"],
+    "staleOccurrences": NotRequired["None | int"],
 })
 
 WorkerFleetEventFleetChanged = TypedDict("WorkerFleetEventFleetChanged", {
@@ -271,7 +271,8 @@ WorkerFleetEventResyncRequired = TypedDict("WorkerFleetEventResyncRequired", {
 type WorkerFleetEvent = WorkerFleetEventFleetChanged | WorkerFleetEventIncidentCreated | WorkerFleetEventResyncRequired
 
 WorkerFleetEvidence = TypedDict("WorkerFleetEvidence", {
-    "operational": Required["WorkerFleetSourceEvidence"],
+    "capacity": Required["WorkerFleetSourceEvidence"],
+    "runtime": Required["WorkerFleetSourceEvidence"],
     "topology": Required["WorkerFleetSourceEvidence"],
     "workerRegistry": Required["WorkerFleetSourceEvidence"],
 })
@@ -308,7 +309,7 @@ WorkerFleetIncidentEvidence = TypedDict("WorkerFleetIncidentEvidence", {
     "workerTransition": Required["WorkerFleetSourceEvidence"],
 })
 
-type WorkerFleetIncidentKind = Literal["occurrence_lease_lost", "drain_requested", "drain_completed", "occurrence_disabled", "occurrence_ready", "activity_expired", "activity_fenced", "role_started", "role_stopped", "process_exited", "restart_scheduled", "restart_spawn_succeeded", "restart_spawn_failed", "restart_escalated", "process_ready"]
+type WorkerFleetIncidentKind = Literal["occurrence_lease_lost", "drain_requested", "drain_completed", "occurrence_disabled", "occurrence_ready", "occurrence_paused", "occurrence_resumed", "activity_expired", "activity_fenced", "role_started", "role_stopped", "process_exited", "restart_scheduled", "restart_spawn_succeeded", "restart_spawn_failed", "restart_escalated", "process_ready"]
 
 WorkerFleetIncidentPage = TypedDict("WorkerFleetIncidentPage", {
     "evidence": Required["WorkerFleetIncidentEvidence"],
@@ -328,7 +329,7 @@ WorkerFleetIssue = TypedDict("WorkerFleetIssue", {
     "severity": Required["WorkerFleetIssueSeverity"],
 })
 
-type WorkerFleetIssueKind = Literal["topology_unproven", "operational_source_unavailable", "worker_registry_unavailable", "missing_process", "unexpected_process", "process_restarting", "process_restart_escalated", "missing_role", "unexpected_role", "role_evidence_stale", "missing_capacity_occurrence", "stale_occurrence", "desired_slot_deficit", "overdue_drain", "fenced_slot"]
+type WorkerFleetIssueKind = Literal["topology_unproven"] | Literal["runtime_source_unavailable"] | Literal["role_failed"] | Literal["worker_registry_unavailable"] | Literal["missing_process"] | Literal["unexpected_process"] | Literal["process_restarting"] | Literal["process_restart_escalated"] | Literal["startup_deadline_exceeded"] | Literal["missing_role"] | Literal["role_evidence_stale"] | Literal["stale_occurrence"] | Literal["occurrence_paused"] | Literal["desired_slot_deficit"] | Literal["overdue_drain"] | Literal["fenced_slot"]
 
 type WorkerFleetIssueSeverity = Literal["critical", "error", "warning", "info"]
 
@@ -388,6 +389,7 @@ WorkerFleetSnapshot = TypedDict("WorkerFleetSnapshot", {
 
 WorkerFleetSourceEvidence = TypedDict("WorkerFleetSourceEvidence", {
     "digest": NotRequired["None | str"],
+    "incompleteThrough": NotRequired["Timestamp | None"],
     "observedAt": NotRequired["Timestamp | None"],
     "status": Required["ObservabilityReadinessStatus"],
 })
@@ -403,7 +405,7 @@ WorkerFleetSummary = TypedDict("WorkerFleetSummary", {
 })
 
 WorkerOccurrenceCapacityView = TypedDict("WorkerOccurrenceCapacityView", {
-    "availableSlots": Required["int"],
+    "availableSlots": NotRequired["None | int"],
     "drainDeadlineAt": NotRequired["Timestamp | None"],
     "drainingSlots": Required["int"],
     "fencedSlots": Required["int"],
@@ -413,6 +415,7 @@ WorkerOccurrenceCapacityView = TypedDict("WorkerOccurrenceCapacityView", {
     "occupiedSlots": Required["int"],
     "occurrenceId": Required["OccurrenceId"],
     "overdueDrain": Required["bool"],
+    "pause": NotRequired["OccurrencePause | None"],
     "readySlots": Required["int"],
     "registeredSlots": Required["int"],
     "stale": Required["bool"],
@@ -421,7 +424,7 @@ WorkerOccurrenceCapacityView = TypedDict("WorkerOccurrenceCapacityView", {
 })
 
 WorkerPoolCapacityView = TypedDict("WorkerPoolCapacityView", {
-    "availableSlots": Required["int"],
+    "availableSlots": NotRequired["None | int"],
     "capabilities": Required["WorkerCapabilitySet"],
     "drainingSlots": Required["int"],
     "fencedSlots": Required["int"],
@@ -444,29 +447,31 @@ WorkerProcessView = TypedDict("WorkerProcessView", {
     "lastSeenAt": NotRequired["Timestamp | None"],
     "nodeId": Required["NodeId"],
     "readyAt": NotRequired["Timestamp | None"],
+    "reason": NotRequired["WorkerStatusReason | None"],
     "restartAttempt": NotRequired["None | int"],
     "restartScheduledAt": NotRequired["Timestamp | None"],
     "role": NotRequired["WorkerRoleView | None"],
     "startedAt": NotRequired["Timestamp | None"],
     "status": Required["WorkerProcessStatus"],
+    "version": NotRequired["None | str"],
 })
 
 WorkerRoleCapacityView = TypedDict("WorkerRoleCapacityView", {
-    "availableSlots": Required["int"],
-    "drainingSlots": Required["int"],
+    "availableSlots": NotRequired["None | int"],
+    "drainingSlots": NotRequired["None | int"],
     "evidenceStatus": Required["ObservabilityReadinessStatus"],
     "expectedSlots": Required["WorkerExpectedSlots"],
-    "fencedSlots": Required["int"],
-    "liveSlots": Required["int"],
-    "occupiedSlots": Required["int"],
-    "overdueDrains": Required["int"],
+    "fencedSlots": NotRequired["None | int"],
+    "liveSlots": NotRequired["None | int"],
+    "occupiedSlots": NotRequired["None | int"],
+    "overdueDrains": NotRequired["None | int"],
     "pools": Required["list[WorkerPoolCapacityView]"],
-    "readySlots": Required["int"],
-    "registeredSlots": Required["int"],
-    "staleOccurrences": Required["int"],
+    "readySlots": NotRequired["None | int"],
+    "registeredSlots": NotRequired["None | int"],
+    "staleOccurrences": NotRequired["None | int"],
 })
 
-type WorkerRoleStatus = Literal["ready", "starting", "restarting", "stale", "missing", "draining", "failed", "unknown"]
+type WorkerRoleStatus = Literal["ready", "starting", "restarting", "stale", "missing", "draining", "paused", "failed", "unknown"]
 
 WorkerRoleStatusCount = TypedDict("WorkerRoleStatusCount", {
     "count": Required["int"],
@@ -478,13 +483,15 @@ WorkerRoleView = TypedDict("WorkerRoleView", {
     "componentId": Required["ComponentId"],
     "executionModel": Required["WorkerExecutionModel"],
     "expectation": Required["WorkerFleetExpectation"],
-    "lastSeenAt": NotRequired["Timestamp | None"],
-    "lastStopReason": NotRequired["None | str"],
+    "lastHeartbeatAt": NotRequired["Timestamp | None"],
     "plane": Required["WorkerPlane"],
+    "progressConfirmedAt": NotRequired["Timestamp | None"],
+    "progressStartedAt": NotRequired["Timestamp | None"],
+    "reason": NotRequired["WorkerStatusReason | None"],
     "service": Required["WorkerService"],
-    "startedAt": NotRequired["Timestamp | None"],
     "status": Required["WorkerRoleStatus"],
-    "stoppedAt": NotRequired["Timestamp | None"],
     "workerKind": NotRequired["WorkerKind | None"],
     "workloadGroup": NotRequired["None | str"],
 })
+
+type WorkerStatusReason = Literal["evidence_conflict", "incomplete_coverage", "source_unavailable", "report_missing", "progress_overdue", "registration_expired", "workspace_space_low"] | Literal["registration_missing"] | Literal["startup_deadline_exceeded"]

@@ -579,6 +579,17 @@
         "family": "service",
         "namespace": "agent"
       },
+      "operation_id": "agent.turn.list",
+      "method": "GET",
+      "path_template": "/turns",
+      "request_type_id": "contracts.agent.ListAgentTurnsQuery",
+      "response_type_id": "contracts.core.ForwardCursorPage<contracts.agent.AgentTurnSummary>"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "agent"
+      },
       "operation_id": "agent.turn.read",
       "method": "GET",
       "path_template": "/turns/{trn}",
@@ -2559,6 +2570,17 @@
         "family": "platform",
         "namespace": "observability"
       },
+      "operation_id": "observability.instance-health.read",
+      "method": "GET",
+      "path_template": "/api/platform/observability/v1/instance-health",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.observability.InstanceHealthResponse"
+    },
+    {
+      "domain": {
+        "family": "platform",
+        "namespace": "observability"
+      },
       "operation_id": "observability.log.aggregate",
       "method": "POST",
       "path_template": "/api/platform/observability/v1/logs/aggregate",
@@ -4242,17 +4264,6 @@
         "family": "platform",
         "namespace": "worker"
       },
-      "operation_id": "worker.stale.list",
-      "method": "GET",
-      "path_template": "/api/platform/worker/v1/maintenance/stale",
-      "request_type_id": "contracts.worker.ListWorkerOccurrencesQuery",
-      "response_type_id": "contracts.worker.ObservedPage<contracts.worker.StaleOccurrenceView>"
-    },
-    {
-      "domain": {
-        "family": "platform",
-        "namespace": "worker"
-      },
       "operation_id": "worker.stale.reconcile",
       "method": "POST",
       "path_template": "/api/platform/worker/v1/maintenance/stale:reconcile",
@@ -4294,6 +4305,8 @@
     "contracts.agent.AgentStatisticsResponse",
     "contracts.agent.AgentThreadCreationRequirementsResponse",
     "contracts.agent.AgentToolStatisticsResponse",
+    "contracts.agent.AgentTurnExecutionStatus",
+    "contracts.agent.AgentTurnSort",
     "contracts.agent.ArchiveThreadRequest",
     "contracts.agent.ConnectAgentSessionRequest",
     "contracts.agent.ConnectAgentSessionResponse",
@@ -4398,6 +4411,7 @@
     "contracts.core.DurableInvocationStatus",
     "contracts.core.DurableInvocationStatusSnapshot",
     "contracts.core.ErrorSummaryResponse",
+    "contracts.core.ForwardCursorPage<contracts.agent.AgentTurnSummary>",
     "contracts.core.ForwardCursorPage<contracts.audit.AuditEventSummary>",
     "contracts.core.ForwardCursorPage<contracts.audit.AuditExportJobResponse>",
     "contracts.core.ForwardCursorPage<contracts.core.IamTenantSummary>",
@@ -4594,6 +4608,7 @@
     "contracts.observability.EventTimelineQuery",
     "contracts.observability.EventTimelineQueryResponse",
     "contracts.observability.ExecutionPerformanceResponse",
+    "contracts.observability.InstanceHealthResponse",
     "contracts.observability.InstanceLogAggregateQuery",
     "contracts.observability.InstanceLogQuery",
     "contracts.observability.InstanceLogQueryResponse",
@@ -4721,7 +4736,6 @@
     "contracts.worker.ObservedPage<contracts.worker.OccurrenceView>",
     "contracts.worker.ObservedPage<contracts.worker.PoolVersionView>",
     "contracts.worker.ObservedPage<contracts.worker.SlotView>",
-    "contracts.worker.ObservedPage<contracts.worker.StaleOccurrenceView>",
     "contracts.worker.ObservedPage<contracts.worker.TransitionView>",
     "contracts.worker.OccurrenceId",
     "contracts.worker.OccurrenceState",

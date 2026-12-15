@@ -15,15 +15,52 @@ from . import catalog as _catalog
 class ObservabilityService:
     """The `observability` service."""
 
-    __slots__ = ("log", "metrics")
+    __slots__ = ("instance_health", "log", "metrics")
 
+    instance_health: ObservabilityInstanceHealthResource
     log: ObservabilityLogResource
     metrics: ObservabilityMetricsResource
 
     def __init__(self, engine: CallEngine) -> None:
         """Not part of the public API: `AionixOne` constructs every service."""
+        self.instance_health = ObservabilityInstanceHealthResource(engine)
         self.log = ObservabilityLogResource(engine)
         self.metrics = ObservabilityMetricsResource(engine)
+
+
+class ObservabilityInstanceHealthResource:
+    """The `instance_health` operations of the `observability` service."""
+
+    __slots__ = ("_engine",)
+
+    def __init__(self, engine: CallEngine) -> None:
+        """Not part of the public API."""
+        self._engine = engine
+
+    def read(
+        self,
+        *,
+        timeout: float | None = None,
+    ) -> _types_observability.InstanceHealthResponse:
+        """Read instance health
+
+        Check the current instance, its dependencies and Worker replicas.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+
+        Args:
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_observability.InstanceHealthResponse", self._engine.call(
+            _catalog.OBSERVABILITY_INSTANCE_HEALTH_READ,
+            path={},
+            query={},
+            body=None,
+            timeout=timeout,
+        ))
 
 
 class ObservabilityLogResource:
@@ -47,7 +84,7 @@ class ObservabilityLogResource:
         Count verified host events by time and public dimensions.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -76,7 +113,7 @@ class ObservabilityLogResource:
         Find verified host lifecycle and supervisor events within a time window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.
@@ -105,7 +142,7 @@ class ObservabilityLogResource:
         Follow new verified host events in an authorized window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
 
         Args:
             body: The request body.

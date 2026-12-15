@@ -2,7 +2,6 @@
 
 export type { AgentActiveTurnCounts } from "@aionixone/client-types/agent";
 export type { AgentExecutionBinding } from "@aionixone/client-types/agent";
-export type { AgentFailedTurnSummary } from "@aionixone/client-types/agent";
 export type { AgentLanguageModelSpec } from "@aionixone/client-types/agent";
 export type { AgentMcpEndpointResource } from "@aionixone/client-types/agent";
 export type { AgentModelFigures } from "@aionixone/client-types/agent";
@@ -48,8 +47,11 @@ export type { AgentThreadExecutionBindingInput } from "@aionixone/client-types/a
 export type { AgentToolFigures } from "@aionixone/client-types/agent";
 export type { AgentToolStatisticsResponse } from "@aionixone/client-types/agent";
 export type { AgentTurnCounts } from "@aionixone/client-types/agent";
+export type { AgentTurnExecutionStatus } from "@aionixone/client-types/agent";
 export type { AgentTurnFigures } from "@aionixone/client-types/agent";
 export type { AgentTurnRuntimeFacts } from "@aionixone/client-types/agent";
+export type { AgentTurnSort } from "@aionixone/client-types/agent";
+export type { AgentTurnSummary } from "@aionixone/client-types/agent";
 export type { AgentTurnUsedOccurrence } from "@aionixone/client-types/agent";
 export type { AgentTurnUsedPublishedResource } from "@aionixone/client-types/agent";
 export type { AgentUsageFigures } from "@aionixone/client-types/agent";
@@ -128,7 +130,6 @@ export type { ThreadTerminalState } from "@aionixone/client-types/agent";
 export type { ThreadTextContent } from "@aionixone/client-types/agent";
 export type { ThreadTurn } from "@aionixone/client-types/agent";
 export type { ThreadTurnItemsView } from "@aionixone/client-types/agent";
-export type { ThreadTurnStatus } from "@aionixone/client-types/agent";
 export type { ThreadTurnUsageSummary } from "@aionixone/client-types/agent";
 export type { ThreadUsageAggregate } from "@aionixone/client-types/agent";
 export type { ThreadUsageSort } from "@aionixone/client-types/agent";

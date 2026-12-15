@@ -58,6 +58,9 @@
         "transitionId": {
           "$ref": "#/$defs/contracts.worker.TransitionId"
         },
+        "transitionKind": {
+          "$ref": "#/$defs/contracts.worker.TransitionKind"
+        },
         "operationId": {
           "$ref": "#/$defs/contracts.core.OperationId"
         },
@@ -143,6 +146,7 @@
       "additionalProperties": false,
       "required": [
         "transitionId",
+        "transitionKind",
         "operationId",
         "entityKind",
         "entityId",
@@ -159,6 +163,15 @@
       "minLength": 32,
       "maxLength": 32,
       "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.worker.TransitionKind": {
+      "description": "Only lifecycle changes carry state and version fields. A pause changes\nwhether a ready occurrence accepts new work without changing its version.",
+      "type": "string",
+      "enum": [
+        "lifecycle",
+        "occurrence_paused",
+        "occurrence_resumed"
+      ]
     },
     "contracts.core.OperationId": {
       "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",

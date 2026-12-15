@@ -39,7 +39,6 @@ export const OPERATIONS = {
   },
   worker_fleet_read: {
     operationId: "worker.fleet.read",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "fleet", "read"],
     method: "GET",
@@ -171,7 +170,6 @@ export const OPERATIONS = {
   },
   worker_pool_version_capacity_read: {
     operationId: "worker.pool-version.capacity_read",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "poolVersion", "capacityRead"],
     method: "GET",
@@ -188,7 +186,6 @@ export const OPERATIONS = {
   },
   worker_pool_version_list: {
     operationId: "worker.pool-version.list",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "poolVersion", "list"],
     method: "GET",
@@ -205,7 +202,6 @@ export const OPERATIONS = {
   },
   worker_pool_version_read: {
     operationId: "worker.pool-version.read",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "poolVersion", "read"],
     method: "GET",
@@ -222,7 +218,6 @@ export const OPERATIONS = {
   },
   worker_pool_capacity_read: {
     operationId: "worker.pool.capacity_read",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "pool", "capacityRead"],
     method: "GET",
@@ -291,23 +286,6 @@ export const OPERATIONS = {
     sdkMethod: ["worker", "slot", "read"],
     method: "GET",
     pathTemplate: "/api/platform/worker/v1/slots/{slotId}",
-    requestBodyEncoding: "none",
-    responseBodyEncoding: "standard_envelope",
-    successStatus: 200,
-    safeReplay: true,
-    rejections: [],
-    idempotencyKey: "none",
-    replayWindowSeconds: null,
-    admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"],
-  },
-  worker_stale_list: {
-    operationId: "worker.stale.list",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
-    domain: "worker",
-    sdkMethod: ["worker", "stale", "list"],
-    method: "GET",
-    pathTemplate: "/api/platform/worker/v1/maintenance/stale",
     requestBodyEncoding: "none",
     responseBodyEncoding: "standard_envelope",
     successStatus: 200,

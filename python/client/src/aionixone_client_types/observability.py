@@ -7,9 +7,11 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
     from .authn import TransportClass
-    from .core import AionixService, ClusterId, ComponentId, EphemeralAssignmentId, NodeId, ObservabilityReadinessStatus, OperationId, RequestId, ResourceUid, RunId, TenantId, Timestamp, TraceId, Trn
+    from .core import AionixService, ClusterId, ComponentId, DatabaseSlot, EphemeralAssignmentId, NodeId, ObservabilityBackendStatus, ObservabilityReadinessStatus, OperationId, RequestId, ResourceUid, RunId, TenantId, Timestamp, TraceId, Trn, WorkerService
     from .operation import StepflowExecutionMode
     from .principal import PlatformProcessIdentity, Principal
+    from .product import ProductCapabilityUnavailableDetails
+    from .worker import WorkerRoleStatus, WorkerStatusReason
 
 
 AgentTurnTelemetryEvent = TypedDict("AgentTurnTelemetryEvent", {
@@ -271,13 +273,14 @@ EventTimelineQuery = TypedDict("EventTimelineQuery", {
     "executionId": NotRequired["None | str"],
     "limit": NotRequired["None | int"],
     "order": NotRequired["SortOrder | None"],
+    "rangeRef": NotRequired["None | str"],
     "requestId": NotRequired["RequestId | None"],
     "resourceTrn": NotRequired["None | str"],
     "runtimeId": NotRequired["None | str"],
     "search": NotRequired["list[ObservabilitySearchFilter]"],
     "service": NotRequired["None | str"],
     "slotId": NotRequired["None | str"],
-    "timeRange": Required["ObservabilityTimeRange"],
+    "timeRange": Required["LogTimeRange"],
     "traceId": NotRequired["TraceId | None"],
     "workerId": NotRequired["None | str"],
 })
@@ -289,6 +292,7 @@ EventTimelineQueryResponse = TypedDict("EventTimelineQueryResponse", {
     "nextCursor": NotRequired["None | str"],
     "oldestCandidateAt": NotRequired["Timestamp | None"],
     "source": Required["ObservabilityQuerySource"],
+    "timeRange": Required["ObservabilityTimeRange"],
 })
 
 EventTimelineRecord = TypedDict("EventTimelineRecord", {
@@ -544,9 +548,76 @@ type IgniterTelemetryEvent = IgniterTelemetryEventDeliveryDisposition | IgniterT
 
 type IgniterTriggerTelemetryStatus = Literal["activated", "deactivated"]
 
+InstanceHealthCheck = TypedDict("InstanceHealthCheck", {
+    "checkedAt": Required["Timestamp"],
+    "reason": NotRequired["InstanceHealthCheckReason | None"],
+    "required": Required["bool"],
+    "scope": Required["InstanceHealthCheckScope"],
+    "status": Required["ObservabilityBackendStatus"],
+    "target": Required["InstanceHealthCheckKind"],
+})
+
+InstanceHealthCheckKindSupervisor = TypedDict("InstanceHealthCheckKindSupervisor", {
+    "kind": Required["Literal[\"supervisor\"]"],
+})
+
+InstanceHealthCheckKindControlApi = TypedDict("InstanceHealthCheckKindControlApi", {
+    "kind": Required["Literal[\"control_api\"]"],
+})
+
+InstanceHealthCheckKindWorkerRegistry = TypedDict("InstanceHealthCheckKindWorkerRegistry", {
+    "kind": Required["Literal[\"worker_registry\"]"],
+})
+
+InstanceHealthCheckKindDatabase = TypedDict("InstanceHealthCheckKindDatabase", {
+    "kind": Required["Literal[\"database\"]"],
+    "slot": Required["DatabaseSlot"],
+})
+
+InstanceHealthCheckKindLogs = TypedDict("InstanceHealthCheckKindLogs", {
+    "backend": NotRequired["None | str"],
+    "kind": Required["Literal[\"logs\"]"],
+})
+
+InstanceHealthCheckKindMetrics = TypedDict("InstanceHealthCheckKindMetrics", {
+    "backend": NotRequired["None | str"],
+    "kind": Required["Literal[\"metrics\"]"],
+})
+
+type InstanceHealthCheckKind = InstanceHealthCheckKindSupervisor | InstanceHealthCheckKindControlApi | InstanceHealthCheckKindWorkerRegistry | InstanceHealthCheckKindDatabase | InstanceHealthCheckKindLogs | InstanceHealthCheckKindMetrics
+
+type InstanceHealthCheckReason = Literal["no_segments", "empty_segments", "timeout", "report_missing", "incomplete_coverage"]
+
+type InstanceHealthCheckScope = Literal["deployment"] | Literal["host"]
+
+InstanceHealthComponent = TypedDict("InstanceHealthComponent", {
+    "componentId": Required["ComponentId"],
+    "coverage": Required["ObservabilityReadinessStatus"],
+    "expectedReplicas": NotRequired["None | int"],
+    "replicas": Required["list[InstanceHealthReplica]"],
+    "service": Required["WorkerService"],
+    "status": Required["ObservabilityReadinessStatus"],
+    "workloadGroup": NotRequired["None | str"],
+})
+
+InstanceHealthReplica = TypedDict("InstanceHealthReplica", {
+    "name": Required["NodeId"],
+    "reason": NotRequired["WorkerStatusReason | None"],
+    "status": Required["WorkerRoleStatus"],
+})
+
+InstanceHealthResponse = TypedDict("InstanceHealthResponse", {
+    "checkedAt": Required["Timestamp"],
+    "checks": Required["list[InstanceHealthCheck]"],
+    "components": Required["list[InstanceHealthComponent]"],
+    "status": Required["ObservabilityReadinessStatus"],
+    "version": Required["str"],
+})
+
 InstanceLogAggregateQuery = TypedDict("InstanceLogAggregateQuery", {
     "dimensions": NotRequired["list[LogDimension]"],
     "filter": Required["InstanceLogQuery"],
+    "rangeRef": NotRequired["None | str"],
 })
 
 InstanceLogQuery = TypedDict("InstanceLogQuery", {
@@ -561,7 +632,7 @@ InstanceLogQuery = TypedDict("InstanceLogQuery", {
     "order": NotRequired["SortOrder | None"],
     "services": NotRequired["list[str]"],
     "text": NotRequired["None | str"],
-    "timeRange": Required["ObservabilityTimeRange"],
+    "timeRange": Required["LogTimeRange"],
 })
 
 InstanceLogQueryResponse = TypedDict("InstanceLogQueryResponse", {
@@ -570,7 +641,9 @@ InstanceLogQueryResponse = TypedDict("InstanceLogQueryResponse", {
     "items": Required["list[InstanceLogRecord]"],
     "nextCursor": NotRequired["None | str"],
     "oldestCandidateAt": NotRequired["Timestamp | None"],
+    "rangeRef": NotRequired["None | str"],
     "source": Required["ObservabilityQuerySource"],
+    "timeRange": Required["ObservabilityTimeRange"],
 })
 
 InstanceLogRecord = TypedDict("InstanceLogRecord", {
@@ -645,6 +718,7 @@ LogAggregateQuery = TypedDict("LogAggregateQuery", {
     "dimensions": NotRequired["list[LogDimension]"],
     "filter": Required["LogQuery"],
     "includeLevelBuckets": NotRequired["bool"],
+    "rangeRef": NotRequired["None | str"],
 })
 
 LogAggregateResponse = TypedDict("LogAggregateResponse", {
@@ -752,10 +826,13 @@ LogGroupQuery = TypedDict("LogGroupQuery", {
 
 LogGroupResponse = TypedDict("LogGroupResponse", {
     "candidateLimit": NotRequired["None | int"],
+    "capability": Required["ObservabilityBackendCapability"],
     "items": Required["list[LogGroup]"],
     "nextCursor": NotRequired["None | str"],
     "oldestCandidateAt": NotRequired["Timestamp | None"],
+    "rangeRef": NotRequired["None | str"],
     "source": Required["ObservabilityQuerySource"],
+    "timeRange": Required["ObservabilityTimeRange"],
 })
 
 type LogLevel = Literal["trace", "debug", "info", "warn", "error"]
@@ -785,6 +862,7 @@ LogQuery = TypedDict("LogQuery", {
     "order": NotRequired["SortOrder | None"],
     "outcomes": NotRequired["list[str]"],
     "position": NotRequired["LogPosition | None"],
+    "rangeRef": NotRequired["None | str"],
     "requestId": NotRequired["RequestId | None"],
     "resourceTrn": NotRequired["None | str"],
     "route": NotRequired["None | str"],
@@ -794,7 +872,7 @@ LogQuery = TypedDict("LogQuery", {
     "slotId": NotRequired["None | str"],
     "spanId": NotRequired["None | str"],
     "text": NotRequired["None | str"],
-    "timeRange": Required["ObservabilityTimeRange"],
+    "timeRange": Required["LogTimeRange"],
     "traceId": NotRequired["TraceId | None"],
     "workerId": NotRequired["None | str"],
     "workloadId": NotRequired["None | str"],
@@ -806,7 +884,9 @@ LogQueryResponse = TypedDict("LogQueryResponse", {
     "items": Required["list[LogRecord]"],
     "nextCursor": NotRequired["None | str"],
     "oldestCandidateAt": NotRequired["Timestamp | None"],
+    "rangeRef": NotRequired["None | str"],
     "source": Required["ObservabilityQuerySource"],
+    "timeRange": Required["ObservabilityTimeRange"],
 })
 
 LogRecordDiagnostic = TypedDict("LogRecordDiagnostic", {
@@ -873,6 +953,21 @@ LogTailResponse = TypedDict("LogTailResponse", {
     "watermark": NotRequired["None | str"],
 })
 
+LogTimeRangeVariant1 = TypedDict("LogTimeRangeVariant1", {
+    "lastMinutes": Required["int"],
+})
+
+type LogTimeRange = ObservabilityTimeRange | LogTimeRangeVariant1
+
+LogWindowDetails = TypedDict("LogWindowDetails", {
+    "evaluatedAt": Required["Timestamp"],
+    "lookbackExtension": NotRequired["ProductCapabilityUnavailableDetails | None"],
+    "maxLookbackMinutes": Required["None | int"],
+    "maxWindowMinutes": Required["int"],
+    "signal": Required["ObservabilitySignalKind"],
+    "source": Required["ObservabilityQuerySource"],
+})
+
 type MetricScope = Literal["platform"] | Literal["tenant"]
 
 type MetricSummaryDataStatus = Literal["available"] | Literal["no_samples"]
@@ -907,7 +1002,10 @@ type ObservabilitySignalKind = Literal["logs", "typed_events", "traces", "metric
 
 ObservabilitySignalQueryCapability = TypedDict("ObservabilitySignalQueryCapability", {
     "cursorPagination": Required["bool"],
+    "evaluatedAt": NotRequired["Timestamp"],
+    "lookbackExtension": NotRequired["ProductCapabilityUnavailableDetails | None"],
     "maxLimit": NotRequired["None | int"],
+    "maxLookbackMinutes": NotRequired["None | int"],
     "maxWindowMinutes": NotRequired["None | int"],
     "proofStatus": Required["ObservabilityCapabilityProofStatus"],
     "query": Required["bool"],
@@ -1417,6 +1515,7 @@ TraceSpanLink = TypedDict("TraceSpanLink", {
 
 TraceSpanQuery = TypedDict("TraceSpanQuery", {
     "limit": NotRequired["None | int"],
+    "rangeRef": NotRequired["None | str"],
     "timeRange": Required["ObservabilityTimeRange"],
     "traceId": Required["TraceId"],
 })

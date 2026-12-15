@@ -57,7 +57,11 @@
           "minimum": 0
         },
         "availableSlots": {
-          "type": "integer",
+          "description": "Slots available for new work. Unknown when occupancy cannot be attributed.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         },
@@ -82,7 +86,6 @@
         "liveSlots",
         "readySlots",
         "occupiedSlots",
-        "availableSlots",
         "drainingSlots",
         "fencedSlots",
         "snapshotAt"
@@ -119,7 +122,11 @@
           "minimum": 0
         },
         "availableSlots": {
-          "type": "integer",
+          "description": "Slots available for new work. Unknown when occupancy cannot be attributed.",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0
         }
@@ -129,8 +136,7 @@
         "versionCount",
         "configuredSlots",
         "liveSlots",
-        "occupiedSlots",
-        "availableSlots"
+        "occupiedSlots"
       ]
     }
   }

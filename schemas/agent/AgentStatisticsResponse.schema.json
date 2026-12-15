@@ -30,7 +30,7 @@
       "description": "The latest failed Turns, newest first and at most 5, out of those\n`turns.counts.failed` counts.",
       "type": "array",
       "items": {
-        "$ref": "#/$defs/contracts.agent.AgentFailedTurnSummary"
+        "$ref": "#/$defs/contracts.agent.AgentTurnSummary"
       }
     },
     "usage": {
@@ -285,11 +285,12 @@
         "totalTokens"
       ]
     },
-    "contracts.agent.AgentFailedTurnSummary": {
-      "description": "One failed Turn: its Profile, thread and Turn, when it ended and the error\nit recorded. The message is the error the Turn recorded, not a diagnosis\nworked out from the code; read the Turn and its items for the whole story.",
+    "contracts.agent.AgentTurnSummary": {
+      "description": "One execution as recorded, with its thread's current title.",
       "type": "object",
       "properties": {
         "profileTrn": {
+          "description": "Historical address. A new Profile may now have this name.",
           "type": "string"
         },
         "agentProfileName": {
@@ -298,11 +299,40 @@
         "threadTrn": {
           "type": "string"
         },
+        "threadTitle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "turnTrn": {
           "type": "string"
         },
-        "completedAt": {
+        "status": {
+          "$ref": "#/$defs/contracts.agent.AgentTurnExecutionStatus"
+        },
+        "queuedAt": {
           "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "errorCode": {
           "type": [
@@ -315,6 +345,17 @@
             "string",
             "null"
           ]
+        },
+        "tokenUsage": {
+          "description": "Settled usage. A confirmed no-call Turn has zero tokens.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.LanguageModelUsage"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -323,11 +364,99 @@
         "agentProfileName",
         "threadTrn",
         "turnTrn",
-        "completedAt"
+        "status",
+        "queuedAt"
+      ]
+    },
+    "contracts.agent.AgentTurnExecutionStatus": {
+      "description": "Durable execution state shared by the Turn list, thread history and usage.",
+      "oneOf": [
+        {
+          "description": "Turn is durably reserved and waiting for a worker claim.",
+          "type": "string",
+          "const": "queued"
+        },
+        {
+          "description": "Turn is currently owned by a worker.",
+          "type": "string",
+          "const": "running"
+        },
+        {
+          "description": "Turn is blocked on approval and may be resumed.",
+          "type": "string",
+          "const": "waiting_for_approval"
+        },
+        {
+          "description": "Turn is blocked on user input and may be resumed.",
+          "type": "string",
+          "const": "waiting_for_user_input"
+        },
+        {
+          "description": "Turn has an answered wait and can be claimed again.",
+          "type": "string",
+          "const": "resumable"
+        },
+        {
+          "description": "Terminal successful turn.",
+          "type": "string",
+          "const": "completed"
+        },
+        {
+          "description": "Terminal failed turn.",
+          "type": "string",
+          "const": "failed"
+        },
+        {
+          "description": "Terminal interrupted turn.",
+          "type": "string",
+          "const": "interrupted"
+        },
+        {
+          "description": "Terminal cancelled turn before or outside active execution.",
+          "type": "string",
+          "const": "cancelled"
+        }
+      ]
+    },
+    "contracts.core.LanguageModelUsage": {
+      "description": "Tokens the model calls used, as the provider reported them.",
+      "type": "object",
+      "properties": {
+        "input_tokens": {
+          "description": "Input tokens, cached ones included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "cached_input_tokens": {
+          "description": "The part of `input_tokens` the provider served from its cache.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "output_tokens": {
+          "description": "Output tokens, reasoning included.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "reasoning_output_tokens": {
+          "description": "The part of `output_tokens` the model spent reasoning.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "total_tokens": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "cached_input_tokens",
+        "output_tokens",
+        "reasoning_output_tokens",
+        "total_tokens"
       ]
     },
     "contracts.agent.AgentUsageFigures": {
-      "description": "Token usage and its estimated cost.\n\nA Turn reports its usage when it ends. `unreportedTurns` counts Turns that\nstarted and reported none, such as those whose worker was lost, so the\nusage and cost leave out what those Turns used. The estimate applies the\nmodel catalog's standard rates: it ignores context-size tiers and cache\nwrites, and a response that used another model is priced at the Turn's\nmodel, so it can differ from a bill in either direction.",
+      "description": "Token usage and its estimated cost.\n\nUsage sums known model responses, including compaction. Confirmed\nno-call Turns report zero. `unreportedTurns` counts started Turns\nwith no known usage. A partial report contributes only its known\ntokens and is counted as reported. Estimated cost uses standard\nmodel catalog rates. It ignores context-size tiers and cache\nwrites, and a response that used another model is priced at the Turn's\nmodel, so it can differ from a bill in either direction.",
       "type": "object",
       "properties": {
         "tokenUsage": {
@@ -374,43 +503,6 @@
         "tokenUsage",
         "unreportedTurns",
         "unpricedTokens"
-      ]
-    },
-    "contracts.core.LanguageModelUsage": {
-      "description": "Tokens the model calls used, as the provider reported them.",
-      "type": "object",
-      "properties": {
-        "input_tokens": {
-          "description": "Input tokens, cached ones included.",
-          "type": "integer",
-          "format": "int64"
-        },
-        "cached_input_tokens": {
-          "description": "The part of `input_tokens` the provider served from its cache.",
-          "type": "integer",
-          "format": "int64"
-        },
-        "output_tokens": {
-          "description": "Output tokens, reasoning included.",
-          "type": "integer",
-          "format": "int64"
-        },
-        "reasoning_output_tokens": {
-          "description": "The part of `output_tokens` the model spent reasoning.",
-          "type": "integer",
-          "format": "int64"
-        },
-        "total_tokens": {
-          "type": "integer",
-          "format": "int64"
-        }
-      },
-      "required": [
-        "input_tokens",
-        "cached_input_tokens",
-        "output_tokens",
-        "reasoning_output_tokens",
-        "total_tokens"
       ]
     },
     "contracts.agent.AgentModelFigures": {

@@ -2,19 +2,45 @@
 
 import type { CallEngine, CallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { ObservabilityLogAggregateResponse, ObservabilityLogQueryResponse, ObservabilityLogTailResponse, ObservabilityMetricsExecutionQueryResponse, ObservabilityMetricsResourceQueryResponse, ObservabilityMetricsSummaryQueryResponse } from './types.js';
+import type { ObservabilityInstanceHealthReadResponse, ObservabilityLogAggregateResponse, ObservabilityLogQueryResponse, ObservabilityLogTailResponse, ObservabilityMetricsExecutionQueryResponse, ObservabilityMetricsResourceQueryResponse, ObservabilityMetricsSummaryQueryResponse } from './types.js';
 import type { MetricSummaryQuery } from "@aionixone/client-types/core";
 import type { InstanceLogAggregateQuery, InstanceLogQuery, InstanceLogTailQuery, ProcessMetricQuery } from "@aionixone/client-types/observability";
 
 /** The `observability` service. */
 export class ObservabilityService {
+  readonly instanceHealth: ObservabilityInstanceHealthResource;
   readonly log: ObservabilityLogResource;
   readonly metrics: ObservabilityMetricsResource;
 
   /** Not part of the public API: `AionixOne` constructs every service. */
   constructor(engine: CallEngine) {
+    this.instanceHealth = new ObservabilityInstanceHealthResource(engine);
     this.log = new ObservabilityLogResource(engine);
     this.metrics = new ObservabilityMetricsResource(engine);
+  }
+}
+
+/** The `instanceHealth` operations of the `observability` service. */
+export class ObservabilityInstanceHealthResource {
+  readonly #engine: CallEngine;
+
+  /** Not part of the public API. */
+  constructor(engine: CallEngine) {
+    this.#engine = engine;
+  }
+
+  /**
+   * Read instance health
+   *
+   * Check the current instance, its dependencies and Worker replicas.
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   *
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  read(options?: CallOptions): Promise<ObservabilityInstanceHealthReadResponse> {
+    return this.#engine.call<ObservabilityInstanceHealthReadResponse>(OPERATIONS.observability_instance_health_read, { path: `/api/platform/observability/v1/instance-health` }, options);
   }
 }
 
@@ -33,7 +59,7 @@ export class ObservabilityLogResource {
    * Count verified host events by time and public dimensions.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
    *
    * @param body The request body.
    * @param options Call options.
@@ -49,7 +75,7 @@ export class ObservabilityLogResource {
    * Find verified host lifecycle and supervisor events within a time window.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
    *
    * @param body The request body.
    * @param options Call options.
@@ -65,7 +91,7 @@ export class ObservabilityLogResource {
    * Follow new verified host events in an authorized window.
    *
    * Replay: has no effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Internal_RateLimited`, `Internal_Timeout`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_ConfigurationError`, `Observability_BackendUnavailable`, `Observability_BackendDecodeFailed`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Observability_InvalidTimeRange`, `Observability_TimeRangeTooLarge`, `Observability_CursorUnsupported`, `Observability_InvalidSearchField`, `Product_CapabilityUnavailable`, `Observability_LookbackExceeded`, `Internal_RateLimited`, `Internal_Timeout`.
    *
    * @param body The request body.
    * @param options Call options.

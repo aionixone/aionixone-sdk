@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/observability/InstanceHealthResponse.schema.json",
+  "title": "contracts.observability.InstanceHealthResponse",
+  "type": "object",
+  "properties": {
+    "checkedAt": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
+    },
+    "status": {
+      "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+    },
+    "version": {
+      "type": "string"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.InstanceHealthCheck"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.observability.InstanceHealthComponent"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "checkedAt",
+    "status",
+    "version",
+    "checks",
+    "components"
+  ],
+  "$defs": {
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.core.ObservabilityReadinessStatus": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "degraded",
+        "unavailable",
+        "unproven"
+      ]
+    },
+    "contracts.observability.InstanceHealthCheck": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/contracts.observability.InstanceHealthCheckKind"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "scope": {
+          "$ref": "#/$defs/contracts.observability.InstanceHealthCheckScope"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.core.ObservabilityBackendStatus"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.observability.InstanceHealthCheckReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "required",
+        "scope",
+        "status",
+        "checkedAt"
+      ]
+    },
+    "contracts.observability.InstanceHealthCheckKind": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "supervisor"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "control_api"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "worker_registry"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "$ref": "#/$defs/contracts.core.DatabaseSlot"
+            },
+            "kind": {
+              "type": "string",
+              "const": "database"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "slot"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "backend": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "logs"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "backend": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "metrics"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "contracts.core.DatabaseSlot": {
+      "description": "A database slot: its owner, followed by `_control` or `_execution` for a split owner.",
+      "type": "string",
+      "pattern": "^[a-z]+(_control|_execution)?$"
+    },
+    "contracts.observability.InstanceHealthCheckScope": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "deployment"
+          ]
+        },
+        {
+          "description": "Evidence from the host serving this request.",
+          "type": "string",
+          "const": "host"
+        }
+      ]
+    },
+    "contracts.core.ObservabilityBackendStatus": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "healthy",
+            "degraded",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        {
+          "description": "No address is set for the store, so it is never checked or queried.",
+          "type": "string",
+          "const": "not_configured"
+        }
+      ]
+    },
+    "contracts.observability.InstanceHealthCheckReason": {
+      "type": "string",
+      "enum": [
+        "no_segments",
+        "empty_segments",
+        "timeout",
+        "report_missing",
+        "incomplete_coverage"
+      ]
+    },
+    "contracts.observability.InstanceHealthComponent": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/contracts.core.WorkerService"
+        },
+        "componentId": {
+          "$ref": "#/$defs/contracts.core.ComponentId"
+        },
+        "workloadGroup": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expectedReplicas": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+        },
+        "coverage": {
+          "$ref": "#/$defs/contracts.core.ObservabilityReadinessStatus"
+        },
+        "replicas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.observability.InstanceHealthReplica"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "componentId",
+        "status",
+        "coverage",
+        "replicas"
+      ]
+    },
+    "contracts.core.WorkerService": {
+      "type": "string"
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.observability.InstanceHealthReplica": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Public process locator. Never a grant, PID or registry occurrence.",
+          "$ref": "#/$defs/contracts.core.NodeId"
+        },
+        "status": {
+          "$ref": "#/$defs/contracts.worker.WorkerRoleStatus"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.worker.WorkerStatusReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "status"
+      ]
+    },
+    "contracts.core.NodeId": {
+      "description": "The ID of one platform process.",
+      "type": "string"
+    },
+    "contracts.worker.WorkerRoleStatus": {
+      "description": "Where the work a Worker process does stands now.",
+      "type": "string",
+      "enum": [
+        "ready",
+        "starting",
+        "restarting",
+        "stale",
+        "missing",
+        "draining",
+        "paused",
+        "failed",
+        "unknown"
+      ]
+    },
+    "contracts.worker.WorkerStatusReason": {
+      "description": "Additional evidence for a state that cannot be explained by its label alone.\nA missing reason conveys no detail. It never implies a healthy source.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "evidence_conflict",
+            "incomplete_coverage",
+            "source_unavailable",
+            "report_missing",
+            "progress_overdue",
+            "registration_expired",
+            "workspace_space_low"
+          ]
+        },
+        {
+          "description": "No registration takes work: none is held, or the ones held have no\nslot left that takes work.",
+          "type": "string",
+          "const": "registration_missing"
+        },
+        {
+          "description": "The process or its work did not become ready within the startup\ndeadline, including a registration that never left `registering`.",
+          "type": "string",
+          "const": "startup_deadline_exceeded"
+        }
+      ]
+    }
+  }
+}

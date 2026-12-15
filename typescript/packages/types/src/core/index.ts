@@ -30,6 +30,7 @@ export type ComponentId = string;
 export type ContentEncoding = "utf8" | "json" | "binary" | "base64";
 export type ContentRef = { uri: string; digest: string; byteLength: bigint; mediaType: string; encoding: ContentEncoding; };
 export type CountedCursorPage<T> = { items: Array<T>; nextCursor?: null | string; hasMore: boolean; totalCount: CappedCount; };
+export type DatabaseSlot = string;
 export type DeploymentId = string;
 export type DigestRef = string;
 export type DurableInvocationCancelRequest = { expectedOccurrence: ExpectedOccurrence; };

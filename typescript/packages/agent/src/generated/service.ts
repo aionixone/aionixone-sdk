@@ -3,7 +3,7 @@
 import { encodePathParam, withQuery } from '@aionixone/client-core';
 import type { CallEngine, CallOptions, ExecutionCallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { AgentMcpEndpointAccessRequirementListResponse, AgentMcpEndpointListQuery, AgentMcpEndpointListResponse, AgentMcpEndpointReadResponse, AgentProfileAccessRequirementListResponse, AgentProfileContextBudgetResolveResponse, AgentProfileInvokeResponse, AgentProfileListQuery, AgentProfileListResponse, AgentProfileReadResponse, AgentProfileStatisticsListQuery, AgentProfileStatisticsListResponse, AgentProfileStatisticsReadQuery, AgentProfileStatisticsReadResponse, AgentProfileThreadCreationRequirementReadResponse, AgentProfileToolStatisticsReadQuery, AgentProfileToolStatisticsReadResponse, AgentProfileVersionDeleteResponse, AgentProfileVersionListQuery, AgentProfileVersionListResponse, AgentProfileVersionReadResponse, AgentProfileVersionSetCurrentResponse, AgentPromptListQuery, AgentPromptListResponse, AgentPromptReadResponse, AgentPromptRuntimeReadResponse, AgentPromptRuntimeResolveResponse, AgentPromptVersionDeleteResponse, AgentPromptVersionListQuery, AgentPromptVersionListResponse, AgentPromptVersionReadResponse, AgentPromptVersionSetCurrentResponse, AgentSessionConnectResponse, AgentSkillListQuery, AgentSkillListResponse, AgentSkillReadResponse, AgentSkillVersionDeleteResponse, AgentSkillVersionFileReadQuery, AgentSkillVersionFileReadResponse, AgentSkillVersionListQuery, AgentSkillVersionListResponse, AgentSkillVersionPackageReadResponse, AgentSkillVersionReadResponse, AgentSkillVersionSetCurrentResponse, AgentThreadArchiveResponse, AgentThreadDeleteResponse, AgentThreadInterruptResponse, AgentThreadItemListQuery, AgentThreadItemListResponse, AgentThreadListQuery, AgentThreadListResponse, AgentThreadNotificationStreamQuery, AgentThreadNotificationStreamResponse, AgentThreadPendingInteractionAnswerResponse, AgentThreadPendingInteractionListResponse, AgentThreadReadResponse, AgentThreadRenameResponse, AgentThreadShutdownResponse, AgentThreadStatisticsReadQuery, AgentThreadStatisticsReadResponse, AgentThreadStatusReadResponse, AgentThreadStatusStreamQuery, AgentThreadStatusStreamResponse, AgentThreadToolStatisticsReadQuery, AgentThreadToolStatisticsReadResponse, AgentThreadTurnListQuery, AgentThreadTurnListResponse, AgentThreadUnarchiveResponse, AgentThreadUsageListQuery, AgentThreadUsageListResponse, AgentTurnAttachmentReadResponse, AgentTurnReadResponse } from './types.js';
+import type { AgentMcpEndpointAccessRequirementListResponse, AgentMcpEndpointListQuery, AgentMcpEndpointListResponse, AgentMcpEndpointReadResponse, AgentProfileAccessRequirementListResponse, AgentProfileContextBudgetResolveResponse, AgentProfileInvokeResponse, AgentProfileListQuery, AgentProfileListResponse, AgentProfileReadResponse, AgentProfileStatisticsListQuery, AgentProfileStatisticsListResponse, AgentProfileStatisticsReadQuery, AgentProfileStatisticsReadResponse, AgentProfileThreadCreationRequirementReadResponse, AgentProfileToolStatisticsReadQuery, AgentProfileToolStatisticsReadResponse, AgentProfileVersionDeleteResponse, AgentProfileVersionListQuery, AgentProfileVersionListResponse, AgentProfileVersionReadResponse, AgentProfileVersionSetCurrentResponse, AgentPromptListQuery, AgentPromptListResponse, AgentPromptReadResponse, AgentPromptRuntimeReadResponse, AgentPromptRuntimeResolveResponse, AgentPromptVersionDeleteResponse, AgentPromptVersionListQuery, AgentPromptVersionListResponse, AgentPromptVersionReadResponse, AgentPromptVersionSetCurrentResponse, AgentSessionConnectResponse, AgentSkillListQuery, AgentSkillListResponse, AgentSkillReadResponse, AgentSkillVersionDeleteResponse, AgentSkillVersionFileReadQuery, AgentSkillVersionFileReadResponse, AgentSkillVersionListQuery, AgentSkillVersionListResponse, AgentSkillVersionPackageReadResponse, AgentSkillVersionReadResponse, AgentSkillVersionSetCurrentResponse, AgentThreadArchiveResponse, AgentThreadDeleteResponse, AgentThreadInterruptResponse, AgentThreadItemListQuery, AgentThreadItemListResponse, AgentThreadListQuery, AgentThreadListResponse, AgentThreadNotificationStreamQuery, AgentThreadNotificationStreamResponse, AgentThreadPendingInteractionAnswerResponse, AgentThreadPendingInteractionListResponse, AgentThreadReadResponse, AgentThreadRenameResponse, AgentThreadShutdownResponse, AgentThreadStatisticsReadQuery, AgentThreadStatisticsReadResponse, AgentThreadStatusReadResponse, AgentThreadStatusStreamQuery, AgentThreadStatusStreamResponse, AgentThreadToolStatisticsReadQuery, AgentThreadToolStatisticsReadResponse, AgentThreadTurnListQuery, AgentThreadTurnListResponse, AgentThreadUnarchiveResponse, AgentThreadUsageListQuery, AgentThreadUsageListResponse, AgentTurnAttachmentReadResponse, AgentTurnListQuery, AgentTurnListResponse, AgentTurnReadResponse } from './types.js';
 import type { AgentProfileAccessRequirementsRequest, AgentProfileContextBudgetRequest, AgentProfileInvokeRequest, ArchiveThreadRequest, ConnectAgentSessionRequest, InterruptThreadRequest, McpEndpointAccessRequirementsRequest, ReadPromptRequest, RenameThreadRequest, ResolvePromptRequest, ResolveThreadInteractionRequest, ShutdownThreadRequest } from "@aionixone/client-types/agent";
 
 /** The `agent` service. */
@@ -1220,6 +1220,42 @@ export class AgentTurnResource {
    */
   attachmentRead(trn: string, index: bigint, options?: CallOptions): Promise<AgentTurnAttachmentReadResponse> {
     return this.#engine.call<AgentTurnAttachmentReadResponse>(OPERATIONS.agent_turn_attachment_read, { path: `/turns/${encodePathParam(trn)}/attachments/${encodePathParam(index)}`, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * List Turns
+   *
+   * List retained Turns
+   *
+   * List retained Turns by Profile, execution status, ID, submission time or completion time. Time bounds are inclusive.
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Agent_ProfileNotFound`.
+   *
+   * @param query The query, by wire names.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  list(query?: AgentTurnListQuery, options?: CallOptions): Promise<AgentTurnListResponse> {
+    return this.#engine.call<AgentTurnListResponse>(OPERATIONS.agent_turn_list, { path: withQuery(`/turns`, query) }, options);
+  }
+
+  /**
+   * Every item of `agent.turn.list`, page after page, starting from `query`.
+   * Each page is one call with its own time budget and retries.
+   *
+   * @param query The query of the first page; `limit` is the size of every page.
+   * @param options Call options of every page.
+   */
+  async *listIter(query?: AgentTurnListQuery, options?: CallOptions): AsyncGenerator<AgentTurnListResponse['items'][number], void, undefined> {
+    let cursor = query?.cursor;
+    for (;;) {
+      const response = await this.list({ ...query, cursor }, options);
+      const page = response;
+      yield* page.items;
+      if (page.nextCursor == null) return;
+      cursor = page.nextCursor;
+    }
   }
 
   /**

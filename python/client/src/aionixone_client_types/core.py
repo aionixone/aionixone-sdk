@@ -184,6 +184,8 @@ class CountedCursorPage[T](TypedDict):
     nextCursor: NotRequired[None | str]
     totalCount: Required[CappedCount]
 
+type DatabaseSlot = str
+
 type DeploymentId = str
 
 type DigestRef = str

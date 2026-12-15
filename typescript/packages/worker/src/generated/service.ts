@@ -3,7 +3,7 @@
 import { encodePathParam, withQuery } from '@aionixone/client-core';
 import type { CallEngine, CallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { WorkerActivityListQuery, WorkerActivityListResponse, WorkerActivityReadResponse, WorkerFleetReadResponse, WorkerFleetStreamQuery, WorkerFleetStreamResponse, WorkerIncidentListQuery, WorkerIncidentListResponse, WorkerOccurrenceDisableResponse, WorkerOccurrenceDrainResponse, WorkerOccurrenceForceFenceResponse, WorkerOccurrenceListQuery, WorkerOccurrenceListResponse, WorkerOccurrenceReadResponse, WorkerPoolCapacityReadQuery, WorkerPoolCapacityReadResponse, WorkerPoolVersionCapacityReadResponse, WorkerPoolVersionListQuery, WorkerPoolVersionListResponse, WorkerPoolVersionReadResponse, WorkerSlotDisableResponse, WorkerSlotDrainResponse, WorkerSlotListQuery, WorkerSlotListResponse, WorkerSlotReadResponse, WorkerStaleListQuery, WorkerStaleListResponse, WorkerStaleReconcileResponse, WorkerTransitionListQuery, WorkerTransitionListResponse, WorkerTransitionReadResponse } from './types.js';
+import type { WorkerActivityListQuery, WorkerActivityListResponse, WorkerActivityReadResponse, WorkerFleetReadResponse, WorkerFleetStreamQuery, WorkerFleetStreamResponse, WorkerIncidentListQuery, WorkerIncidentListResponse, WorkerOccurrenceDisableResponse, WorkerOccurrenceDrainResponse, WorkerOccurrenceForceFenceResponse, WorkerOccurrenceListQuery, WorkerOccurrenceListResponse, WorkerOccurrenceReadResponse, WorkerPoolCapacityReadQuery, WorkerPoolCapacityReadResponse, WorkerPoolVersionCapacityReadResponse, WorkerPoolVersionListQuery, WorkerPoolVersionListResponse, WorkerPoolVersionReadResponse, WorkerSlotDisableResponse, WorkerSlotDrainResponse, WorkerSlotListQuery, WorkerSlotListResponse, WorkerSlotReadResponse, WorkerStaleReconcileResponse, WorkerTransitionListQuery, WorkerTransitionListResponse, WorkerTransitionReadResponse } from './types.js';
 import type { ActivityId, DrainRequest, OccurrenceId, PoolVersionRef, ReasonedMutationRequest, ReconcileRequest, SlotId, TransitionId } from "@aionixone/client-types/worker";
 
 /** The `worker` service. */
@@ -491,40 +491,6 @@ export class WorkerStaleResource {
   /** Not part of the public API. */
   constructor(engine: CallEngine) {
     this.#engine = engine;
-  }
-
-  /**
-   * List stale Worker occurrences
-   *
-   * List occurrences that have not ended but whose lease has run out, because their Worker stopped reporting in.
-   *
-   * Replay: has no effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
-   *
-   * @param query The query, by wire names.
-   * @param options Call options.
-   * @throws {AionixCallError} when the call fails, summarized over its attempts.
-   */
-  list(query?: WorkerStaleListQuery, options?: CallOptions): Promise<WorkerStaleListResponse> {
-    return this.#engine.call<WorkerStaleListResponse>(OPERATIONS.worker_stale_list, { path: withQuery(`/api/platform/worker/v1/maintenance/stale`, query) }, options);
-  }
-
-  /**
-   * Every item of `worker.stale.list`, page after page, starting from `query`.
-   * Each page is one call with its own time budget and retries.
-   *
-   * @param query The query of the first page; `limit` is the size of every page.
-   * @param options Call options of every page.
-   */
-  async *listIter(query?: WorkerStaleListQuery, options?: CallOptions): AsyncGenerator<WorkerStaleListResponse['page']['items'][number], void, undefined> {
-    let cursor = query?.cursor;
-    for (;;) {
-      const response = await this.list({ ...query, cursor }, options);
-      const page = response.page;
-      yield* page.items;
-      if (page.nextCursor == null) return;
-      cursor = page.nextCursor;
-    }
   }
 
   /**

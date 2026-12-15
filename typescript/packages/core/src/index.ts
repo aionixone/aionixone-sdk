@@ -285,6 +285,7 @@ export type RegisteredErrorCode =
   | "Observability_CursorUnsupported"
   | "Observability_InvalidSearchField"
   | "Observability_InvalidTimeRange"
+  | "Observability_LookbackExceeded"
   | "Observability_MetricDimensionUnsupported"
   | "Observability_MetricScopeUnsupported"
   | "Observability_PurgeSelectorUnbounded"

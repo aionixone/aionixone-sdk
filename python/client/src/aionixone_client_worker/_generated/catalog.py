@@ -23,6 +23,7 @@ WORKER_ACTIVITY_LIST = OperationFacts(
         ParameterFacts(location="query", wire_name="occurrenceId", required=False, type_id="contracts.worker.OccurrenceId"),
         ParameterFacts(location="query", wire_name="slotId", required=False, type_id="contracts.worker.SlotId"),
         ParameterFacts(location="query", wire_name="state", required=False, type_id="contracts.worker.ActivityState"),
+        ParameterFacts(location="query", wire_name="occupyingOnly", required=False, type_id="contracts.core.Bool"),
     ),
     error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
 )
@@ -385,32 +386,6 @@ WORKER_SLOT_READ = OperationFacts(
     error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
 )
 
-WORKER_STALE_LIST = OperationFacts(
-    operation_id="worker.stale.list",
-    sdk_method=("worker", "stale", "list"),
-    method="GET",
-    service_base_path="",
-    path_template="/api/platform/worker/v1/maintenance/stale",
-    request_body_encoding="none",
-    response_body_encoding="standard_envelope",
-    success_http_status=200,
-    safe_replay=True,
-    rejections=(),
-    idempotency_key="none",
-    admits_execution_name=False,
-    replay_window_seconds=None,
-    parameters=(
-        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
-        ParameterFacts(location="query", wire_name="cursor", required=False, type_id="contracts.core.String"),
-        ParameterFacts(location="query", wire_name="poolKey", required=False, type_id="contracts.worker.PoolKey"),
-        ParameterFacts(location="query", wire_name="poolVersion", required=False, type_id="contracts.worker.PoolVersionRef"),
-        ParameterFacts(location="query", wire_name="state", required=False, type_id="contracts.worker.OccurrenceState"),
-        ParameterFacts(location="query", wire_name="ownerComponentId", required=False, type_id="contracts.core.ComponentId"),
-        ParameterFacts(location="query", wire_name="staleOnly", required=False, type_id="contracts.core.Bool"),
-    ),
-    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
-)
-
 WORKER_STALE_RECONCILE = OperationFacts(
     operation_id="worker.stale.reconcile",
     sdk_method=("worker", "stale", "reconcile"),
@@ -492,7 +467,6 @@ OPERATIONS = (
     WORKER_SLOT_DRAIN,
     WORKER_SLOT_LIST,
     WORKER_SLOT_READ,
-    WORKER_STALE_LIST,
     WORKER_STALE_RECONCILE,
     WORKER_TRANSITION_LIST,
     WORKER_TRANSITION_READ,
