@@ -2087,7 +2087,7 @@ class IamUserResource:
         Disable user
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `License_UserCapacityExceeded`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`.
 
         Args:
             trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex

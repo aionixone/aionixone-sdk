@@ -1767,8 +1767,10 @@ StepAttemptResumption = TypedDict("StepAttemptResumption", {
 })
 
 StepAttemptRow = TypedDict("StepAttemptRow", {
+    "acceptedExecution": NotRequired["ExactResourceOccurrence | None"],
     "activeSuspension": NotRequired["SubjectRef | None"],
     "attemptNo": Required["int"],
+    "continues": NotRequired["ExactResourceOccurrence | None"],
     "finishedAt": NotRequired["Timestamp | None"],
     "outcome": NotRequired["StepAttemptOutcome | None"],
     "phase": Required["StepAttemptPhase"],
@@ -2188,6 +2190,7 @@ TaskInvocationFailedPayload = TypedDict("TaskInvocationFailedPayload", {
 
 TaskInvocationScheduledPayload = TypedDict("TaskInvocationScheduledPayload", {
     "completion": NotRequired["StepflowTaskCompletion | None"],
+    "continues": NotRequired["ExactResourceOccurrence | None"],
     "input": Required["ExecutionHistoryValueSource"],
     "operationId": Required["OperationId"],
     "resourceRef": NotRequired["str"],

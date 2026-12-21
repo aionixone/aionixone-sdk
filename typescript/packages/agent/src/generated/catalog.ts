@@ -97,7 +97,7 @@ export const OPERATIONS = {
     idempotencyKey: "per_call",
     replayWindowSeconds: 604800,
     admitsExecutionName: true,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Agent_ThreadNotFound", "Agent_ProfileNotFound", "Agent_PromptNotFound", "Agent_SkillNotFound", "Agent_VersionNotFound", "Internal_IdempotencyKeyReused", "Internal_Conflict"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Agent_ThreadNotFound", "Agent_ProfileNotFound", "Agent_PromptNotFound", "Agent_SkillNotFound", "Agent_VersionNotFound", "Agent_TurnNotFound", "Agent_InvalidState", "Internal_IdempotencyKeyReused", "Internal_Conflict"],
   },
   agent_profile_list: {
     operationId: "agent.profile.list",

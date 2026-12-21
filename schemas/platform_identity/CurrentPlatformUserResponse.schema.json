@@ -421,17 +421,6 @@
           "items": {
             "$ref": "#/$defs/contracts.product.ProductModuleCapability"
           }
-        },
-        "capacity": {
-          "description": "The licensed capacity in use. The capability list has it; the\ncapabilities that come with your account do not.",
-          "anyOf": [
-            {
-              "$ref": "#/$defs/contracts.product.ProductCapacityStatus"
-            },
-            {
-              "type": "null"
-            }
-          ]
         }
       },
       "additionalProperties": false,
@@ -452,6 +441,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/contracts.product.ProductEntitlementMode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "period": {
+          "description": "The verified trial or paid period. Its end is independent of local lease rotation.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.commercial.EntitlementPeriod"
             },
             {
               "type": "null"
@@ -532,6 +532,39 @@
         "online",
         "offline"
       ]
+    },
+    "contracts.commercial.EntitlementPeriod": {
+      "description": "Commercial validity and revision are independent of the rotating renewal credential.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/contracts.commercial.EntitlementSource"
+        },
+        "revision": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "entitledUntil": {
+          "$ref": "#/$defs/contracts.commercial.EntitlementTimestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "revision",
+        "entitledUntil"
+      ]
+    },
+    "contracts.commercial.EntitlementSource": {
+      "type": "string",
+      "enum": [
+        "trial",
+        "paid"
+      ]
+    },
+    "contracts.commercial.EntitlementTimestamp": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
     },
     "contracts.product.ProductModuleCapability": {
       "description": "One module of the product: whether the License includes it, whether it is\nrunning and can serve, and its features.",
@@ -647,141 +680,6 @@
         "entitled",
         "authorized"
       ]
-    },
-    "contracts.product.ProductCapacityStatus": {
-      "description": "What the deployment knows of its licensed capacity when it answers: no\nLicense grants any, the counts it read, or that a count it enforces could\nnot be read this time. The last is a fact about this answer, not a\nlicensing state, so the rest of the answer stands.",
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "state": {
-              "type": "string",
-              "const": "unlicensed"
-            }
-          },
-          "required": [
-            "state"
-          ]
-        },
-        {
-          "description": "The capacity the License grants and what the deployment uses of it:\nseats are pending and active users, compute units the replicas that hold\ncapacity. Counted where they are enforced, never estimated.",
-          "type": "object",
-          "properties": {
-            "users": {
-              "$ref": "#/$defs/contracts.product.ProductCapacityUse"
-            },
-            "computeUnits": {
-              "$ref": "#/$defs/contracts.product.ProductComputeUnitUse"
-            },
-            "historyRetentionMaxSeconds": {
-              "description": "The longest history retention the License lets this deployment\nselect, in seconds; the effective value is the platform setting's.",
-              "type": "integer",
-              "format": "uint64",
-              "minimum": 0
-            },
-            "state": {
-              "type": "string",
-              "const": "counted"
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "state",
-            "users",
-            "computeUnits",
-            "historyRetentionMaxSeconds"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "reason": {
-              "description": "Which count failed and why, as the deployment logged it.",
-              "type": "string"
-            },
-            "state": {
-              "type": "string",
-              "const": "uncounted"
-            }
-          },
-          "required": [
-            "state",
-            "reason"
-          ]
-        }
-      ]
-    },
-    "contracts.product.ProductCapacityUse": {
-      "description": "How much of one licensed quantity is in use.",
-      "type": "object",
-      "properties": {
-        "used": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "limit": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "used",
-        "limit"
-      ]
-    },
-    "contracts.product.ProductComputeUnitUse": {
-      "description": "The licensed compute units in use, and each billed component's share of\nthem. The shares add up to `used`.",
-      "type": "object",
-      "properties": {
-        "used": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "limit": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "components": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/contracts.product.ProductComponentComputeUnits"
-          }
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "used",
-        "limit",
-        "components"
-      ]
-    },
-    "contracts.product.ProductComponentComputeUnits": {
-      "description": "One billed component's share of the compute units in use.",
-      "type": "object",
-      "properties": {
-        "componentId": {
-          "$ref": "#/$defs/contracts.core.ComponentId"
-        },
-        "computeUnits": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "componentId",
-        "computeUnits"
-      ]
-    },
-    "contracts.core.ComponentId": {
-      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
-      "type": "string"
     }
   }
 }

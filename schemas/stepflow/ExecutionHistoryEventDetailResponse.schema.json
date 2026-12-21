@@ -2924,6 +2924,17 @@
           "format": "uint64",
           "minimum": 0
         },
+        "continues": {
+          "description": "The execution an earlier attempt started that this call carries on\nfrom, for an operation that continues its own executions.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.authn.ExactResourceOccurrence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "input": {
           "$ref": "#/$defs/contracts.stepflow.ExecutionHistoryValueSource"
         }
@@ -3020,30 +3031,6 @@
       "enum": [
         "response",
         "terminal"
-      ]
-    },
-    "contracts.stepflow.TaskAttemptStartedPayload": {
-      "type": "object",
-      "properties": {
-        "workerIdentity": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "workerIdentity"
-      ]
-    },
-    "contracts.stepflow.TaskAttemptExternalAcceptedPayload": {
-      "description": "The run that the Task's call started in the called service, for an\noperation that goes on running after it answers; the Task waits for it.",
-      "type": "object",
-      "properties": {
-        "execution": {
-          "$ref": "#/$defs/contracts.authn.ExactResourceOccurrence"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "execution"
       ]
     },
     "contracts.authn.ExactResourceOccurrence": {
@@ -3149,6 +3136,30 @@
       "type": "integer",
       "format": "uint64",
       "minimum": 1
+    },
+    "contracts.stepflow.TaskAttemptStartedPayload": {
+      "type": "object",
+      "properties": {
+        "workerIdentity": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "workerIdentity"
+      ]
+    },
+    "contracts.stepflow.TaskAttemptExternalAcceptedPayload": {
+      "description": "The run that the Task's call started in the called service, for an\noperation that goes on running after it answers; the Task waits for it.",
+      "type": "object",
+      "properties": {
+        "execution": {
+          "$ref": "#/$defs/contracts.authn.ExactResourceOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "execution"
+      ]
     },
     "contracts.stepflow.TaskAttemptSucceededPayload": {
       "description": "The Task's call returned a result; the call ends.",

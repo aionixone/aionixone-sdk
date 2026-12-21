@@ -19,6 +19,17 @@
         }
       ]
     },
+    "period": {
+      "description": "The verified trial or paid period. Its end is independent of local lease rotation.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.commercial.EntitlementPeriod"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "refreshAfter": {
       "description": "When the instance next renews the License.",
       "anyOf": [
@@ -93,6 +104,39 @@
         "online",
         "offline"
       ]
+    },
+    "contracts.commercial.EntitlementPeriod": {
+      "description": "Commercial validity and revision are independent of the rotating renewal credential.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/contracts.commercial.EntitlementSource"
+        },
+        "revision": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "entitledUntil": {
+          "$ref": "#/$defs/contracts.commercial.EntitlementTimestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "revision",
+        "entitledUntil"
+      ]
+    },
+    "contracts.commercial.EntitlementSource": {
+      "type": "string",
+      "enum": [
+        "trial",
+        "paid"
+      ]
+    },
+    "contracts.commercial.EntitlementTimestamp": {
+      "$ref": "#/$defs/contracts.core.Timestamp"
     },
     "contracts.core.Timestamp": {
       "type": "string",

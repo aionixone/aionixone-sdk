@@ -967,7 +967,7 @@ IAM_USER_DISABLE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "License_UserCapacityExceeded"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"),
 )
 
 IAM_USER_ENABLE = OperationFacts(

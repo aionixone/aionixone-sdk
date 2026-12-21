@@ -278,7 +278,7 @@ class AgentProfileResource:
         Submit a Turn to a Profile, optionally continuing an existing Thread.
 
         Replay: the idempotency key replays the accepted execution for 604800 seconds.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_ProfileNotFound`, `Agent_PromptNotFound`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Agent_ThreadNotFound`, `Agent_ProfileNotFound`, `Agent_PromptNotFound`, `Agent_SkillNotFound`, `Agent_VersionNotFound`, `Agent_TurnNotFound`, `Agent_InvalidState`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
 
         Args:
             trn: The Profile's TRN, such as trn:agent:tenant:test0001:profile/sales/analyst; end it with :v<n>, as in trn:agent:tenant:test0001:profile/sales/analyst:v1, to use that version instead of the current one

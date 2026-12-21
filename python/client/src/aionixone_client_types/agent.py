@@ -142,7 +142,7 @@ AgentStateRejectionDetails = TypedDict("AgentStateRejectionDetails", {
     "reason": Required["AgentStateRejectionReason"],
 })
 
-type AgentStateRejectionReason = Literal["threadArchived"] | Literal["threadNotArchived"] | Literal["threadActive"] | Literal["interactionResolved"] | Literal["turnNotPrepared"] | Literal["cursorStale"] | Literal["transitionRejected"]
+type AgentStateRejectionReason = Literal["threadArchived"] | Literal["threadNotArchived"] | Literal["threadActive"] | Literal["interactionResolved"] | Literal["turnNotPrepared"] | Literal["cursorStale"] | Literal["previousTurnActive"] | Literal["threadAdvanced"] | Literal["transitionRejected"]
 
 AgentStatisticsBucket = TypedDict("AgentStatisticsBucket", {
     "counts": Required["AgentTurnCounts"],
@@ -225,6 +225,7 @@ type AgentTurnSort = Literal["queued_at_desc", "queued_at_asc", "completed_at_de
 AgentTurnSummary = TypedDict("AgentTurnSummary", {
     "agentProfileName": Required["str"],
     "completedAt": NotRequired["Timestamp | None"],
+    "continuesTurnTrn": NotRequired["None | str"],
     "errorCode": NotRequired["None | str"],
     "errorMessage": NotRequired["None | str"],
     "profileTrn": Required["str"],
@@ -831,6 +832,7 @@ ThreadTextContent = TypedDict("ThreadTextContent", {
 
 ThreadTurn = TypedDict("ThreadTurn", {
     "completedAt": NotRequired["Timestamp | None"],
+    "continuesTurnTrn": NotRequired["None | str"],
     "errorCode": NotRequired["None | str"],
     "items": NotRequired["list[ThreadItem]"],
     "preview": NotRequired["None | str"],

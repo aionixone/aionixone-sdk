@@ -6,6 +6,7 @@ export * as aionixhub from "./aionixhub/index.js";
 export * as audit from "./audit/index.js";
 export * as authn from "./authn/index.js";
 export * as authz from "./authz/index.js";
+export * as commercial from "./commercial/index.js";
 export * as connector from "./connector/index.js";
 export * as core from "./core/index.js";
 export * as credvault from "./credvault/index.js";

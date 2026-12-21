@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDict
 
 if TYPE_CHECKING:
+    from .commercial import DeploymentCapacity, EntitlementLimits, EntitlementPeriod
     from .core import ComponentId, Timestamp
 
 
@@ -19,7 +20,6 @@ LicenseInstallRequest = TypedDict("LicenseInstallRequest", {
 type LicenseRefreshRequest = dict[str, Never]
 
 ProductCapabilitiesResponse = TypedDict("ProductCapabilitiesResponse", {
-    "capacity": NotRequired["ProductCapacityStatus | None"],
     "entitlement": Required["ProductEntitlementStatus"],
     "modules": Required["list[ProductModuleCapability]"],
 })
@@ -37,38 +37,25 @@ ProductCapabilityUnavailableDetails = TypedDict("ProductCapabilityUnavailableDet
     "moduleId": Required["str"],
 })
 
-ProductCapacityStatusUnlicensed = TypedDict("ProductCapacityStatusUnlicensed", {
-    "state": Required["Literal[\"unlicensed\"]"],
-})
-
 ProductCapacityStatusCounted = TypedDict("ProductCapacityStatusCounted", {
-    "computeUnits": Required["ProductComputeUnitUse"],
-    "historyRetentionMaxSeconds": Required["int"],
+    "components": Required["list[ProductComponentComputeUnits]"],
+    "demand": Required["DeploymentCapacity"],
+    "grant": NotRequired["EntitlementLimits | None"],
+    "seatsAfterHalfSeatIncrease": Required["int"],
     "state": Required["Literal[\"counted\"]"],
-    "users": Required["ProductCapacityUse"],
 })
 
 ProductCapacityStatusUncounted = TypedDict("ProductCapacityStatusUncounted", {
+    "grant": NotRequired["EntitlementLimits | None"],
     "reason": Required["str"],
     "state": Required["Literal[\"uncounted\"]"],
 })
 
-type ProductCapacityStatus = ProductCapacityStatusUnlicensed | ProductCapacityStatusCounted | ProductCapacityStatusUncounted
-
-ProductCapacityUse = TypedDict("ProductCapacityUse", {
-    "limit": Required["int"],
-    "used": Required["int"],
-})
+type ProductCapacityStatus = ProductCapacityStatusCounted | ProductCapacityStatusUncounted
 
 ProductComponentComputeUnits = TypedDict("ProductComponentComputeUnits", {
     "componentId": Required["ComponentId"],
     "computeUnits": Required["int"],
-})
-
-ProductComputeUnitUse = TypedDict("ProductComputeUnitUse", {
-    "components": Required["list[ProductComponentComputeUnits]"],
-    "limit": Required["int"],
-    "used": Required["int"],
 })
 
 type ProductEntitlementMode = Literal["online", "offline"]
@@ -80,6 +67,7 @@ ProductEntitlementStatus = TypedDict("ProductEntitlementStatus", {
     "featuresPermittedUntil": NotRequired["Timestamp | None"],
     "graceUntil": NotRequired["Timestamp | None"],
     "mode": NotRequired["ProductEntitlementMode | None"],
+    "period": NotRequired["EntitlementPeriod | None"],
     "refreshAfter": NotRequired["Timestamp | None"],
     "state": Required["ProductEntitlementState"],
     "validUntil": NotRequired["Timestamp | None"],
@@ -102,6 +90,7 @@ ProductLicenseStatusResponse = TypedDict("ProductLicenseStatusResponse", {
     "capacity": Required["ProductCapacityStatus"],
     "entitlement": Required["ProductEntitlementStatus"],
     "modules": Required["list[ProductModuleLicense]"],
+    "productVersion": Required["str"],
 })
 
 ProductModuleCapability = TypedDict("ProductModuleCapability", {

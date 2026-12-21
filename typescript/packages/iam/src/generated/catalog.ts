@@ -760,7 +760,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "License_UserCapacityExceeded"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"],
   },
   iam_user_enable: {
     operationId: "iam.user.enable",
