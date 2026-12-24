@@ -1041,28 +1041,21 @@ OpenActTelemetryEventResourceLifecycle = TypedDict("OpenActTelemetryEventResourc
 
 type OpenActTelemetryEvent = OpenActTelemetryEventResourceLifecycle
 
-OperationalMetricCoverageIssue = TypedDict("OperationalMetricCoverageIssue", {
-    "kind": Required["OperationalMetricCoverageIssueKind"],
-    "metricName": NotRequired["None | str"],
-    "process": NotRequired["OperationalMetricProcessTarget | None"],
-    "roleComponent": NotRequired["ComponentId | None"],
-})
-
 type OperationalMetricCoverageIssueKind = Literal["missing_supervisor_target", "duplicate_supervisor_target", "missing_declared_process", "unexpected_process_target", "workload_replica_mismatch", "duplicate_process_target", "target_down", "identity_mismatch", "required_metric_missing", "resource_sample_invalid", "missing_worker_role", "unexpected_worker_role", "duplicate_worker_role"]
 
 OperationalMetricCoverageProof = TypedDict("OperationalMetricCoverageProof", {
-    "activeDeclaredProcesses": Required["int"],
+    "activeDeclaredProcesses": NotRequired["None | int"],
     "checkedAt": Required["Timestamp"],
-    "completeProcessTargets": Required["int"],
-    "completeWorkerRoles": Required["int"],
-    "discoveredProcessTargets": Required["int"],
-    "expectedWorkerRoles": Required["int"],
-    "issues": Required["list[OperationalMetricCoverageIssue]"],
-    "observedWorkerRoles": Required["int"],
+    "completeProcessTargets": NotRequired["None | int"],
+    "completeWorkerRoles": NotRequired["None | int"],
+    "discoveredProcessTargets": NotRequired["None | int"],
+    "expectedWorkerRoles": NotRequired["None | int"],
+    "issues": Required["list[OperationalMetricCoverageIssueKind]"],
+    "observedWorkerRoles": NotRequired["None | int"],
     "status": Required["ObservabilityReadinessStatus"],
-    "supervisorExpectedProcesses": Required["int"],
+    "supervisorExpectedProcesses": NotRequired["None | int"],
     "supervisorStatus": Required["ObservabilityReadinessStatus"],
-    "upProcessTargets": Required["int"],
+    "upProcessTargets": NotRequired["None | int"],
 })
 
 OperationalMetricProcessTarget = TypedDict("OperationalMetricProcessTarget", {

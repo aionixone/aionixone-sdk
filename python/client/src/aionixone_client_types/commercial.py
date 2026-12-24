@@ -20,6 +20,7 @@ EntitlementLimits = TypedDict("EntitlementLimits", {
 })
 
 EntitlementPeriod = TypedDict("EntitlementPeriod", {
+    "accessUntil": Required["EntitlementTimestamp"],
     "entitledUntil": Required["EntitlementTimestamp"],
     "revision": Required["int"],
     "source": Required["EntitlementSource"],

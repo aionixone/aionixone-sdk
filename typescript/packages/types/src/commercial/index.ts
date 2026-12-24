@@ -4,6 +4,6 @@ import type { Timestamp } from "../core/index.js";
 
 export type DeploymentCapacity = { seats: number; ssoMembers: number; computeUnits: number; };
 export type EntitlementLimits = { capacity: DeploymentCapacity; historyRetentionSeconds: bigint; };
-export type EntitlementPeriod = { source: EntitlementSource; revision: bigint; entitledUntil: EntitlementTimestamp; };
+export type EntitlementPeriod = { source: EntitlementSource; revision: bigint; entitledUntil: EntitlementTimestamp; accessUntil: EntitlementTimestamp; };
 export type EntitlementSource = "trial" | "paid";
 export type EntitlementTimestamp = Timestamp;

@@ -413,6 +413,9 @@
     "contracts.product.ProductCapabilitiesResponse": {
       "type": "object",
       "properties": {
+        "installation": {
+          "$ref": "#/$defs/contracts.product.ProductInstallationCapabilities"
+        },
         "entitlement": {
           "$ref": "#/$defs/contracts.product.ProductEntitlementStatus"
         },
@@ -425,8 +428,22 @@
       },
       "additionalProperties": false,
       "required": [
+        "installation",
         "entitlement",
         "modules"
+      ]
+    },
+    "contracts.product.ProductInstallationCapabilities": {
+      "description": "The only installation detail exposed by the caller-scoped projection.",
+      "type": "object",
+      "properties": {
+        "licenseSupported": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "licenseSupported"
       ]
     },
     "contracts.product.ProductEntitlementStatus": {
@@ -546,6 +563,11 @@
           "minimum": 0
         },
         "entitledUntil": {
+          "description": "When the trial, the paid time or the contract ends.",
+          "$ref": "#/$defs/contracts.commercial.EntitlementTimestamp"
+        },
+        "accessUntil": {
+          "description": "The latest moment a License of this period can stay in force. It is\nnever before `entitledUntil`, and the same for a trial and an offline\nlease.",
           "$ref": "#/$defs/contracts.commercial.EntitlementTimestamp"
         }
       },
@@ -553,7 +575,8 @@
       "required": [
         "source",
         "revision",
-        "entitledUntil"
+        "entitledUntil",
+        "accessUntil"
       ]
     },
     "contracts.commercial.EntitlementSource": {

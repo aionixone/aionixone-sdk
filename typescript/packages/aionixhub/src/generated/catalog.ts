@@ -113,7 +113,7 @@ export const OPERATIONS = {
     idempotencyKey: "per_call",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_PlanOutdated", "AionixHub_PackageNotFound", "AionixHub_PackageManagementChanged", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_Conflict"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_PlanOutdated", "AionixHub_PackageNotFound", "AionixHub_PackageManagementChanged", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_Conflict", "Product_CapabilityUnavailable"],
   },
   aionixhub_package_operation_stream: {
     operationId: "aionixhub.package.operation_stream",
@@ -146,7 +146,7 @@ export const OPERATIONS = {
     idempotencyKey: "per_call",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"],
   },
   aionixhub_package_plan_deployment_create: {
     operationId: "aionixhub.package.plan_deployment_create",
@@ -162,7 +162,7 @@ export const OPERATIONS = {
     idempotencyKey: "per_call",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_InvalidDescriptor", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_InvalidDescriptor", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"],
   },
   aionixhub_package_plan_list: {
     operationId: "aionixhub.package.plan_list",
@@ -274,7 +274,7 @@ export const OPERATIONS = {
     idempotencyKey: "per_call",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"],
   },
   aionixhub_resource_delete: {
     operationId: "aionixhub.resource.delete",
@@ -290,7 +290,7 @@ export const OPERATIONS = {
     idempotencyKey: "per_call",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"],
   },
   aionixhub_resource_material_complete: {
     operationId: "aionixhub.resource.material_complete",

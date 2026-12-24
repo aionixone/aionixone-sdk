@@ -92,7 +92,6 @@ export type { ObservabilitySignalRetentionCapability } from "@aionixone/client-t
 export type { ObservabilityTimeRange } from "@aionixone/client-types/observability";
 export type { OpenActResourceTelemetryAction } from "@aionixone/client-types/observability";
 export type { OpenActTelemetryEvent } from "@aionixone/client-types/observability";
-export type { OperationalMetricCoverageIssue } from "@aionixone/client-types/observability";
 export type { OperationalMetricCoverageIssueKind } from "@aionixone/client-types/observability";
 export type { OperationalMetricCoverageProof } from "@aionixone/client-types/observability";
 export type { OperationalMetricProcessTarget } from "@aionixone/client-types/observability";

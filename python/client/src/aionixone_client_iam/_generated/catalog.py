@@ -172,7 +172,7 @@ IAM_AUTHENTICATION_OIDC_PROVIDER_LIST = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="tenant_id", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 IAM_AUTHENTICATION_OIDC_START = OperationFacts(
@@ -358,7 +358,7 @@ IAM_IDENTITY_PROVIDER_SECRET_REPLACE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 IAM_IDENTITY_PROVIDER_SECRET_REVOKE = OperationFacts(
@@ -378,7 +378,7 @@ IAM_IDENTITY_PROVIDER_SECRET_REVOKE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed", "Auth_IamLastHumanAdmin"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed", "Auth_IamLastHumanAdmin", "Product_CapabilityUnavailable"),
 )
 
 IAM_ROLE_BINDING_LIST = OperationFacts(
@@ -787,7 +787,7 @@ IAM_USER_ACTIVATION_REISSUE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"),
 )
 
 IAM_USER_CLIENT_AUTHORIZATION_ANSWER = OperationFacts(
@@ -845,7 +845,7 @@ IAM_USER_CREATE = OperationFacts(
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserAlreadyExists", "Auth_IamTenantRevisionConflict", "Internal_IdempotencyKeyReused", "License_UserCapacityExceeded"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserAlreadyExists", "Auth_IamTenantRevisionConflict", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded"),
 )
 
 IAM_USER_CREDENTIAL_REVOKE = OperationFacts(
@@ -865,7 +865,7 @@ IAM_USER_CREDENTIAL_REVOKE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"),
 )
 
 IAM_USER_CURRENT_ACCESS_GRANT_LIST = OperationFacts(
@@ -967,7 +967,7 @@ IAM_USER_DISABLE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"),
 )
 
 IAM_USER_ENABLE = OperationFacts(
@@ -987,7 +987,7 @@ IAM_USER_ENABLE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "License_UserCapacityExceeded"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded"),
 )
 
 IAM_USER_EXTERNAL_IDENTITY_DISABLE = OperationFacts(
@@ -1008,7 +1008,7 @@ IAM_USER_EXTERNAL_IDENTITY_DISABLE = OperationFacts(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
         ParameterFacts(location="path", wire_name="binding_resource_uid", required=True, type_id="contracts.core.ResourceUid"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamLastHumanAdmin", "Internal_PreconditionFailed"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamLastHumanAdmin", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 IAM_USER_EXTERNAL_IDENTITY_LINK_START = OperationFacts(
@@ -1028,7 +1028,7 @@ IAM_USER_EXTERNAL_IDENTITY_LINK_START = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamAuthenticationProofInvalid", "Internal_RateLimited"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamAuthenticationProofInvalid", "Internal_RateLimited", "Product_CapabilityUnavailable"),
 )
 
 IAM_USER_EXTERNAL_IDENTITY_LIST = OperationFacts(
@@ -1128,7 +1128,7 @@ IAM_USER_PASSWORD_RESET_START = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"),
 )
 
 IAM_USER_READ = OperationFacts(
@@ -1190,7 +1190,7 @@ IAM_USER_RETIRE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Declarative_RemovalBlocked", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Declarative_RemovalBlocked", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"),
 )
 
 OPERATIONS = (

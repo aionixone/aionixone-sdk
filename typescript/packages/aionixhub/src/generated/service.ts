@@ -169,7 +169,7 @@ export class AionixhubPackageResource {
    * Start a saved plan: check each step's precondition and permission, then run the steps in order. A deployment that succeeds publishes its release; a removal that succeeds deletes the package
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanOutdated`, `AionixHub_PackageNotFound`, `AionixHub_PackageManagementChanged`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanOutdated`, `AionixHub_PackageNotFound`, `AionixHub_PackageManagementChanged`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
    *
    * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
    * @param body The request body.
@@ -208,7 +208,7 @@ export class AionixhubPackageResource {
    * Save, as a new deployment, the ordered deletion of every resource the package manages; when it succeeds, the package is deleted too
    *
    * Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
    *
    * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
    * @param body The request body.
@@ -227,7 +227,7 @@ export class AionixhubPackageResource {
    * Compare each resource of the package's manifest with what exists, and save the ordered steps as a new deployment; no resource changes yet
    *
    * Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_InvalidDescriptor`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
    *
    * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
    * @param body The request body.
@@ -417,7 +417,7 @@ export class AionixhubResourceResource {
    * Create or update one resource outside any package; the write runs as an operation you can follow
    *
    * Replay: not idempotent; an attempt answered with `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable` did not run.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_MaterialReservationNotFound`, `AionixHub_MaterialReservationNotUsable`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
    *
    * @param trn The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
    * @param body The request body.
@@ -436,7 +436,7 @@ export class AionixhubResourceResource {
    * Delete one resource outside any package, if it is still the one you read; the delete runs as an operation you can follow
    *
    * Replay: not idempotent; an attempt answered with `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
    *
    * @param trn The resource's TRN, such as trn:stepflow:tenant:test0001:workflow/orders/triage
    * @param body The request body.

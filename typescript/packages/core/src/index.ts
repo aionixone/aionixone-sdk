@@ -712,9 +712,15 @@ export interface OperationFacts {
 }
 
 /** One operation of the SDK: the contract facts a call reads, its method, path and declared errors. */
+/** A build that has the module, or a License that grants a feature of it. */
+export type CommercialRequirement =
+  | { readonly kind: 'provided'; readonly moduleId: string }
+  | { readonly kind: 'commercial'; readonly moduleId: string; readonly featureId: string };
+
 export interface SdkOperation extends OperationFacts {
   readonly publicAccess?: true;
-  readonly commercialRequirement?: { readonly moduleId: string; readonly featureId: string };
+  /** What the operation needs beyond a core build; absent for an operation every build has. */
+  readonly commercialRequirement?: CommercialRequirement;
   /** The method of this operation on `AionixOne`: service, resource and method property. */
   readonly sdkMethod: readonly [service: string, resource: string, method: string];
   readonly pathTemplate: string;

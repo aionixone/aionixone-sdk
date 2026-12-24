@@ -117,7 +117,7 @@ export const OPERATIONS = {
   },
   iam_authentication_oidc_provider_list: {
     operationId: "iam.authentication.oidc_provider_list",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "authentication", "oidcProviderList"],
     method: "GET",
@@ -130,11 +130,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Product_CapabilityUnavailable"],
   },
   iam_authentication_oidc_start: {
     operationId: "iam.authentication.oidc_start",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "authentication", "oidcStart"],
     method: "POST",
@@ -264,7 +264,7 @@ export const OPERATIONS = {
   },
   iam_identity_provider_secret_replace: {
     operationId: "iam.identity-provider.secret_replace",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "identityProvider", "secretReplace"],
     method: "POST",
@@ -277,10 +277,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   iam_identity_provider_secret_revoke: {
     operationId: "iam.identity-provider.secret_revoke",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "iam",
     sdkMethod: ["iam", "identityProvider", "secretRevoke"],
     method: "POST",
@@ -293,7 +294,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed", "Auth_IamLastHumanAdmin"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_PreconditionFailed", "Auth_IamLastHumanAdmin", "Product_CapabilityUnavailable"],
   },
   iam_role_binding_list: {
     operationId: "iam.role-binding.list",
@@ -377,7 +378,7 @@ export const OPERATIONS = {
   },
   iam_service_account_access_key_issue: {
     operationId: "iam.service-account.access_key_issue",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "serviceAccount", "accessKeyIssue"],
     method: "POST",
@@ -410,6 +411,7 @@ export const OPERATIONS = {
   },
   iam_service_account_access_key_revoke: {
     operationId: "iam.service-account.access_key_revoke",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "iam",
     sdkMethod: ["iam", "serviceAccount", "accessKeyRevoke"],
     method: "POST",
@@ -426,6 +428,7 @@ export const OPERATIONS = {
   },
   iam_service_account_credential_revoke: {
     operationId: "iam.service-account.credential_revoke",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "iam",
     sdkMethod: ["iam", "serviceAccount", "credentialRevoke"],
     method: "POST",
@@ -602,7 +605,7 @@ export const OPERATIONS = {
   },
   iam_user_activation_reissue: {
     operationId: "iam.user.activation_reissue",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "user", "activationReissue"],
     method: "POST",
@@ -615,7 +618,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"],
   },
   iam_user_client_authorization_answer: {
     operationId: "iam.user.client_authorization_answer",
@@ -651,7 +654,7 @@ export const OPERATIONS = {
   },
   iam_user_create: {
     operationId: "iam.user.create",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "user", "create"],
     method: "POST",
@@ -664,10 +667,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserAlreadyExists", "Auth_IamTenantRevisionConflict", "Internal_IdempotencyKeyReused", "License_UserCapacityExceeded"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserAlreadyExists", "Auth_IamTenantRevisionConflict", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded"],
   },
   iam_user_credential_revoke: {
     operationId: "iam.user.credential_revoke",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "iam",
     sdkMethod: ["iam", "user", "credentialRevoke"],
     method: "POST",
@@ -680,7 +684,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"],
   },
   iam_user_current_access_grant_list: {
     operationId: "iam.user.current_access_grant_list",
@@ -748,6 +752,7 @@ export const OPERATIONS = {
   },
   iam_user_disable: {
     operationId: "iam.user.disable",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "iam",
     sdkMethod: ["iam", "user", "disable"],
     method: "POST",
@@ -760,11 +765,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"],
   },
   iam_user_enable: {
     operationId: "iam.user.enable",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "user", "enable"],
     method: "POST",
@@ -777,10 +782,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "License_UserCapacityExceeded"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded"],
   },
   iam_user_external_identity_disable: {
     operationId: "iam.user.external_identity_disable",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "iam",
     sdkMethod: ["iam", "user", "externalIdentityDisable"],
     method: "POST",
@@ -793,11 +799,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamLastHumanAdmin", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamLastHumanAdmin", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   iam_user_external_identity_link_start: {
     operationId: "iam.user.external_identity_link_start",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "user", "externalIdentityLinkStart"],
     method: "POST",
@@ -810,7 +816,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamAuthenticationProofInvalid", "Internal_RateLimited"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserNotFound", "Auth_IamResourceNotFound", "Auth_IamAuthenticationProofInvalid", "Internal_RateLimited", "Product_CapabilityUnavailable"],
   },
   iam_user_external_identity_list: {
     operationId: "iam.user.external_identity_list",
@@ -878,7 +884,7 @@ export const OPERATIONS = {
   },
   iam_user_password_reset_start: {
     operationId: "iam.user.password_reset_start",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "iam",
     sdkMethod: ["iam", "user", "passwordResetStart"],
     method: "POST",
@@ -891,7 +897,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"],
   },
   iam_user_read: {
     operationId: "iam.user.read",
@@ -927,6 +933,7 @@ export const OPERATIONS = {
   },
   iam_user_retire: {
     operationId: "iam.user.retire",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "iam",
     sdkMethod: ["iam", "user", "retire"],
     method: "POST",
@@ -939,7 +946,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Declarative_RemovalBlocked", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused"],
+    errorCodes: ["Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Declarative_RemovalBlocked", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable"],
   },
 } as const satisfies Readonly<Record<string, SdkOperation>>;
 
@@ -947,14 +954,14 @@ export const SDK_OPERATIONS: readonly SdkOperation[] = Object.values(OPERATIONS)
 
 /** What applying or deleting each resource of this service requires. AionixHub calls these operations; a client never does. */
 export const DECLARATIVE_TARGET_OPERATIONS = {
-  iam_access_group_target_apply: { operationId: "iam.access-group.target_apply", commercialRequirement: { moduleId: "commercial.iam", featureId: "use" } },
-  iam_access_group_target_delete: { operationId: "iam.access-group.target_delete", commercialRequirement: { moduleId: "commercial.iam", featureId: "use" } },
-  iam_access_policy_target_apply: { operationId: "iam.access-policy.target_apply", commercialRequirement: { moduleId: "commercial.iam", featureId: "use" } },
-  iam_access_policy_target_delete: { operationId: "iam.access-policy.target_delete", commercialRequirement: { moduleId: "commercial.iam", featureId: "use" } },
-  iam_identity_provider_target_apply: { operationId: "iam.identity-provider.target_apply", commercialRequirement: { moduleId: "commercial.iam", featureId: "use" } },
-  iam_identity_provider_target_delete: { operationId: "iam.identity-provider.target_delete" },
-  iam_role_binding_target_apply: { operationId: "iam.role-binding.target_apply", commercialRequirement: { moduleId: "commercial.iam", featureId: "use" } },
-  iam_role_binding_target_delete: { operationId: "iam.role-binding.target_delete" },
-  iam_service_account_target_apply: { operationId: "iam.service-account.target_apply", commercialRequirement: { moduleId: "commercial.iam", featureId: "use" } },
-  iam_service_account_target_delete: { operationId: "iam.service-account.target_delete" },
+  iam_access_group_target_apply: { operationId: "iam.access-group.target_apply", commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" } },
+  iam_access_group_target_delete: { operationId: "iam.access-group.target_delete", commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" } },
+  iam_access_policy_target_apply: { operationId: "iam.access-policy.target_apply", commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" } },
+  iam_access_policy_target_delete: { operationId: "iam.access-policy.target_delete", commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" } },
+  iam_identity_provider_target_apply: { operationId: "iam.identity-provider.target_apply", commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" } },
+  iam_identity_provider_target_delete: { operationId: "iam.identity-provider.target_delete", commercialRequirement: { kind: "provided", moduleId: "commercial.iam" } },
+  iam_role_binding_target_apply: { operationId: "iam.role-binding.target_apply", commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" } },
+  iam_role_binding_target_delete: { operationId: "iam.role-binding.target_delete", commercialRequirement: { kind: "provided", moduleId: "commercial.iam" } },
+  iam_service_account_target_apply: { operationId: "iam.service-account.target_apply", commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" } },
+  iam_service_account_target_delete: { operationId: "iam.service-account.target_delete", commercialRequirement: { kind: "provided", moduleId: "commercial.iam" } },
 } as const satisfies Record<string, Pick<SdkOperation, 'operationId' | 'commercialRequirement'>>;

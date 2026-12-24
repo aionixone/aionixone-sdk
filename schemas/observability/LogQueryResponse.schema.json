@@ -3929,20 +3929,22 @@
       ]
     },
     "contracts.product.ProductCapabilityUnavailableDetails": {
-      "description": "The module and feature the refused call needs.",
+      "description": "What the refused call needs. With a feature, this build has the module and\nthe License is what does not include the feature. Without one, this build\ndoes not have the module, and only an official build does.",
       "type": "object",
       "properties": {
         "moduleId": {
           "type": "string"
         },
         "featureId": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "additionalProperties": false,
       "required": [
-        "moduleId",
-        "featureId"
+        "moduleId"
       ]
     },
     "contracts.observability.ObservabilityCapabilityProofStatus": {

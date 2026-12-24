@@ -25,7 +25,7 @@ WORKER_ACTIVITY_LIST = OperationFacts(
         ParameterFacts(location="query", wire_name="state", required=False, type_id="contracts.worker.ActivityState"),
         ParameterFacts(location="query", wire_name="occupyingOnly", required=False, type_id="contracts.core.Bool"),
     ),
-    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
+    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"),
 )
 
 WORKER_ACTIVITY_READ = OperationFacts(
@@ -45,7 +45,7 @@ WORKER_ACTIVITY_READ = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="activityId", required=True, type_id="contracts.worker.ActivityId"),
     ),
-    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
+    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"),
 )
 
 WORKER_FLEET_READ = OperationFacts(
@@ -83,7 +83,7 @@ WORKER_FLEET_STREAM = OperationFacts(
     parameters=(
         ParameterFacts(location="query", wire_name="observationToken", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
+    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"),
     stream_end=EventStreamEnd(pointer=None),
 )
 
@@ -110,7 +110,7 @@ WORKER_INCIDENT_LIST = OperationFacts(
         ParameterFacts(location="query", wire_name="nodeId", required=False, type_id="contracts.core.String"),
         ParameterFacts(location="query", wire_name="kind", required=False, type_id="contracts.worker.WorkerFleetIncidentKind"),
     ),
-    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
+    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"),
 )
 
 WORKER_OCCURRENCE_DISABLE = OperationFacts(
@@ -425,7 +425,7 @@ WORKER_TRANSITION_LIST = OperationFacts(
         ParameterFacts(location="query", wire_name="entityId", required=False, type_id="contracts.core.String"),
         ParameterFacts(location="query", wire_name="operationId", required=False, type_id="contracts.core.OperationId"),
     ),
-    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
+    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"),
 )
 
 WORKER_TRANSITION_READ = OperationFacts(
@@ -445,7 +445,7 @@ WORKER_TRANSITION_READ = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="transitionId", required=True, type_id="contracts.worker.TransitionId"),
     ),
-    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"),
+    error_codes=("Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"),
 )
 
 OPERATIONS = (

@@ -5,7 +5,7 @@ import type { SdkOperation } from '@aionixone/client-core';
 export const OPERATIONS = {
   platform_identity_auth_oidc_code_exchange: {
     operationId: "platform-identity.auth.oidc_code_exchange",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "auth", "oidcCodeExchange"],
     method: "POST",
@@ -38,7 +38,7 @@ export const OPERATIONS = {
   },
   platform_identity_auth_oidc_start: {
     operationId: "platform-identity.auth.oidc_start",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "auth", "oidcStart"],
     method: "POST",
@@ -55,7 +55,7 @@ export const OPERATIONS = {
   },
   platform_identity_auth_password_activate: {
     operationId: "platform-identity.auth.password_activate",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "auth", "passwordActivate"],
     method: "POST",
@@ -121,7 +121,7 @@ export const OPERATIONS = {
   },
   platform_identity_group_apply: {
     operationId: "platform-identity.group.apply",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "group", "apply"],
     method: "PUT",
@@ -138,6 +138,7 @@ export const OPERATIONS = {
   },
   platform_identity_group_delete: {
     operationId: "platform-identity.group.delete",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "group", "delete"],
     method: "DELETE",
@@ -150,7 +151,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   platform_identity_group_list: {
     operationId: "platform-identity.group.list",
@@ -186,7 +187,7 @@ export const OPERATIONS = {
   },
   platform_identity_identity_provider_apply: {
     operationId: "platform-identity.identity-provider.apply",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "identityProvider", "apply"],
     method: "PUT",
@@ -203,6 +204,7 @@ export const OPERATIONS = {
   },
   platform_identity_identity_provider_delete: {
     operationId: "platform-identity.identity-provider.delete",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "identityProvider", "delete"],
     method: "DELETE",
@@ -215,7 +217,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   platform_identity_identity_provider_list: {
     operationId: "platform-identity.identity-provider.list",
@@ -251,7 +253,7 @@ export const OPERATIONS = {
   },
   platform_identity_identity_provider_secret_replace: {
     operationId: "platform-identity.identity-provider.secret_replace",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "identityProvider", "secretReplace"],
     method: "POST",
@@ -268,6 +270,7 @@ export const OPERATIONS = {
   },
   platform_identity_identity_provider_secret_revoke: {
     operationId: "platform-identity.identity-provider.secret_revoke",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "identityProvider", "secretRevoke"],
     method: "POST",
@@ -280,11 +283,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   platform_identity_role_binding_apply: {
     operationId: "platform-identity.role-binding.apply",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "roleBinding", "apply"],
     method: "PUT",
@@ -301,6 +304,7 @@ export const OPERATIONS = {
   },
   platform_identity_role_binding_delete: {
     operationId: "platform-identity.role-binding.delete",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "roleBinding", "delete"],
     method: "DELETE",
@@ -313,7 +317,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   platform_identity_role_binding_list: {
     operationId: "platform-identity.role-binding.list",
@@ -397,7 +401,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_activation_reissue: {
     operationId: "platform-identity.user.activation_reissue",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "activationReissue"],
     method: "POST",
@@ -414,7 +418,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_create: {
     operationId: "platform-identity.user.create",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "create"],
     method: "POST",
@@ -431,6 +435,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_credential_revoke: {
     operationId: "platform-identity.user.credential_revoke",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "credentialRevoke"],
     method: "POST",
@@ -443,7 +448,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   platform_identity_user_current_read: {
     operationId: "platform-identity.user.current_read",
@@ -463,6 +468,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_disable: {
     operationId: "platform-identity.user.disable",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "disable"],
     method: "POST",
@@ -475,11 +481,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   platform_identity_user_enable: {
     operationId: "platform-identity.user.enable",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "enable"],
     method: "POST",
@@ -496,7 +502,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_external_identity_link: {
     operationId: "platform-identity.user.external_identity_link",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "externalIdentityLink"],
     method: "POST",
@@ -513,6 +519,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_external_identity_unlink: {
     operationId: "platform-identity.user.external_identity_unlink",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "externalIdentityUnlink"],
     method: "POST",
@@ -525,7 +532,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
   platform_identity_user_list: {
     operationId: "platform-identity.user.list",
@@ -577,7 +584,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_password_reset_start: {
     operationId: "platform-identity.user.password_reset_start",
-    commercialRequirement: { moduleId: "commercial.iam", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.iam", featureId: "use" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "passwordResetStart"],
     method: "POST",
@@ -610,6 +617,7 @@ export const OPERATIONS = {
   },
   platform_identity_user_retire: {
     operationId: "platform-identity.user.retire",
+    commercialRequirement: { kind: "provided", moduleId: "commercial.iam" },
     domain: "platform-identity",
     sdkMethod: ["platformIdentity", "user", "retire"],
     method: "POST",
@@ -622,7 +630,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"],
+    errorCodes: ["Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"],
   },
 } as const satisfies Readonly<Record<string, SdkOperation>>;
 

@@ -21,7 +21,7 @@ export const OPERATIONS = {
   },
   observability_log_aggregate: {
     operationId: "observability.log.aggregate",
-    commercialRequirement: { moduleId: "commercial.observability", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.observability", featureId: "use" },
     domain: "observability",
     sdkMethod: ["observability", "log", "aggregate"],
     method: "POST",
@@ -38,7 +38,7 @@ export const OPERATIONS = {
   },
   observability_log_query: {
     operationId: "observability.log.query",
-    commercialRequirement: { moduleId: "commercial.observability", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.observability", featureId: "use" },
     domain: "observability",
     sdkMethod: ["observability", "log", "query"],
     method: "POST",
@@ -55,7 +55,7 @@ export const OPERATIONS = {
   },
   observability_log_tail: {
     operationId: "observability.log.tail",
-    commercialRequirement: { moduleId: "commercial.observability", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.observability", featureId: "use" },
     domain: "observability",
     sdkMethod: ["observability", "log", "tail"],
     method: "POST",
@@ -72,7 +72,7 @@ export const OPERATIONS = {
   },
   observability_metrics_execution_query: {
     operationId: "observability.metrics.execution_query",
-    commercialRequirement: { moduleId: "commercial.observability", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.observability", featureId: "use" },
     domain: "observability",
     sdkMethod: ["observability", "metrics", "executionQuery"],
     method: "POST",
@@ -85,11 +85,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: [],
+    errorCodes: ["Product_CapabilityUnavailable"],
   },
   observability_metrics_resource_query: {
     operationId: "observability.metrics.resource_query",
-    commercialRequirement: { moduleId: "commercial.observability", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.observability", featureId: "use" },
     domain: "observability",
     sdkMethod: ["observability", "metrics", "resourceQuery"],
     method: "POST",
@@ -102,11 +102,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: [],
+    errorCodes: ["Product_CapabilityUnavailable"],
   },
   observability_metrics_summary_query: {
     operationId: "observability.metrics.summary_query",
-    commercialRequirement: { moduleId: "commercial.observability", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.observability", featureId: "use" },
     domain: "observability",
     sdkMethod: ["observability", "metrics", "summaryQuery"],
     method: "POST",
@@ -119,7 +119,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: [],
+    errorCodes: ["Product_CapabilityUnavailable"],
   },
 } as const satisfies Readonly<Record<string, SdkOperation>>;
 

@@ -5,7 +5,7 @@ import type { SdkOperation } from '@aionixone/client-core';
 export const OPERATIONS = {
   worker_activity_list: {
     operationId: "worker.activity.list",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "activity", "list"],
     method: "GET",
@@ -18,11 +18,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"],
+    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"],
   },
   worker_activity_read: {
     operationId: "worker.activity.read",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "activity", "read"],
     method: "GET",
@@ -35,7 +35,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"],
+    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"],
   },
   worker_fleet_read: {
     operationId: "worker.fleet.read",
@@ -55,7 +55,7 @@ export const OPERATIONS = {
   },
   worker_fleet_stream: {
     operationId: "worker.fleet.stream",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "fleet", "stream"],
     method: "GET",
@@ -69,11 +69,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"],
+    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"],
   },
   worker_incident_list: {
     operationId: "worker.incident.list",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "incident", "list"],
     method: "GET",
@@ -86,7 +86,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"],
+    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"],
   },
   worker_occurrence_disable: {
     operationId: "worker.occurrence.disable",
@@ -314,7 +314,7 @@ export const OPERATIONS = {
   },
   worker_transition_list: {
     operationId: "worker.transition.list",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "transition", "list"],
     method: "GET",
@@ -327,11 +327,11 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"],
+    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"],
   },
   worker_transition_read: {
     operationId: "worker.transition.read",
-    commercialRequirement: { moduleId: "commercial.operations", featureId: "use" },
+    commercialRequirement: { kind: "commercial", moduleId: "commercial.operations", featureId: "use" },
     domain: "worker",
     sdkMethod: ["worker", "transition", "read"],
     method: "GET",
@@ -344,7 +344,7 @@ export const OPERATIONS = {
     idempotencyKey: "none",
     replayWindowSeconds: null,
     admitsExecutionName: false,
-    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError"],
+    errorCodes: ["Internal_ValidationFailed", "Worker_CanonicalSchemaUnsupported", "Worker_PoolDigestMismatch", "Internal_PermissionDenied", "Worker_PoolBindingNotGranted", "Internal_NotFound", "Internal_Conflict", "Worker_PoolDigestCollision", "Worker_Fenced", "Internal_ServiceUnavailable", "Internal_DatabaseError", "Internal_InvalidState", "Internal_SerializationError", "Product_CapabilityUnavailable"],
   },
 } as const satisfies Readonly<Record<string, SdkOperation>>;
 

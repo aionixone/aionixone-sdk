@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDict
 
 if TYPE_CHECKING:
-    from .commercial import DeploymentCapacity, EntitlementLimits, EntitlementPeriod
+    from .commercial import DeploymentCapacity, EntitlementLimits, EntitlementPeriod, EntitlementTimestamp
     from .core import ComponentId, Timestamp
 
 
@@ -21,6 +21,7 @@ type LicenseRefreshRequest = dict[str, Never]
 
 ProductCapabilitiesResponse = TypedDict("ProductCapabilitiesResponse", {
     "entitlement": Required["ProductEntitlementStatus"],
+    "installation": Required["ProductInstallationCapabilities"],
     "modules": Required["list[ProductModuleCapability]"],
 })
 
@@ -33,7 +34,7 @@ type ProductCapabilityReadiness = Literal["ready", "degraded", "unavailable"] | 
 type ProductCapabilityReadinessReason = Literal["none", "dependency-unavailable"]
 
 ProductCapabilityUnavailableDetails = TypedDict("ProductCapabilityUnavailableDetails", {
-    "featureId": Required["str"],
+    "featureId": NotRequired["None | str"],
     "moduleId": Required["str"],
 })
 
@@ -86,10 +87,26 @@ ProductFeatureLicense = TypedDict("ProductFeatureLicense", {
     "featureId": Required["str"],
 })
 
+ProductInstallationCapabilities = TypedDict("ProductInstallationCapabilities", {
+    "licenseSupported": Required["bool"],
+})
+
+ProductLicenseInstallation = TypedDict("ProductLicenseInstallation", {
+    "licenseOperations": Required["ProductLicenseOperations"],
+})
+
+ProductLicenseOperations = TypedDict("ProductLicenseOperations", {
+    "activate": Required["bool"],
+    "install": Required["bool"],
+    "renew": Required["bool"],
+})
+
 ProductLicenseStatusResponse = TypedDict("ProductLicenseStatusResponse", {
     "capacity": Required["ProductCapacityStatus"],
     "entitlement": Required["ProductEntitlementStatus"],
+    "installation": Required["ProductLicenseInstallation"],
     "modules": Required["list[ProductModuleLicense]"],
+    "paymentGraceUntil": NotRequired["EntitlementTimestamp | None"],
     "productVersion": Required["str"],
 })
 

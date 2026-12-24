@@ -90,7 +90,7 @@ OBSERVABILITY_METRICS_EXECUTION_QUERY = OperationFacts(
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(),
-    error_codes=(),
+    error_codes=("Product_CapabilityUnavailable",),
 )
 
 OBSERVABILITY_METRICS_RESOURCE_QUERY = OperationFacts(
@@ -108,7 +108,7 @@ OBSERVABILITY_METRICS_RESOURCE_QUERY = OperationFacts(
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(),
-    error_codes=(),
+    error_codes=("Product_CapabilityUnavailable",),
 )
 
 OBSERVABILITY_METRICS_SUMMARY_QUERY = OperationFacts(
@@ -126,7 +126,7 @@ OBSERVABILITY_METRICS_SUMMARY_QUERY = OperationFacts(
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(),
-    error_codes=(),
+    error_codes=("Product_CapabilityUnavailable",),
 )
 
 OPERATIONS = (

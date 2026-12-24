@@ -5,12 +5,26 @@
   "description": "This deployment's License status: the entitlement, every catalog module\nas the License includes it, and the licensed capacity in use. What a\nplatform administrator or the local operator reads; it carries no\ncaller's authorization.",
   "type": "object",
   "properties": {
+    "installation": {
+      "$ref": "#/$defs/contracts.product.ProductLicenseInstallation"
+    },
     "productVersion": {
       "description": "Version of the running instance, independent of the client reading it.",
       "type": "string"
     },
     "entitlement": {
       "$ref": "#/$defs/contracts.product.ProductEntitlementStatus"
+    },
+    "paymentGraceUntil": {
+      "description": "The paid period ended and its payment is not confirmed: commercial\nfeatures stop at this time unless it is. Absent otherwise.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.commercial.EntitlementTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "modules": {
       "type": "array",
@@ -24,12 +38,46 @@
   },
   "additionalProperties": false,
   "required": [
+    "installation",
     "productVersion",
     "entitlement",
     "modules",
     "capacity"
   ],
   "$defs": {
+    "contracts.product.ProductLicenseInstallation": {
+      "type": "object",
+      "properties": {
+        "licenseOperations": {
+          "$ref": "#/$defs/contracts.product.ProductLicenseOperations"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "licenseOperations"
+      ]
+    },
+    "contracts.product.ProductLicenseOperations": {
+      "description": "Operations implemented by the installed authority, independent of grants,\ncaller permissions, lease mode and temporary network failures.",
+      "type": "object",
+      "properties": {
+        "activate": {
+          "type": "boolean"
+        },
+        "install": {
+          "type": "boolean"
+        },
+        "renew": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "activate",
+        "install",
+        "renew"
+      ]
+    },
     "contracts.product.ProductEntitlementStatus": {
       "description": "Where the instance's License stands, whether it is an online License or\nan offline lease, and when it renews and ends.",
       "type": "object",
@@ -147,6 +195,11 @@
           "minimum": 0
         },
         "entitledUntil": {
+          "description": "When the trial, the paid time or the contract ends.",
+          "$ref": "#/$defs/contracts.commercial.EntitlementTimestamp"
+        },
+        "accessUntil": {
+          "description": "The latest moment a License of this period can stay in force. It is\nnever before `entitledUntil`, and the same for a trial and an offline\nlease.",
           "$ref": "#/$defs/contracts.commercial.EntitlementTimestamp"
         }
       },
@@ -154,7 +207,8 @@
       "required": [
         "source",
         "revision",
-        "entitledUntil"
+        "entitledUntil",
+        "accessUntil"
       ]
     },
     "contracts.commercial.EntitlementSource": {

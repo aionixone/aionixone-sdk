@@ -298,7 +298,7 @@ class PlatformIdentityGroupResource:
         Delete one platform group
 
         Replay: repeating it has no further effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             group_id: The access group's name
@@ -455,7 +455,7 @@ class PlatformIdentityIdentityProviderResource:
         Delete one platform identity provider
 
         Replay: repeating it has no further effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             provider_id: The identity provider's name
@@ -604,7 +604,7 @@ class PlatformIdentityIdentityProviderResource:
         Revoke the client secret of one platform identity provider
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             provider_id: The identity provider's name
@@ -741,7 +741,7 @@ class PlatformIdentityRoleBindingResource:
         Delete one platform role binding
 
         Replay: repeating it has no further effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             binding_id: The role binding's name
@@ -995,7 +995,7 @@ class PlatformIdentityUserResource:
         Revoke the credentials of one platform user
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             user_id: Exact platform user
@@ -1052,7 +1052,7 @@ class PlatformIdentityUserResource:
         Disable one platform user
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             user_id: Exact platform user
@@ -1145,7 +1145,7 @@ class PlatformIdentityUserResource:
         Remove an external identity from one platform user
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             user_id: Exact platform user
@@ -1355,7 +1355,7 @@ class PlatformIdentityUserResource:
         Retire one platform user
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+        Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
 
         Args:
             user_id: Exact platform user

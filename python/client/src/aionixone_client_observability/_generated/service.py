@@ -181,6 +181,7 @@ class ObservabilityMetricsResource:
         Read how fast selected Workers finished executions, and how long the executions took, over a time window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Product_CapabilityUnavailable`.
 
         Args:
             body: The request body.
@@ -209,6 +210,7 @@ class ObservabilityMetricsResource:
         Read the CPU and memory use of selected platform processes over a time window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Product_CapabilityUnavailable`.
 
         Args:
             body: The request body.
@@ -237,6 +239,7 @@ class ObservabilityMetricsResource:
         Summarize the platform's metrics over a time window.
 
         Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Product_CapabilityUnavailable`.
 
         Args:
             body: The request body.

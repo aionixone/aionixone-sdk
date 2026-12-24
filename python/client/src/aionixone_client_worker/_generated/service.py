@@ -68,7 +68,7 @@ class WorkerActivityResource:
         List Worker activities: each piece of work a Worker took into a slot.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
+        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`, `Product_CapabilityUnavailable`.
 
         Args:
             limit: How many rows to return: 1 to 200; 50 when omitted.
@@ -142,7 +142,7 @@ class WorkerActivityResource:
         Read one Worker activity and where it stands.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
+        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`, `Product_CapabilityUnavailable`.
 
         Args:
             activity_id: The activity's ID.
@@ -206,7 +206,7 @@ class WorkerFleetResource:
         Get a notice each time the Worker fleet changes or an incident is recorded, to know when to read them again.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
+        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`, `Product_CapabilityUnavailable`.
 
         Args:
             observation_token: The `observationToken` of the fleet you last read.
@@ -250,7 +250,7 @@ class WorkerIncidentResource:
         List what recently happened to Worker processes, their work and occurrences, newest first.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
+        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`, `Product_CapabilityUnavailable`.
 
         Args:
             limit: How many rows to return: 1 to 200; 50 when omitted.
@@ -926,7 +926,7 @@ class WorkerTransitionResource:
         List the state changes of Worker occurrences, slots and activities, oldest first.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
+        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`, `Product_CapabilityUnavailable`.
 
         Args:
             limit: How many rows to return: 1 to 200; 50 when omitted.
@@ -993,7 +993,7 @@ class WorkerTransitionResource:
         Read one state change of a Worker occurrence, slot or activity.
 
         Replay: has no effect; retried after an attempt with an unknown result.
-        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`.
+        Declared errors: `Internal_ValidationFailed`, `Worker_CanonicalSchemaUnsupported`, `Worker_PoolDigestMismatch`, `Internal_PermissionDenied`, `Worker_PoolBindingNotGranted`, `Internal_NotFound`, `Internal_Conflict`, `Worker_PoolDigestCollision`, `Worker_Fenced`, `Internal_ServiceUnavailable`, `Internal_DatabaseError`, `Internal_InvalidState`, `Internal_SerializationError`, `Product_CapabilityUnavailable`.
 
         Args:
             transition_id: The state change's ID.

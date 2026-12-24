@@ -182,7 +182,7 @@ export class PlatformIdentityGroupResource {
    * Delete one platform group
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param groupId The access group's name
    * @param body The request body.
@@ -274,7 +274,7 @@ export class PlatformIdentityIdentityProviderResource {
    * Delete one platform identity provider
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param providerId The identity provider's name
    * @param body The request body.
@@ -358,7 +358,7 @@ export class PlatformIdentityIdentityProviderResource {
    * Revoke the client secret of one platform identity provider
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param providerId The identity provider's name
    * @param body The request body.
@@ -443,7 +443,7 @@ export class PlatformIdentityRoleBindingResource {
    * Delete one platform role binding
    *
    * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param bindingId The role binding's name
    * @param body The request body.
@@ -595,7 +595,7 @@ export class PlatformIdentityUserResource {
    * Revoke the credentials of one platform user
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param userId Exact platform user
    * @param body The request body.
@@ -627,7 +627,7 @@ export class PlatformIdentityUserResource {
    * Disable one platform user
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param userId Exact platform user
    * @param body The request body.
@@ -678,7 +678,7 @@ export class PlatformIdentityUserResource {
    * Remove an external identity from one platform user
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param userId Exact platform user
    * @param body The request body.
@@ -791,7 +791,7 @@ export class PlatformIdentityUserResource {
    * Retire one platform user
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`.
+   * Declared errors: `Internal_ValidationFailed`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ServiceUnavailable`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Internal_NotFound`, `Internal_PreconditionFailed`, `Product_CapabilityUnavailable`.
    *
    * @param userId Exact platform user
    * @param body The request body.

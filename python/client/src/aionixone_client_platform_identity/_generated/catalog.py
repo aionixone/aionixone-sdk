@@ -166,7 +166,7 @@ PLATFORM_IDENTITY_GROUP_DELETE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="groupId", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 PLATFORM_IDENTITY_GROUP_LIST = OperationFacts(
@@ -247,7 +247,7 @@ PLATFORM_IDENTITY_IDENTITY_PROVIDER_DELETE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="providerId", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 PLATFORM_IDENTITY_IDENTITY_PROVIDER_LIST = OperationFacts(
@@ -328,7 +328,7 @@ PLATFORM_IDENTITY_IDENTITY_PROVIDER_SECRET_REVOKE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="providerId", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 PLATFORM_IDENTITY_ROLE_BINDING_APPLY = OperationFacts(
@@ -368,7 +368,7 @@ PLATFORM_IDENTITY_ROLE_BINDING_DELETE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="bindingId", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 PLATFORM_IDENTITY_ROLE_BINDING_LIST = OperationFacts(
@@ -526,7 +526,7 @@ PLATFORM_IDENTITY_USER_CREDENTIAL_REVOKE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="userId", required=True, type_id="contracts.core.UserId"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 PLATFORM_IDENTITY_USER_CURRENT_READ = OperationFacts(
@@ -564,7 +564,7 @@ PLATFORM_IDENTITY_USER_DISABLE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="userId", required=True, type_id="contracts.core.UserId"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 PLATFORM_IDENTITY_USER_ENABLE = OperationFacts(
@@ -624,7 +624,7 @@ PLATFORM_IDENTITY_USER_EXTERNAL_IDENTITY_UNLINK = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="userId", required=True, type_id="contracts.core.UserId"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 PLATFORM_IDENTITY_USER_LIST = OperationFacts(
@@ -743,7 +743,7 @@ PLATFORM_IDENTITY_USER_RETIRE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="userId", required=True, type_id="contracts.core.UserId"),
     ),
-    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed"),
+    error_codes=("Internal_ValidationFailed", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ServiceUnavailable", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_Conflict", "Internal_NotFound", "Internal_PreconditionFailed", "Product_CapabilityUnavailable"),
 )
 
 OPERATIONS = (

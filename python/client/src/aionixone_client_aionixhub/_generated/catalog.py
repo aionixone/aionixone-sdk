@@ -150,7 +150,7 @@ AIONIXHUB_PACKAGE_OPERATION_START = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_PlanOutdated", "AionixHub_PackageNotFound", "AionixHub_PackageManagementChanged", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_Conflict"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_PlanOutdated", "AionixHub_PackageNotFound", "AionixHub_PackageManagementChanged", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_PACKAGE_OPERATION_STREAM = OperationFacts(
@@ -194,7 +194,7 @@ AIONIXHUB_PACKAGE_PLAN_DELETION_CREATE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_PACKAGE_PLAN_DEPLOYMENT_CREATE = OperationFacts(
@@ -214,7 +214,7 @@ AIONIXHUB_PACKAGE_PLAN_DEPLOYMENT_CREATE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_InvalidDescriptor", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_InvalidDescriptor", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_PACKAGE_PLAN_LIST = OperationFacts(
@@ -364,7 +364,7 @@ AIONIXHUB_RESOURCE_APPLY = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_MaterialReservationNotFound", "AionixHub_MaterialReservationNotUsable", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_RESOURCE_DELETE = OperationFacts(
@@ -384,7 +384,7 @@ AIONIXHUB_RESOURCE_DELETE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_RESOURCE_MATERIAL_COMPLETE = OperationFacts(
