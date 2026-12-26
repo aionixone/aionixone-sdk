@@ -5,6 +5,21 @@
   "description": "One invocation, with its input and result. Lists return only the\nsummary.",
   "type": "object",
   "properties": {
+    "initiator": {
+      "description": "The direct initiator recorded at admission, when available.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.principal.Initiator"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "traceId": {
+      "description": "The trace shared with this run's logs.",
+      "$ref": "#/$defs/contracts.core.TraceId"
+    },
     "summary": {
       "description": "The invocation's ID, status, version and times.",
       "$ref": "#/$defs/contracts.aionixfn.InvocationSummary"
@@ -53,11 +68,126 @@
     }
   },
   "required": [
+    "traceId",
     "summary",
     "attempt",
     "input"
   ],
   "$defs": {
+    "contracts.principal.Initiator": {
+      "description": "Public attribution at admission. The id selects an occurrence even if its name is reused.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "name": {
+              "$ref": "#/$defs/contracts.core.UserId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "user"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "name"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "name": {
+              "$ref": "#/$defs/contracts.core.ServiceAccountId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "service_account"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "name"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "trn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "kind": {
+              "type": "string",
+              "const": "trigger"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "trn"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "platform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ]
+        }
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.core.ServiceAccountId": {
+      "description": "The ID of a service account: its name, such as `orders/runner`.",
+      "type": "string"
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
+    },
+    "contracts.core.TraceId": {
+      "description": "The nonzero W3C trace ID shared by a request and its downstream work.",
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^0*[1-9a-f][0-9a-f]*$"
+    },
     "contracts.aionixfn.InvocationSummary": {
       "description": "One invocation of a function, without its input and result: what list\noperations return.",
       "type": "object",

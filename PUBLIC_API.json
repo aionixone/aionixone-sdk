@@ -594,7 +594,7 @@
       "method": "GET",
       "path_template": "/turns/{trn}",
       "request_type_id": "contracts.core.Unit",
-      "response_type_id": "contracts.core.DurableInvocationStatusSnapshot"
+      "response_type_id": "contracts.agent.AgentTurnDetail"
     },
     {
       "domain": {
@@ -1437,6 +1437,17 @@
         "family": "service",
         "namespace": "iam"
       },
+      "operation_id": "iam.access-group.member_list",
+      "method": "GET",
+      "path_template": "/access-groups/{trn}/members",
+      "request_type_id": "contracts.iam.ListIamAccessGroupMembersQuery",
+      "response_type_id": "contracts.iam.IamAccessGroupMemberPage"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
       "operation_id": "iam.access-group.read",
       "method": "GET",
       "path_template": "/access-groups/{trn}",
@@ -1547,6 +1558,17 @@
         "family": "service",
         "namespace": "iam"
       },
+      "operation_id": "iam.authentication.sign_in_policy_read",
+      "method": "GET",
+      "path_template": "/tenants/{tenant_id}/authentication/sign-in-policy",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.iam.TenantSignInPolicy"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
       "operation_id": "iam.authorization.access_policy_target_list",
       "method": "GET",
       "path_template": "/authorization/access-policy-targets",
@@ -1569,6 +1591,39 @@
         "family": "service",
         "namespace": "iam"
       },
+      "operation_id": "iam.identity-provider.directory_endpoint_read",
+      "method": "GET",
+      "path_template": "/identity-providers/{trn}/directory-endpoint",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.iam.IdentityProviderDirectoryEndpointResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
+      "operation_id": "iam.identity-provider.directory_group_list",
+      "method": "GET",
+      "path_template": "/identity-providers/{trn}/directory-groups",
+      "request_type_id": "contracts.iam.ListIamDirectoryGroupsQuery",
+      "response_type_id": "contracts.iam.IamDirectoryGroupPage"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
+      "operation_id": "iam.identity-provider.directory_user_list",
+      "method": "GET",
+      "path_template": "/identity-providers/{trn}/directory-users",
+      "request_type_id": "contracts.iam.ListIamDirectoryUsersQuery",
+      "response_type_id": "contracts.iam.IamDirectoryUserPage"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
       "operation_id": "iam.identity-provider.list",
       "method": "GET",
       "path_template": "/identity-providers",
@@ -1585,6 +1640,17 @@
       "path_template": "/identity-providers/{trn}",
       "request_type_id": "contracts.core.Unit",
       "response_type_id": "contracts.iam.AuthResourceObservation"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
+      "operation_id": "iam.identity-provider.reference_list",
+      "method": "GET",
+      "path_template": "/identity-providers/{trn}/references",
+      "request_type_id": "contracts.iam.ListIamPrincipalReferencesQuery",
+      "response_type_id": "contracts.iam.IamIdentityProviderReferencePage"
     },
     {
       "domain": {
@@ -1800,6 +1866,17 @@
         "family": "service",
         "namespace": "iam"
       },
+      "operation_id": "iam.tenant.sign_in_policy_replace",
+      "method": "POST",
+      "path_template": "/tenant/sign-in-policy",
+      "request_type_id": "contracts.iam.TenantSignInPolicy",
+      "response_type_id": "contracts.iam.TenantSignInPolicyMutationResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
       "operation_id": "iam.user.access_grant_list",
       "method": "GET",
       "path_template": "/users/{trn}/access-grants",
@@ -1904,6 +1981,17 @@
       "path_template": "/users/current/client-authorizations/{authorization_uid}/revoke",
       "request_type_id": "contracts.core.Unit",
       "response_type_id": "contracts.iam.RevokeIamClientAuthorizationResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "iam"
+      },
+      "operation_id": "iam.user.current_external_identity_link_start",
+      "method": "POST",
+      "path_template": "/users/current/external-identities/oidc/link",
+      "request_type_id": "contracts.iam.StartOwnExternalIdentityLinkRequest",
+      "response_type_id": "contracts.authn.OidcAuthorizationStartResponse"
     },
     {
       "domain": {
@@ -2079,7 +2167,7 @@
       "method": "GET",
       "path_template": "/deliveries/{trn}",
       "request_type_id": "contracts.core.Unit",
-      "response_type_id": "contracts.igniter.DeliveryView"
+      "response_type_id": "contracts.igniter.DeliveryDetail"
     },
     {
       "domain": {
@@ -4305,6 +4393,7 @@
     "contracts.agent.AgentStatisticsResponse",
     "contracts.agent.AgentThreadCreationRequirementsResponse",
     "contracts.agent.AgentToolStatisticsResponse",
+    "contracts.agent.AgentTurnDetail",
     "contracts.agent.AgentTurnExecutionStatus",
     "contracts.agent.AgentTurnSort",
     "contracts.agent.ArchiveThreadRequest",
@@ -4409,7 +4498,6 @@
     "contracts.core.DurableInvocationCancelResponse",
     "contracts.core.DurableInvocationCreateResponse",
     "contracts.core.DurableInvocationStatus",
-    "contracts.core.DurableInvocationStatusSnapshot",
     "contracts.core.ErrorSummaryResponse",
     "contracts.core.ForwardCursorPage<contracts.agent.AgentTurnSummary>",
     "contracts.core.ForwardCursorPage<contracts.audit.AuditEventSummary>",
@@ -4525,10 +4613,14 @@
     "contracts.iam.GenerateAccessResponse",
     "contracts.iam.GetIamStatusResponse",
     "contracts.iam.IamAccessGrantPage",
+    "contracts.iam.IamAccessGroupMemberPage",
     "contracts.iam.IamAccessPolicyTargetCatalogPage",
     "contracts.iam.IamClientAuthorizationAnswer",
     "contracts.iam.IamClientAuthorizationAttemptView",
     "contracts.iam.IamCurrentUserContext",
+    "contracts.iam.IamDirectoryGroupPage",
+    "contracts.iam.IamDirectoryUserPage",
+    "contracts.iam.IamIdentityProviderReferencePage",
     "contracts.iam.IamManagedUserResponse",
     "contracts.iam.IamPrincipalReferencePage",
     "contracts.iam.IamResourceSummaryPage",
@@ -4537,6 +4629,7 @@
     "contracts.iam.IamUserMutationRequest",
     "contracts.iam.IamUserMutationResponse",
     "contracts.iam.IdentityProviderCallbackEndpointResponse",
+    "contracts.iam.IdentityProviderDirectoryEndpointResponse",
     "contracts.iam.IdentityProviderSecretMutationResponse",
     "contracts.iam.IssueServiceAccountAccessKeyRequest",
     "contracts.iam.IssueServiceAccountAccessKeyResponse",
@@ -4553,9 +4646,13 @@
     "contracts.iam.RotateIdentityProviderSecretRequest",
     "contracts.iam.StartExternalIdentityLinkRequest",
     "contracts.iam.StartIamOidcLoginRequest",
+    "contracts.iam.StartOwnExternalIdentityLinkRequest",
+    "contracts.iam.TenantSignInPolicy",
+    "contracts.iam.TenantSignInPolicyMutationResponse",
     "contracts.iam.UpdateIamTenantDisplayNameRequest",
     "contracts.igniter.DeliveryAcknowledgeUnknownRequest",
     "contracts.igniter.DeliveryCancelRequest",
+    "contracts.igniter.DeliveryDetail",
     "contracts.igniter.DeliveryRedriveRequest",
     "contracts.igniter.DeliverySort",
     "contracts.igniter.DeliverySource",

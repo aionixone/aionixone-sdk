@@ -3,7 +3,7 @@
 import type { LogoutResponse, OidcAuthorizationStartResponse, PasswordPolicyView, UserStatus } from "@aionixone/client-types/authn";
 import type { SystemRoleCatalog, SystemRoleDefinition } from "@aionixone/client-types/authz";
 import type { AionixService, CollectionSort, OffsetPage, OperationId, PathPrefix, ProviderFilter, SearchTerm, TagSelector } from "@aionixone/client-types/core";
-import type { AuthResourceObservation, AuthenticateUserResponse, BeginPasswordResetResponse, CheckAccessResponse, CreatePendingUserResponse, DisableExternalUserBindingResponse, ExplainAuthorizationResponse, GenerateAccessResponse, GetIamStatusResponse, IamAccessGrantPage, IamAccessPolicyTargetCatalogPage, IamClientAuthorizationAnswer, IamClientAuthorizationAttemptView, IamClientAuthorizationView, IamCurrentUserContext, IamManagedUserResponse, IamPrincipalReferencePage, IamResourceSummaryPage, IamServiceAccountAccessKeyMetadata, IamTenantMutationResponse, IamUserDirectoryPage, IamUserMutationResponse, IdentityProviderCallbackEndpointResponse, IdentityProviderSecretMutationResponse, IssueServiceAccountAccessKeyResponse, ListExternalUserBindingsResponse, ListIamOidcLoginProvidersResponse, ReissueActivationResponse, RevokeIamClientAuthorizationResponse, RevokeServiceAccountAccessKeyResponse, RevokeServiceAccountCredentialsResponse, RevokeUserCredentialsResponse } from "@aionixone/client-types/iam";
+import type { AuthResourceObservation, AuthenticateUserResponse, BeginPasswordResetResponse, CheckAccessResponse, CreatePendingUserResponse, DisableExternalUserBindingResponse, ExplainAuthorizationResponse, GenerateAccessResponse, GetIamStatusResponse, IamAccessGrantPage, IamAccessGroupMemberPage, IamAccessPolicyTargetCatalogPage, IamClientAuthorizationAnswer, IamClientAuthorizationAttemptView, IamClientAuthorizationView, IamCurrentUserContext, IamDirectoryGroupPage, IamDirectoryUserPage, IamIdentityProviderReferencePage, IamManagedUserResponse, IamPrincipalReferencePage, IamResourceSummaryPage, IamServiceAccountAccessKeyMetadata, IamTenantMutationResponse, IamUserDirectoryPage, IamUserMutationResponse, IdentityProviderCallbackEndpointResponse, IdentityProviderDirectoryEndpointResponse, IdentityProviderSecretMutationResponse, IssueServiceAccountAccessKeyResponse, ListExternalUserBindingsResponse, ListIamOidcLoginProvidersResponse, ReissueActivationResponse, RevokeIamClientAuthorizationResponse, RevokeServiceAccountAccessKeyResponse, RevokeServiceAccountCredentialsResponse, RevokeUserCredentialsResponse, TenantSignInPolicy, TenantSignInPolicyMutationResponse } from "@aionixone/client-types/iam";
 
 /** The result of `iam.access-group.access_grant_list`. */
 export type IamAccessGroupAccessGrantListResponse = IamAccessGrantPage;
@@ -51,6 +51,22 @@ export interface IamAccessGroupListQuery {
    * Ordering of the entire collection; omitted means name ascending.
    */
   readonly sort?: CollectionSort | null;
+}
+
+/** The result of `iam.access-group.member_list`. */
+export type IamAccessGroupMemberListResponse = IamAccessGroupMemberPage;
+
+/** The query of `iam.access-group.member_list`, by wire names. */
+export interface IamAccessGroupMemberListQuery {
+  /**
+   * How many rows to return: 1 to 200; 50 when omitted.
+   */
+  readonly limit?: number | null;
+  /**
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
+   */
+  readonly cursor?: string | null;
 }
 
 /** The result of `iam.access-group.read`. */
@@ -125,6 +141,9 @@ export type IamAuthenticationPasswordPolicyReadResponse = PasswordPolicyView;
 /** The result of `iam.authentication.password_reset_complete`. */
 export type IamAuthenticationPasswordResetCompleteResponse = AuthenticateUserResponse;
 
+/** The result of `iam.authentication.sign_in_policy_read`. */
+export type IamAuthenticationSignInPolicyReadResponse = TenantSignInPolicy;
+
 /** The result of `iam.authorization.access_policy_target_list`. */
 export type IamAuthorizationAccessPolicyTargetListResponse = IamAccessPolicyTargetCatalogPage;
 
@@ -160,6 +179,51 @@ export interface IamAuthorizationAccessPolicyTargetListQuery {
 /** The result of `iam.identity-provider.callback_endpoint_read`. */
 export type IamIdentityProviderCallbackEndpointReadResponse = IdentityProviderCallbackEndpointResponse;
 
+/** The result of `iam.identity-provider.directory_endpoint_read`. */
+export type IamIdentityProviderDirectoryEndpointReadResponse = IdentityProviderDirectoryEndpointResponse;
+
+/** The result of `iam.identity-provider.directory_group_list`. */
+export type IamIdentityProviderDirectoryGroupListResponse = IamDirectoryGroupPage;
+
+/** The query of `iam.identity-provider.directory_group_list`, by wire names. */
+export interface IamIdentityProviderDirectoryGroupListQuery {
+  /**
+   * How many rows to return: 1 to 200; 50 when omitted.
+   */
+  readonly limit?: number | null;
+  /**
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
+   */
+  readonly cursor?: string | null;
+  /**
+   * Only groups whose `displayName` starts with this, without regard
+   * to case.
+   */
+  readonly displayNamePrefix?: PathPrefix | null;
+}
+
+/** The result of `iam.identity-provider.directory_user_list`. */
+export type IamIdentityProviderDirectoryUserListResponse = IamDirectoryUserPage;
+
+/** The query of `iam.identity-provider.directory_user_list`, by wire names. */
+export interface IamIdentityProviderDirectoryUserListQuery {
+  /**
+   * How many rows to return: 1 to 200; 50 when omitted.
+   */
+  readonly limit?: number | null;
+  /**
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
+   */
+  readonly cursor?: string | null;
+  /**
+   * Only people whose `userName` starts with this, without regard to
+   * case.
+   */
+  readonly userNamePrefix?: PathPrefix | null;
+}
+
 /** The result of `iam.identity-provider.list`. */
 export type IamIdentityProviderListResponse = IamResourceSummaryPage;
 
@@ -194,6 +258,22 @@ export interface IamIdentityProviderListQuery {
 
 /** The result of `iam.identity-provider.read`. */
 export type IamIdentityProviderReadResponse = AuthResourceObservation;
+
+/** The result of `iam.identity-provider.reference_list`. */
+export type IamIdentityProviderReferenceListResponse = IamIdentityProviderReferencePage;
+
+/** The query of `iam.identity-provider.reference_list`, by wire names. */
+export interface IamIdentityProviderReferenceListQuery {
+  /**
+   * How many rows to return: 1 to 200; 50 when omitted.
+   */
+  readonly limit?: number | null;
+  /**
+   * Where to go on from: the previous page's `nextCursor`. Omit it
+   * for the first page.
+   */
+  readonly cursor?: string | null;
+}
 
 /** The result of `iam.identity-provider.secret_replace`. */
 export type IamIdentityProviderSecretReplaceResponse = IdentityProviderSecretMutationResponse;
@@ -356,6 +436,9 @@ export type IamTenantIamStatusReadResponse = GetIamStatusResponse;
 /** The result of `iam.tenant.rename`. */
 export type IamTenantRenameResponse = IamTenantMutationResponse;
 
+/** The result of `iam.tenant.sign_in_policy_replace`. */
+export type IamTenantSignInPolicyReplaceResponse = TenantSignInPolicyMutationResponse;
+
 /** The result of `iam.user.access_grant_list`. */
 export type IamUserAccessGrantListResponse = IamAccessGrantPage;
 
@@ -431,6 +514,9 @@ export interface IamUserCurrentClientAuthorizationListQuery {
 
 /** The result of `iam.user.current_client_authorization_revoke`. */
 export type IamUserCurrentClientAuthorizationRevokeResponse = RevokeIamClientAuthorizationResponse;
+
+/** The result of `iam.user.current_external_identity_link_start`. */
+export type IamUserCurrentExternalIdentityLinkStartResponse = OidcAuthorizationStartResponse;
 
 /** The result of `iam.user.current_read`. */
 export type IamUserCurrentReadResponse = IamCurrentUserContext;

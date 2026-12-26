@@ -45,6 +45,17 @@
         "null"
       ]
     },
+    "executionRef": {
+      "description": "Limit events to one execution occurrence in the authorized tenant.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.observability.LogExecutionRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "attemptId": {
       "type": [
         "string",
@@ -170,9 +181,136 @@
       "type": "string",
       "format": "date-time"
     },
-    "contracts.core.TraceId": {
-      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
+    "contracts.observability.LogExecutionRef": {
+      "description": "Always interpreted inside the authorized tenant.",
+      "type": "object",
+      "properties": {
+        "service": {
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "occurrence": {
+          "$ref": "#/$defs/contracts.observability.LogExecutionOccurrence"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "executionId",
+        "occurrence"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.observability.LogExecutionOccurrence": {
+      "description": "The owner supplies the existing identity of this occurrence, never its target TRN.\nExpress execution names are themselves minted per run.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "resource"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "assignment"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.EphemeralAssignmentId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "agent_run"
+            },
+            "id": {
+              "$ref": "#/$defs/contracts.core.RunId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "express"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
       "type": "string"
+    },
+    "contracts.core.EphemeralAssignmentId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.RunId": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "contracts.core.TraceId": {
+      "description": "The nonzero W3C trace ID shared by a request and its downstream work.",
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^0*[1-9a-f][0-9a-f]*$"
     },
     "contracts.core.RequestId": {
       "type": "string",
@@ -225,6 +363,11 @@
             "status",
             "error_code"
           ]
+        },
+        {
+          "description": "Stable user, service account or trigger UID, or the originating platform component.",
+          "type": "string",
+          "const": "initiator_id"
         },
         {
           "description": "Exact three-digit response code (100–599) on an HTTP completion log.",

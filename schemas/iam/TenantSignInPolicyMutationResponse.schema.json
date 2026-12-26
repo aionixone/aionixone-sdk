@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/TenantSignInPolicyMutationResponse.schema.json",
+  "title": "contracts.iam.TenantSignInPolicyMutationResponse",
+  "description": "What a Tenant's sign-in policy is after it was replaced.",
+  "type": "object",
+  "properties": {
+    "observedIamRevision": {
+      "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
+    },
+    "passwordSignIn": {
+      "$ref": "#/$defs/contracts.iam.PasswordSignIn"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "observedIamRevision",
+    "passwordSignIn"
+  ],
+  "$defs": {
+    "contracts.authz.IdentityStateRevision": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.iam.PasswordSignIn": {
+      "description": "Who may present a password to get a session in a Tenant.\n\nThe emergency way in stays open under either value: a User bound\ndirectly to the Tenant administrator role can always sign in with their\npassword.",
+      "oneOf": [
+        {
+          "description": "Every User that has a password.",
+          "type": "string",
+          "const": "everyone"
+        },
+        {
+          "description": "Only Users bound directly to the Tenant administrator role. Everyone\nelse signs in through an identity provider.",
+          "type": "string",
+          "const": "administrators"
+        }
+      ]
+    }
+  }
+}

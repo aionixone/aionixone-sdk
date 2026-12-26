@@ -4,6 +4,7 @@ export type { CronConcurrencyPolicy } from "@aionixone/client-types/igniter";
 export type { CronSourceConfig } from "@aionixone/client-types/igniter";
 export type { DeliveryAcknowledgeUnknownRequest } from "@aionixone/client-types/igniter";
 export type { DeliveryCancelRequest } from "@aionixone/client-types/igniter";
+export type { DeliveryDetail } from "@aionixone/client-types/igniter";
 export type { DeliveryError } from "@aionixone/client-types/igniter";
 export type { DeliveryRedriveRequest } from "@aionixone/client-types/igniter";
 export type { DeliverySort } from "@aionixone/client-types/igniter";

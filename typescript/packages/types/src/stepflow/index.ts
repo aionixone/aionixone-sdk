@@ -2,10 +2,11 @@
 
 import type { ExactResourceOccurrence } from "../authn/index.js";
 import type { RuntimeServiceAccountTrn } from "../authz/index.js";
-import type { CappedCount, DurableInvocationPayloadRef, ExecutionName, ExpectedOccurrence, IdempotencyKey, OperationCall, OperationId, OperationReference, OperationUsing, ProviderChip, RequestId, ServiceError, Timestamp, ViewPage, ViewPageRequest } from "../core/index.js";
+import type { CappedCount, DurableInvocationPayloadRef, ExecutionName, ExpectedOccurrence, IdempotencyKey, OperationCall, OperationId, OperationReference, OperationUsing, ProviderChip, RequestId, ServiceError, Timestamp, TraceId, ViewPage, ViewPageRequest } from "../core/index.js";
 import type { ResourceMetadata, VersionTrn, WorkflowSpec } from "../declarative/index.js";
 import type { StatisticsRetention, StatisticsWindow } from "../governance/index.js";
 import type { StepflowExecutionMode, StepflowTaskCompletion } from "../operation/index.js";
+import type { Initiator } from "../principal/index.js";
 
 export type ActiveExecutionCounts = { queued: bigint; running: bigint; waiting: bigint; cancelling: bigint; };
 export type AdmissionOutcomeUnknownDetails = { runTrn: string; };
@@ -25,7 +26,7 @@ export type ExecuteWorkflowRequest = { input: unknown; };
 export type ExecuteWorkflowResponse = { executionId: ExpressExecutionId; workflowVersionTrn: string; output: unknown; durationMs: bigint; };
 export type ExecutionCancellationReason = { message?: null | string; type: "requested"; } | { type: "parentCancelled"; } | { type: "failFast"; } | { type: "deadlineExceeded"; } | { reason: string; type: "internalFailure"; } | { type: "historyLimitExceeded"; } | { reason: string; type: "system"; };
 export type ExecutionCancellationRequestedPayload = { reason: ExecutionCancellationReason; requester: ExecutionCancellationRequester; redriveCount?: null | number; };
-export type ExecutionCancellationRequester = { requestId: RequestId; type: "request"; } | { runId: ExecutionName; type: "execution"; } | { component: string; type: "system"; };
+export type ExecutionCancellationRequester = { requestId: RequestId; initiator: Initiator; type: "request"; } | { runId: ExecutionName; type: "execution"; } | { component: string; type: "system"; };
 export type ExecutionCancelledPayload = { cancellationEventId: EventId; redriveCount?: null | number; };
 export type ExecutionControlAvailability = { available: boolean; reason?: ExecutionControlRejectionReason | null; };
 export type ExecutionControlRejectionDetails = { reason: ExecutionControlRejectionReason; };
@@ -70,8 +71,8 @@ export type ExecutionInspectorRequest = { stepOccurrenceId: StepOccurrenceId; st
 export type ExecutionInspectorResponse = { header: ExecutionViewHeader; runId: ExecutionName; definitionNode: DefinitionNodeRef; stepKind: StepKind; occurrenceNo: number; attemptNo: number; values: Array<ExecutionInspectorValue>; failure?: FailureSource | null; };
 export type ExecutionInspectorRole = "input" | "variablesBefore" | "runtimeInput" | "rawResult" | "output" | "variablesAfter" | "signalPayload";
 export type ExecutionInspectorValue = { role: ExecutionInspectorRole; value: unknown; sizeBytes: bigint; digest: string; state: "full"; } | { role: ExecutionInspectorRole; sizeBytes?: bigint | null; digest?: null | string; reason: string; state: "redacted"; } | { role: ExecutionInspectorRole; sizeBytes?: bigint | null; digest?: null | string; reason: string; state: "unavailableByPolicy"; } | { role: ExecutionInspectorRole; state: "notProduced"; };
-export type ExecutionRedrivenPayload = { redriveCount: number; runtimeIdentity: string; requestId: RequestId; reason?: null | string; resumePoint: ExecutionResumePoint; };
-export type ExecutionResponse = { trn: string; tenant: string; workflowName: string; executionId: string; workflowTrn: string; workflowVersionTrn: string; definitionDigest: string; status: ExecutionStatus; redriveCount: number; currentStepName?: null | string; startTime: Timestamp; closeTime?: Timestamp | null; parentInvocation?: TaskParentInvocation | null; result?: unknown; failure?: StepflowFailure | null; controls: ExecutionControls; };
+export type ExecutionRedrivenPayload = { redriveCount: number; runtimeIdentity: string; requestId: RequestId; initiator: Initiator; reason?: null | string; resumePoint: ExecutionResumePoint; };
+export type ExecutionResponse = { initiator?: Initiator | null; traceId: TraceId; trn: string; tenant: string; workflowName: string; executionId: string; workflowTrn: string; workflowVersionTrn: string; definitionDigest: string; status: ExecutionStatus; redriveCount: number; currentStepName?: null | string; startTime: Timestamp; closeTime?: Timestamp | null; parentInvocation?: TaskParentInvocation | null; result?: unknown; failure?: StepflowFailure | null; controls: ExecutionControls; };
 export type ExecutionResumePoint = { sourceStepOccurrenceId: StepOccurrenceId; type: "reenterStep"; } | { sourceSettlementEventId: EventId; type: "continueAfterStep"; } | { sourceCreationEventId: EventId; type: "startAtEntry"; };
 export type ExecutionSignalWaitsViewRequest = { requestedWatermark?: bigint | null; page: ViewPageRequest; definitionNodeKey?: DefinitionNodeKey | null; signalName?: null | string; };
 export type ExecutionSignalWaitsViewResponse = { header: ExecutionViewHeader; waits: ViewPage<PendingSignalWaitRow>; totalCount: CappedCount; };
@@ -123,7 +124,7 @@ export type SignalExecutionRequest = { stepAttemptId: StepAttemptId; payload?: u
 export type SignalExecutionResponse = { runTrn: string; acceptedEventId: EventId; };
 export type SignalWaitCancelledPayload = Record<string, unknown>;
 export type SignalWaitRegisteredPayload = { signalName: string; };
-export type SignalWaitSatisfiedPayload = { signalId: string; payload: ExecutionHistoryValueSource; };
+export type SignalWaitSatisfiedPayload = { signalId: string; initiator: Initiator; payload: ExecutionHistoryValueSource; };
 export type SignalWaitTimedOutPayload = Record<string, unknown>;
 export type StartWorkflowRequest = { input: unknown; };
 export type StartWorkflowResponse = { runTrn: string; runId: string; accepted: boolean; };

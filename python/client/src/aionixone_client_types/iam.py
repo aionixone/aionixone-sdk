@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDict
 
 if TYPE_CHECKING:
-    from .authn import AccessCredential, AccessCredentialId, ChallengeIssued, CredentialIssuance, ExternalIdentityStatus, OidcLoginFlow, OidcProviderIssuer, OidcProviderSpec, OidcRedirectProfiles, OidcReturnTargetId, OidcSubject, ServiceAccountAccessKeyName, UserStatus
+    from .authn import AccessCredential, AccessCredentialId, AssuranceLevel, ChallengeIssued, CredentialIssuance, ExternalIdentityStatus, HumanOidcClaimPolicy, OidcClientAuthMethod, OidcClientId, OidcLoginFlow, OidcProviderAlgorithms, OidcProviderIssuer, OidcRedirectProfiles, OidcReturnTargetId, OidcScopes, OidcSubject, ServiceAccountAccessKeyName, UserStatus
     from .authz import AuthorizationDenyReason, AuthorizationSemanticsIdentity, IdentityStateRevision, OperationTargetDeclFact, PolicyEffect, PolicyTargetPattern, RuntimeServiceAccountTrn, ServiceAccountTemplateGrant
-    from .core import DigestRef, ExpectedOccurrence, ForwardCursorPage, IamTenantDisplayName, IamTenantSummary, OperationId, ProviderChip, ResourceCursorPage, ResourceUid, TenantId, Timestamp, Trn, UserId
+    from .core import AccessRequirementSet, DigestRef, ExpectedOccurrence, ForwardCursorPage, IamTenantDisplayName, IamTenantSummary, OperationId, ProviderChip, ResourceCursorPage, ResourceUid, TenantId, Timestamp, Trn, UserId
     from .declarative import DeclarativePrecondition, ResourceMetadata, ResourceTrn
     from .operation import OperationDomainId
     from .principal import SecurityEpoch
@@ -129,7 +129,7 @@ AuthResourceDocumentIdentityProvider = TypedDict("AuthResourceDocumentIdentityPr
     "metadata": Required["ResourceMetadata"],
     "resourceType": Required["Literal[\"identity-provider\"]"],
     "service": Required["Literal[\"iam\"]"],
-    "spec": Required["OidcProviderSpec"],
+    "spec": Required["IdentityProviderSpec"],
 })
 
 type AuthResourceDocument = AuthResourceDocumentServiceAccount | AuthResourceDocumentAccessGroup | AuthResourceDocumentRoleBinding | AuthResourceDocumentAccessPolicy | AuthResourceDocumentIdentityProvider
@@ -226,6 +226,15 @@ CreatePendingUserResponse = TypedDict("CreatePendingUserResponse", {
     "activation": Required["ChallengeIssued"],
     "mutation": Required["IamUserMutationResponse"],
 })
+
+DirectoryGroupReference = TypedDict("DirectoryGroupReference", {
+    "displayName": Required["str"],
+    "identityProviderRef": Required["ResourceTrn"],
+})
+
+type DirectorySyncExternalId = str
+
+type DirectorySyncUserId = str
 
 DisableExternalUserBindingResponse = TypedDict("DisableExternalUserBindingResponse", {
     "binding": Required["IamExternalUserBindingView"],
@@ -387,6 +396,36 @@ IamAccessGrantView = TypedDict("IamAccessGrantView", {
     "via": Required["IamAccessGrantPath"],
 })
 
+IamAccessGroupMemberPage = TypedDict("IamAccessGroupMemberPage", {
+    "accessGroup": Required["IamPrincipalView"],
+    "observedIamRevision": Required["IdentityStateRevision"],
+    "page": Required["ForwardCursorPage[IamAccessGroupMemberView]"],
+})
+
+IamAccessGroupMemberSourceListed = TypedDict("IamAccessGroupMemberSourceListed", {
+    "kind": Required["Literal[\"listed\"]"],
+})
+
+IamAccessGroupMemberSourceIdentityProvider = TypedDict("IamAccessGroupMemberSourceIdentityProvider", {
+    "identityProviderTrn": Required["ResourceTrn"],
+    "identityProviderUid": Required["ResourceUid"],
+    "kind": Required["Literal[\"identityProvider\"]"],
+})
+
+IamAccessGroupMemberSourceDirectoryGroup = TypedDict("IamAccessGroupMemberSourceDirectoryGroup", {
+    "displayName": Required["str"],
+    "identityProviderTrn": Required["ResourceTrn"],
+    "identityProviderUid": Required["ResourceUid"],
+    "kind": Required["Literal[\"directoryGroup\"]"],
+})
+
+type IamAccessGroupMemberSource = IamAccessGroupMemberSourceListed | IamAccessGroupMemberSourceIdentityProvider | IamAccessGroupMemberSourceDirectoryGroup
+
+IamAccessGroupMemberView = TypedDict("IamAccessGroupMemberView", {
+    "member": Required["IamPrincipalView"],
+    "sources": Required["list[IamAccessGroupMemberSource]"],
+})
+
 IamAccessPolicyTargetCatalogPage = TypedDict("IamAccessPolicyTargetCatalogPage", {
     "catalogDigest": Required["DigestRef"],
     "page": Required["ForwardCursorPage[IamAccessPolicyTargetOption]"],
@@ -442,6 +481,54 @@ IamCurrentUserContext = TypedDict("IamCurrentUserContext", {
     "user": Required["IamUserView"],
 })
 
+IamDirectoryGroupPage = TypedDict("IamDirectoryGroupPage", {
+    "identityProviderTrn": Required["ResourceTrn"],
+    "identityProviderUid": Required["ResourceUid"],
+    "page": Required["ForwardCursorPage[IamDirectoryGroupView]"],
+})
+
+IamDirectoryGroupView = TypedDict("IamDirectoryGroupView", {
+    "createdAt": Required["Timestamp"],
+    "displayName": Required["str"],
+    "externalId": NotRequired["None | str"],
+    "id": Required["ResourceUid"],
+    "memberCount": Required["int"],
+})
+
+IamDirectoryUserAccountSignedIn = TypedDict("IamDirectoryUserAccountSignedIn", {
+    "kind": Required["Literal[\"signedIn\"]"],
+    "userTrn": Required["ResourceTrn"],
+    "userUid": Required["ResourceUid"],
+})
+
+IamDirectoryUserAccountNotSignedIn = TypedDict("IamDirectoryUserAccountNotSignedIn", {
+    "kind": Required["Literal[\"notSignedIn\"]"],
+    "userTrn": Required["ResourceTrn"],
+    "userUid": Required["ResourceUid"],
+})
+
+IamDirectoryUserAccountNoAccount = TypedDict("IamDirectoryUserAccountNoAccount", {
+    "kind": Required["Literal[\"noAccount\"]"],
+    "userId": NotRequired["UserId | None"],
+})
+
+type IamDirectoryUserAccount = IamDirectoryUserAccountSignedIn | IamDirectoryUserAccountNotSignedIn | IamDirectoryUserAccountNoAccount
+
+IamDirectoryUserPage = TypedDict("IamDirectoryUserPage", {
+    "identityProviderTrn": Required["ResourceTrn"],
+    "identityProviderUid": Required["ResourceUid"],
+    "page": Required["ForwardCursorPage[IamDirectoryUserView]"],
+})
+
+IamDirectoryUserView = TypedDict("IamDirectoryUserView", {
+    "account": Required["IamDirectoryUserAccount"],
+    "active": Required["bool"],
+    "createdAt": Required["Timestamp"],
+    "externalId": NotRequired["None | str"],
+    "id": Required["ResourceUid"],
+    "userName": Required["str"],
+})
+
 IamExternalUserBindingView = TypedDict("IamExternalUserBindingView", {
     "createdAt": Required["Timestamp"],
     "disabledAt": NotRequired["Timestamp | None"],
@@ -453,6 +540,13 @@ IamExternalUserBindingView = TypedDict("IamExternalUserBindingView", {
 })
 
 type IamIdentityProviderRef = str
+
+IamIdentityProviderReferencePage = TypedDict("IamIdentityProviderReferencePage", {
+    "identityProviderTrn": Required["ResourceTrn"],
+    "identityProviderUid": Required["ResourceUid"],
+    "observedIamRevision": Required["IdentityStateRevision"],
+    "page": Required["ForwardCursorPage[IamPrincipalReferenceView]"],
+})
 
 IamIdentityProviderSecretObservationAbsent = TypedDict("IamIdentityProviderSecretObservationAbsent", {
     "state": Required["Literal[\"absent\"]"],
@@ -630,13 +724,20 @@ IamUserAccessSummary = TypedDict("IamUserAccessSummary", {
 
 IamUserAuthenticationSummary = TypedDict("IamUserAuthenticationSummary", {
     "activeExternalIdentityCount": Required["int"],
+    "directory": Required["IamUserDirectorySummary | None"],
     "hasUsableAuthenticator": Required["bool"],
     "password": Required["IamPasswordAuthenticatorSummary | None"],
 })
 
 IamUserDirectoryPage = TypedDict("IamUserDirectoryPage", {
+    "availableActions": Required["list[OperationId]"],
     "observedIamRevision": Required["IdentityStateRevision"],
     "page": Required["ForwardCursorPage[IamManagedUserSummary]"],
+})
+
+IamUserDirectorySummary = TypedDict("IamUserDirectorySummary", {
+    "active": Required["bool"],
+    "identityProviderTrn": Required["ResourceTrn"],
 })
 
 IamUserMutationRequest = TypedDict("IamUserMutationRequest", {
@@ -661,8 +762,37 @@ IdentityProviderCallbackEndpointResponse = TypedDict("IdentityProviderCallbackEn
     "callbackUrl": Required["str"],
 })
 
+IdentityProviderDirectoryEndpointResponse = TypedDict("IdentityProviderDirectoryEndpointResponse", {
+    "access": Required["AccessRequirementSet"],
+    "scimBaseUrl": Required["str"],
+})
+
+IdentityProviderDirectorySync = TypedDict("IdentityProviderDirectorySync", {
+    "externalId": Required["DirectorySyncExternalId"],
+    "userId": Required["DirectorySyncUserId"],
+})
+
+IdentityProviderProvisioning = TypedDict("IdentityProviderProvisioning", {
+    "createAtFirstSignIn": Required["bool"],
+    "directorySync": NotRequired["IdentityProviderDirectorySync | None"],
+    "userId": NotRequired["ProvisionedUserId | None"],
+})
+
 IdentityProviderSecretMutationResponse = TypedDict("IdentityProviderSecretMutationResponse", {
     "secret": Required["IamIdentityProviderSecretObservation"],
+})
+
+IdentityProviderSpec = TypedDict("IdentityProviderSpec", {
+    "algorithms": Required["OidcProviderAlgorithms"],
+    "claimPolicy": Required["HumanOidcClaimPolicy"],
+    "clientAuthMethod": Required["OidcClientAuthMethod"],
+    "clientId": Required["OidcClientId"],
+    "enabled": Required["bool"],
+    "issuer": Required["OidcProviderIssuer"],
+    "provisioning": NotRequired["IdentityProviderProvisioning | None"],
+    "redirectProfiles": Required["OidcRedirectProfiles"],
+    "requiredAssurance": Required["AssuranceLevel"],
+    "scopes": Required["OidcScopes"],
 })
 
 IssueServiceAccountAccessKeyRequest = TypedDict("IssueServiceAccountAccessKeyRequest", {
@@ -688,10 +818,16 @@ type NonEmptySet[T] = list[T]
 
 type NonEmptyVec[T] = list[T]
 
+type PasswordSignIn = Literal["everyone"] | Literal["administrators"]
+
 PrincipalSet = TypedDict("PrincipalSet", {
+    "directoryGroups": NotRequired["list[DirectoryGroupReference]"],
+    "identityProviders": NotRequired["list[ResourceTrn]"],
     "serviceAccounts": NotRequired["list[ResourceTrn]"],
     "users": NotRequired["list[ResourceTrn]"],
 })
+
+type ProvisionedUserId = str
 
 ReissueActivationResponse = TypedDict("ReissueActivationResponse", {
     "activation": Required["ChallengeIssued"],
@@ -758,10 +894,25 @@ StartIamOidcLoginRequest = TypedDict("StartIamOidcLoginRequest", {
     "provider": Required["IamIdentityProviderRef"],
 })
 
+StartOwnExternalIdentityLinkRequest = TypedDict("StartOwnExternalIdentityLinkRequest", {
+    "currentPassword": Required["str"],
+    "provider": Required["IamIdentityProviderRef"],
+    "returnTarget": Required["OidcReturnTargetId"],
+})
+
 SubjectSet = TypedDict("SubjectSet", {
     "accessGroups": NotRequired["list[ResourceTrn]"],
     "serviceAccounts": NotRequired["list[ResourceTrn]"],
     "users": NotRequired["list[ResourceTrn]"],
+})
+
+TenantSignInPolicy = TypedDict("TenantSignInPolicy", {
+    "passwordSignIn": Required["PasswordSignIn"],
+})
+
+TenantSignInPolicyMutationResponse = TypedDict("TenantSignInPolicyMutationResponse", {
+    "observedIamRevision": Required["IdentityStateRevision"],
+    "passwordSignIn": Required["PasswordSignIn"],
 })
 
 UpdateIamTenantDisplayNameRequest = TypedDict("UpdateIamTenantDisplayNameRequest", {

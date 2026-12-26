@@ -91,6 +91,7 @@ type ExternalIdentityStatus = Literal["active", "disabled"]
 
 HumanOidcClaimPolicy = TypedDict("HumanOidcClaimPolicy", {
     "assuranceAcrValues": Required["OidcAcrValues"],
+    "condition": NotRequired["OidcSignInCondition | None"],
     "requireEmailVerified": Required["bool"],
 })
 
@@ -161,6 +162,8 @@ type OidcReturnTargetId = str
 type OidcScope = str
 
 type OidcScopes = list[OidcScope]
+
+type OidcSignInCondition = str
 
 type OidcSubject = str
 

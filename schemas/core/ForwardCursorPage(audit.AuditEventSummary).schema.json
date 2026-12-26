@@ -839,8 +839,11 @@
       "pattern": "^[0-9a-f]{32}$"
     },
     "contracts.core.TraceId": {
-      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
-      "type": "string"
+      "description": "The nonzero W3C trace ID shared by a request and its downstream work.",
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^0*[1-9a-f][0-9a-f]*$"
     },
     "contracts.audit.AuditPayloadState": {
       "type": "string",

@@ -2366,7 +2366,7 @@ class AgentTurnResource:
         /,
         *,
         timeout: float | None = None,
-    ) -> _types_core.DurableInvocationStatusSnapshot:
+    ) -> _types_agent.AgentTurnDetail:
         """Read Turn status
 
         Read a Turn's status
@@ -2381,7 +2381,7 @@ class AgentTurnResource:
         Raises:
             AionixCallError: When a call fails, summarized over its attempts.
         """
-        return _typing.cast("_types_core.DurableInvocationStatusSnapshot", self._engine.call(
+        return _typing.cast("_types_agent.AgentTurnDetail", self._engine.call(
             _catalog.AGENT_TURN_READ,
             path={"trn": trn},
             query={},

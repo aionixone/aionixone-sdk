@@ -3,10 +3,10 @@
 import { encodePathParam, withQuery } from '@aionixone/client-core';
 import type { CallEngine, CallOptions, KeyedCallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { IamAccessGroupAccessGrantListQuery, IamAccessGroupAccessGrantListResponse, IamAccessGroupListQuery, IamAccessGroupListResponse, IamAccessGroupReadResponse, IamAccessGroupReferenceListQuery, IamAccessGroupReferenceListResponse, IamAccessPolicyListQuery, IamAccessPolicyListResponse, IamAccessPolicyReadResponse, IamAuthenticationOidcCodeExchangeResponse, IamAuthenticationOidcProviderListResponse, IamAuthenticationOidcStartResponse, IamAuthenticationPasswordLoginResponse, IamAuthenticationPasswordPolicyReadResponse, IamAuthenticationPasswordResetCompleteResponse, IamAuthorizationAccessPolicyTargetListQuery, IamAuthorizationAccessPolicyTargetListResponse, IamIdentityProviderCallbackEndpointReadResponse, IamIdentityProviderListQuery, IamIdentityProviderListResponse, IamIdentityProviderReadResponse, IamIdentityProviderSecretReplaceResponse, IamIdentityProviderSecretRevokeResponse, IamRoleBindingListQuery, IamRoleBindingListResponse, IamRoleBindingReadResponse, IamRoleListResponse, IamRoleReadResponse, IamServiceAccountAccessGrantListQuery, IamServiceAccountAccessGrantListResponse, IamServiceAccountAccessKeyIssueResponse, IamServiceAccountAccessKeyListQuery, IamServiceAccountAccessKeyListResponse, IamServiceAccountAccessKeyRevokeResponse, IamServiceAccountCredentialRevokeResponse, IamServiceAccountListQuery, IamServiceAccountListResponse, IamServiceAccountReadResponse, IamServiceAccountReferenceListQuery, IamServiceAccountReferenceListResponse, IamTenantAccessCheckResponse, IamTenantAccessGenerateResponse, IamTenantAuthorizationExplainResponse, IamTenantIamStatusReadResponse, IamTenantRenameResponse, IamUserAccessGrantListQuery, IamUserAccessGrantListResponse, IamUserActivateResponse, IamUserActivationReissueResponse, IamUserClientAuthorizationAnswerResponse, IamUserClientAuthorizationContinueResponse, IamUserCreateResponse, IamUserCredentialRevokeResponse, IamUserCurrentAccessGrantListQuery, IamUserCurrentAccessGrantListResponse, IamUserCurrentClientAuthorizationListQuery, IamUserCurrentClientAuthorizationListResponse, IamUserCurrentClientAuthorizationRevokeResponse, IamUserCurrentReadResponse, IamUserDisableResponse, IamUserEnableResponse, IamUserExternalIdentityDisableResponse, IamUserExternalIdentityLinkStartResponse, IamUserExternalIdentityListResponse, IamUserListQuery, IamUserListResponse, IamUserLogoutResponse, IamUserPasswordReplaceResponse, IamUserPasswordResetStartResponse, IamUserReadResponse, IamUserRemovalBlockerListQuery, IamUserRemovalBlockerListResponse, IamUserRetireResponse } from './types.js';
+import type { IamAccessGroupAccessGrantListQuery, IamAccessGroupAccessGrantListResponse, IamAccessGroupListQuery, IamAccessGroupListResponse, IamAccessGroupMemberListQuery, IamAccessGroupMemberListResponse, IamAccessGroupReadResponse, IamAccessGroupReferenceListQuery, IamAccessGroupReferenceListResponse, IamAccessPolicyListQuery, IamAccessPolicyListResponse, IamAccessPolicyReadResponse, IamAuthenticationOidcCodeExchangeResponse, IamAuthenticationOidcProviderListResponse, IamAuthenticationOidcStartResponse, IamAuthenticationPasswordLoginResponse, IamAuthenticationPasswordPolicyReadResponse, IamAuthenticationPasswordResetCompleteResponse, IamAuthenticationSignInPolicyReadResponse, IamAuthorizationAccessPolicyTargetListQuery, IamAuthorizationAccessPolicyTargetListResponse, IamIdentityProviderCallbackEndpointReadResponse, IamIdentityProviderDirectoryEndpointReadResponse, IamIdentityProviderDirectoryGroupListQuery, IamIdentityProviderDirectoryGroupListResponse, IamIdentityProviderDirectoryUserListQuery, IamIdentityProviderDirectoryUserListResponse, IamIdentityProviderListQuery, IamIdentityProviderListResponse, IamIdentityProviderReadResponse, IamIdentityProviderReferenceListQuery, IamIdentityProviderReferenceListResponse, IamIdentityProviderSecretReplaceResponse, IamIdentityProviderSecretRevokeResponse, IamRoleBindingListQuery, IamRoleBindingListResponse, IamRoleBindingReadResponse, IamRoleListResponse, IamRoleReadResponse, IamServiceAccountAccessGrantListQuery, IamServiceAccountAccessGrantListResponse, IamServiceAccountAccessKeyIssueResponse, IamServiceAccountAccessKeyListQuery, IamServiceAccountAccessKeyListResponse, IamServiceAccountAccessKeyRevokeResponse, IamServiceAccountCredentialRevokeResponse, IamServiceAccountListQuery, IamServiceAccountListResponse, IamServiceAccountReadResponse, IamServiceAccountReferenceListQuery, IamServiceAccountReferenceListResponse, IamTenantAccessCheckResponse, IamTenantAccessGenerateResponse, IamTenantAuthorizationExplainResponse, IamTenantIamStatusReadResponse, IamTenantRenameResponse, IamTenantSignInPolicyReplaceResponse, IamUserAccessGrantListQuery, IamUserAccessGrantListResponse, IamUserActivateResponse, IamUserActivationReissueResponse, IamUserClientAuthorizationAnswerResponse, IamUserClientAuthorizationContinueResponse, IamUserCreateResponse, IamUserCredentialRevokeResponse, IamUserCurrentAccessGrantListQuery, IamUserCurrentAccessGrantListResponse, IamUserCurrentClientAuthorizationListQuery, IamUserCurrentClientAuthorizationListResponse, IamUserCurrentClientAuthorizationRevokeResponse, IamUserCurrentExternalIdentityLinkStartResponse, IamUserCurrentReadResponse, IamUserDisableResponse, IamUserEnableResponse, IamUserExternalIdentityDisableResponse, IamUserExternalIdentityLinkStartResponse, IamUserExternalIdentityListResponse, IamUserListQuery, IamUserListResponse, IamUserLogoutResponse, IamUserPasswordReplaceResponse, IamUserPasswordResetStartResponse, IamUserReadResponse, IamUserRemovalBlockerListQuery, IamUserRemovalBlockerListResponse, IamUserRetireResponse } from './types.js';
 import type { AccessCredentialId, ActivateUserWithPasswordRequest, ChangeOwnPasswordRequest, CompletePasswordResetRequest, ExchangeOidcCodeRequest, PasswordLoginRequest } from "@aionixone/client-types/authn";
 import type { ResourceUid } from "@aionixone/client-types/core";
-import type { AnswerIamClientAuthorizationRequest, CheckAccessRequest, CreatePendingUserRequest, ExplainAuthorizationRequest, GenerateAccessRequest, IamUserMutationRequest, IssueServiceAccountAccessKeyRequest, RevokeIdentityProviderSecretRequest, RevokeServiceAccountAccessKeyRequest, RevokeServiceAccountCredentialsRequest, RotateIdentityProviderSecretRequest, StartExternalIdentityLinkRequest, StartIamOidcLoginRequest, UpdateIamTenantDisplayNameRequest } from "@aionixone/client-types/iam";
+import type { AnswerIamClientAuthorizationRequest, CheckAccessRequest, CreatePendingUserRequest, ExplainAuthorizationRequest, GenerateAccessRequest, IamUserMutationRequest, IssueServiceAccountAccessKeyRequest, RevokeIdentityProviderSecretRequest, RevokeServiceAccountAccessKeyRequest, RevokeServiceAccountCredentialsRequest, RotateIdentityProviderSecretRequest, StartExternalIdentityLinkRequest, StartIamOidcLoginRequest, StartOwnExternalIdentityLinkRequest, TenantSignInPolicy, UpdateIamTenantDisplayNameRequest } from "@aionixone/client-types/iam";
 
 /** The `iam` service. */
 export class IamService {
@@ -108,6 +108,42 @@ export class IamAccessGroupResource {
     let cursor = query?.cursor;
     for (;;) {
       const response = await this.list({ ...query, cursor }, options);
+      const page = response.page;
+      yield* page.items;
+      if (page.nextCursor == null) return;
+      cursor = page.nextCursor;
+    }
+  }
+
+  /**
+   * List AccessGroup members
+   *
+   * List the members of an access group and why each is one, a page at a time
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
+   *
+   * @param trn The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+   * @param query The query, by wire names.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  memberList(trn: string, query?: IamAccessGroupMemberListQuery, options?: CallOptions): Promise<IamAccessGroupMemberListResponse> {
+    return this.#engine.call<IamAccessGroupMemberListResponse>(OPERATIONS.iam_access_group_member_list, { path: withQuery(`/access-groups/${encodePathParam(trn)}/members`, query), primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Every item of `iam.access-group.member_list`, page after page, starting from `query`.
+   * Each page is one call with its own time budget and retries.
+   *
+   * @param trn The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+   * @param query The query of the first page; `limit` is the size of every page.
+   * @param options Call options of every page.
+   */
+  async *memberListIter(trn: string, query?: IamAccessGroupMemberListQuery, options?: CallOptions): AsyncGenerator<IamAccessGroupMemberListResponse['page']['items'][number], void, undefined> {
+    let cursor = query?.cursor;
+    for (;;) {
+      const response = await this.memberList(trn, { ...query, cursor }, options);
       const page = response.page;
       yield* page.items;
       if (page.nextCursor == null) return;
@@ -334,6 +370,22 @@ export class IamAuthenticationResource {
   passwordResetComplete(tenantId: string, body: CompletePasswordResetRequest, options?: CallOptions): Promise<IamAuthenticationPasswordResetCompleteResponse> {
     return this.#engine.call<IamAuthenticationPasswordResetCompleteResponse>(OPERATIONS.iam_authentication_password_reset_complete, { path: `/tenants/${encodePathParam(tenantId)}/authentication/password-reset`, body }, options);
   }
+
+  /**
+   * Read who may sign in with a password
+   *
+   * Read who may sign in to a tenant with a password
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_ServiceUnavailable`, `Internal_SystemError`.
+   *
+   * @param tenantId The ID of the tenant the user belongs to, such as test0001
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  signInPolicyRead(tenantId: string, options?: CallOptions): Promise<IamAuthenticationSignInPolicyReadResponse> {
+    return this.#engine.call<IamAuthenticationSignInPolicyReadResponse>(OPERATIONS.iam_authentication_sign_in_policy_read, { path: `/tenants/${encodePathParam(tenantId)}/authentication/sign-in-policy` }, options);
+  }
 }
 
 /** The `authorization` operations of the `iam` service. */
@@ -403,6 +455,94 @@ export class IamIdentityProviderResource {
   }
 
   /**
+   * Read what an IdentityProvider is given to push with
+   *
+   * Read what an identity provider is given to push its people and groups with: the SCIM base URL, and the permission its service account needs with a name for that account and its access policy
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  directoryEndpointRead(trn: string, options?: CallOptions): Promise<IamIdentityProviderDirectoryEndpointReadResponse> {
+    return this.#engine.call<IamIdentityProviderDirectoryEndpointReadResponse>(OPERATIONS.iam_identity_provider_directory_endpoint_read, { path: `/identity-providers/${encodePathParam(trn)}/directory-endpoint`, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * List the groups an IdentityProvider pushed
+   *
+   * List the groups an identity provider pushed over SCIM, a page at a time; an access group takes in a group's people by naming it
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+   * @param query The query, by wire names.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  directoryGroupList(trn: string, query?: IamIdentityProviderDirectoryGroupListQuery, options?: CallOptions): Promise<IamIdentityProviderDirectoryGroupListResponse> {
+    return this.#engine.call<IamIdentityProviderDirectoryGroupListResponse>(OPERATIONS.iam_identity_provider_directory_group_list, { path: withQuery(`/identity-providers/${encodePathParam(trn)}/directory-groups`, query), primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Every item of `iam.identity-provider.directory_group_list`, page after page, starting from `query`.
+   * Each page is one call with its own time budget and retries.
+   *
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+   * @param query The query of the first page; `limit` is the size of every page.
+   * @param options Call options of every page.
+   */
+  async *directoryGroupListIter(trn: string, query?: IamIdentityProviderDirectoryGroupListQuery, options?: CallOptions): AsyncGenerator<IamIdentityProviderDirectoryGroupListResponse['page']['items'][number], void, undefined> {
+    let cursor = query?.cursor;
+    for (;;) {
+      const response = await this.directoryGroupList(trn, { ...query, cursor }, options);
+      const page = response.page;
+      yield* page.items;
+      if (page.nextCursor == null) return;
+      cursor = page.nextCursor;
+    }
+  }
+
+  /**
+   * List the people an IdentityProvider pushed
+   *
+   * List the people an identity provider pushed over SCIM, a page at a time, each with whether they have a user and have signed in to it
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+   * @param query The query, by wire names.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  directoryUserList(trn: string, query?: IamIdentityProviderDirectoryUserListQuery, options?: CallOptions): Promise<IamIdentityProviderDirectoryUserListResponse> {
+    return this.#engine.call<IamIdentityProviderDirectoryUserListResponse>(OPERATIONS.iam_identity_provider_directory_user_list, { path: withQuery(`/identity-providers/${encodePathParam(trn)}/directory-users`, query), primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Every item of `iam.identity-provider.directory_user_list`, page after page, starting from `query`.
+   * Each page is one call with its own time budget and retries.
+   *
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+   * @param query The query of the first page; `limit` is the size of every page.
+   * @param options Call options of every page.
+   */
+  async *directoryUserListIter(trn: string, query?: IamIdentityProviderDirectoryUserListQuery, options?: CallOptions): AsyncGenerator<IamIdentityProviderDirectoryUserListResponse['page']['items'][number], void, undefined> {
+    let cursor = query?.cursor;
+    for (;;) {
+      const response = await this.directoryUserList(trn, { ...query, cursor }, options);
+      const page = response.page;
+      yield* page.items;
+      if (page.nextCursor == null) return;
+      cursor = page.nextCursor;
+    }
+  }
+
+  /**
    * List IdentityProvider resources
    *
    * List the tenant's reconciled IdentityProvider occurrences.
@@ -450,6 +590,42 @@ export class IamIdentityProviderResource {
    */
   read(trn: string, options?: CallOptions): Promise<IamIdentityProviderReadResponse> {
     return this.#engine.call<IamIdentityProviderReadResponse>(OPERATIONS.iam_identity_provider_read, { path: `/identity-providers/${encodePathParam(trn)}`, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * List IdentityProvider references
+   *
+   * List the access groups that name an identity provider, a page at a time; the provider cannot be deleted while one does
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
+   *
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+   * @param query The query, by wire names.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  referenceList(trn: string, query?: IamIdentityProviderReferenceListQuery, options?: CallOptions): Promise<IamIdentityProviderReferenceListResponse> {
+    return this.#engine.call<IamIdentityProviderReferenceListResponse>(OPERATIONS.iam_identity_provider_reference_list, { path: withQuery(`/identity-providers/${encodePathParam(trn)}/references`, query), primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Every item of `iam.identity-provider.reference_list`, page after page, starting from `query`.
+   * Each page is one call with its own time budget and retries.
+   *
+   * @param trn The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+   * @param query The query of the first page; `limit` is the size of every page.
+   * @param options Call options of every page.
+   */
+  async *referenceListIter(trn: string, query?: IamIdentityProviderReferenceListQuery, options?: CallOptions): AsyncGenerator<IamIdentityProviderReferenceListResponse['page']['items'][number], void, undefined> {
+    let cursor = query?.cursor;
+    for (;;) {
+      const response = await this.referenceList(trn, { ...query, cursor }, options);
+      const page = response.page;
+      yield* page.items;
+      if (page.nextCursor == null) return;
+      cursor = page.nextCursor;
+    }
   }
 
   /**
@@ -911,6 +1087,22 @@ export class IamTenantResource {
   rename(body: UpdateIamTenantDisplayNameRequest, options?: KeyedCallOptions): Promise<IamTenantRenameResponse> {
     return this.#engine.call<IamTenantRenameResponse>(OPERATIONS.iam_tenant_rename, { path: `/tenant/display-name`, body }, options);
   }
+
+  /**
+   * Set who may sign in with a password
+   *
+   * Set who may sign in to the tenant with a password
+   *
+   * Replay: repeating it has no further effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamSignInPolicyProviderSessionRequired`, `Auth_IamSignInPolicyPasswordAdministratorRequired`, `Product_CapabilityUnavailable`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  signInPolicyReplace(body: TenantSignInPolicy, options?: CallOptions): Promise<IamTenantSignInPolicyReplaceResponse> {
+    return this.#engine.call<IamTenantSignInPolicyReplaceResponse>(OPERATIONS.iam_tenant_sign_in_policy_replace, { path: `/tenant/sign-in-policy`, body }, options);
+  }
 }
 
 /** The `user` operations of the `iam` service. */
@@ -1031,7 +1223,7 @@ export class IamUserResource {
    * Create pending user
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_UserAlreadyExists`, `Auth_IamTenantRevisionConflict`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_UserAlreadyExists`, `Auth_IamTenantRevisionConflict`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`, `License_SsoMemberCapacityExceeded`.
    *
    * @param body The request body.
    * @param options Call options.
@@ -1143,6 +1335,22 @@ export class IamUserResource {
   }
 
   /**
+   * Start linking yourself to an external identity
+   *
+   * Start linking yourself to your account at an identity provider
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  currentExternalIdentityLinkStart(body: StartOwnExternalIdentityLinkRequest, options?: CallOptions): Promise<IamUserCurrentExternalIdentityLinkStartResponse> {
+    return this.#engine.call<IamUserCurrentExternalIdentityLinkStartResponse>(OPERATIONS.iam_user_current_external_identity_link_start, { path: `/users/current/external-identities/oidc/link`, body }, options);
+  }
+
+  /**
    * Read current IAM User
    *
    * Read the user you are signed in as
@@ -1180,7 +1388,7 @@ export class IamUserResource {
    * Enable user
    *
    * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`, `License_SsoMemberCapacityExceeded`.
    *
    * @param trn The user's TRN, such as trn:iam:tenant:test0001:user/alex
    * @param body The request body.

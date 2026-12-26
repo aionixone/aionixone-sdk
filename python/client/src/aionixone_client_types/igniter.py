@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
-    from .core import ExpectedOccurrence, OperationId, OperationReference, OperationUsing, ProviderChip, Timestamp
+    from .core import ExpectedOccurrence, OperationId, OperationReference, OperationUsing, ProviderChip, Timestamp, TraceId
     from .declarative import DispatchTarget, ResourceMetadata, TriggerSpec, WebhookSourceSpec
+    from .principal import Initiator
 
 
 type CronConcurrencyPolicy = Literal["forbid"] | Literal["allow"]
@@ -25,6 +26,29 @@ DeliveryAcknowledgeUnknownRequest = TypedDict("DeliveryAcknowledgeUnknownRequest
 
 DeliveryCancelRequest = TypedDict("DeliveryCancelRequest", {
     "reason": Required["str"],
+})
+
+DeliveryDetail = TypedDict("DeliveryDetail", {
+    "admittedAt": Required["Timestamp"],
+    "attemptCount": Required["int"],
+    "automaticRetryDeadline": Required["Timestamp"],
+    "error": NotRequired["DeliveryError | None"],
+    "id": Required["str"],
+    "initiator": NotRequired["Initiator | None"],
+    "nextAttemptAt": NotRequired["Timestamp | None"],
+    "payload": NotRequired["JsonValue"],
+    "redriveDeadline": Required["Timestamp"],
+    "resolutionReason": NotRequired["None | str"],
+    "resolvedAt": NotRequired["Timestamp | None"],
+    "retentionDueAt": NotRequired["Timestamp | None"],
+    "settledAt": NotRequired["Timestamp | None"],
+    "source": Required["DeliverySource"],
+    "sourceDedupUntil": NotRequired["Timestamp | None"],
+    "status": Required["DeliveryStatus"],
+    "target": Required["OperationReference"],
+    "targetReference": NotRequired["None | str"],
+    "traceId": Required["TraceId"],
+    "triggerTrn": Required["str"],
 })
 
 DeliveryError = TypedDict("DeliveryError", {

@@ -2,7 +2,7 @@
 
 import type { AccessRequirementSet, CollectionSort, OffsetPage, ProviderFilter, SearchTerm, TagSelector } from "@aionixone/client-types/core";
 import type { ResourceTrn } from "@aionixone/client-types/declarative";
-import type { DeliverySort, DeliverySource, DeliveryStatus, DeliveryView, PreviewScheduleResponse, TriggerHealth, TriggerInvokeResponse, TriggerResponse, TriggerValidateResponse, TriggerVariant, WebhookSourceResponse } from "@aionixone/client-types/igniter";
+import type { DeliveryDetail, DeliverySort, DeliverySource, DeliveryStatus, DeliveryView, PreviewScheduleResponse, TriggerHealth, TriggerInvokeResponse, TriggerResponse, TriggerValidateResponse, TriggerVariant, WebhookSourceResponse } from "@aionixone/client-types/igniter";
 
 /** The result of `igniter.delivery.cancel`. */
 export type IgniterDeliveryCancelResponse = DeliveryView;
@@ -63,7 +63,7 @@ export interface IgniterDeliveryListQuery {
 }
 
 /** The result of `igniter.delivery.read`. */
-export type IgniterDeliveryReadResponse = DeliveryView;
+export type IgniterDeliveryReadResponse = DeliveryDetail;
 
 /** The result of `igniter.delivery.redrive`. */
 export type IgniterDeliveryRedriveResponse = DeliveryView;

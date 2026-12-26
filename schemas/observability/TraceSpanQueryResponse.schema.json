@@ -46,8 +46,11 @@
   ],
   "$defs": {
     "contracts.core.TraceId": {
-      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
-      "type": "string"
+      "description": "The nonzero W3C trace ID shared by a request and its downstream work.",
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^0*[1-9a-f][0-9a-f]*$"
     },
     "contracts.core.TenantId": {
       "description": "An organization's tenant ID: 8 lowercase letters and digits, such as\n`test0001`, which names the organization in links, TRNs and on the command\nline. The platform gives it when the organization is created; it cannot be\nchosen.",
@@ -322,8 +325,11 @@
       "type": "object",
       "properties": {
         "message": {
-          "description": "What went wrong and what to do, up to 1024 bytes.",
-          "type": "string"
+          "description": "Safe, event-specific guidance. Without it, the read side can explain the code.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "stage": {
           "description": "Where it failed.",
@@ -331,7 +337,6 @@
         }
       },
       "required": [
-        "message",
         "stage"
       ]
     },
@@ -571,6 +576,11 @@
             "status",
             "error_code"
           ]
+        },
+        {
+          "description": "Stable user, service account or trigger UID, or the originating platform component.",
+          "type": "string",
+          "const": "initiator_id"
         },
         {
           "description": "Exact three-digit response code (100–599) on an HTTP completion log.",

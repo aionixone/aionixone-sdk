@@ -9,18 +9,26 @@ if TYPE_CHECKING:
     from .authn import TransportClass
     from .core import AionixService, ClusterId, ComponentId, DatabaseSlot, EphemeralAssignmentId, NodeId, ObservabilityBackendStatus, ObservabilityReadinessStatus, OperationId, RequestId, ResourceUid, RunId, TenantId, Timestamp, TraceId, Trn, WorkerService
     from .operation import StepflowExecutionMode
-    from .principal import PlatformProcessIdentity, Principal
+    from .principal import Initiator, PlatformProcessIdentity, Principal
     from .product import ProductCapabilityUnavailableDetails
     from .worker import WorkerRoleStatus, WorkerStatusReason
 
 
-AgentTurnTelemetryEvent = TypedDict("AgentTurnTelemetryEvent", {
+AgentTurnTelemetryEventStarted = TypedDict("AgentTurnTelemetryEventStarted", {
+    "event": Required["Literal[\"started\"]"],
+    "turnId": Required["str"],
+})
+
+AgentTurnTelemetryEventTerminal = TypedDict("AgentTurnTelemetryEventTerminal", {
     "durationMs": NotRequired["None | int"],
     "errorCode": NotRequired["None | str"],
+    "event": Required["Literal[\"terminal\"]"],
     "failure": NotRequired["PublicFailure | None"],
     "outcome": Required["AgentTurnTerminalOutcome"],
     "turnId": Required["str"],
 })
+
+type AgentTurnTelemetryEvent = AgentTurnTelemetryEventStarted | AgentTurnTelemetryEventTerminal
 
 type AgentTurnTerminalOutcome = Literal["completed", "failed", "interrupted", "cancelled"]
 
@@ -169,6 +177,7 @@ DiagnosticAttributesOperatorOnly = TypedDict("DiagnosticAttributesOperatorOnly",
     "aionix.error.message": NotRequired["None | str"],
     "aionix.execution.id": NotRequired["None | str"],
     "aionix.failure.stage": NotRequired["FailureStage | None"],
+    "aionix.initiator": NotRequired["Initiator | None"],
     "aionix.operation": NotRequired["OperationId | None"],
     "aionix.outcome": NotRequired["None | str"],
     "aionix.request.id": NotRequired["RequestId | None"],
@@ -194,6 +203,7 @@ DiagnosticAttributesTenantVisible = TypedDict("DiagnosticAttributesTenantVisible
     "aionix.error.message": NotRequired["None | str"],
     "aionix.execution.id": NotRequired["None | str"],
     "aionix.failure.stage": NotRequired["FailureStage | None"],
+    "aionix.initiator": NotRequired["Initiator | None"],
     "aionix.operation": NotRequired["OperationId | None"],
     "aionix.outcome": NotRequired["None | str"],
     "aionix.request.id": NotRequired["RequestId | None"],
@@ -225,6 +235,7 @@ EventAttributesOperatorOnly = TypedDict("EventAttributesOperatorOnly", {
     "aionix.execution.occurrence": NotRequired["LogExecutionOccurrence | None"],
     "aionix.execution.terminal": NotRequired["bool"],
     "aionix.failure.stage": NotRequired["FailureStage | None"],
+    "aionix.initiator": NotRequired["Initiator | None"],
     "aionix.operation": NotRequired["OperationId | None"],
     "aionix.outcome": NotRequired["None | str"],
     "aionix.request.id": NotRequired["RequestId | None"],
@@ -250,6 +261,7 @@ EventAttributesTenantVisible = TypedDict("EventAttributesTenantVisible", {
     "aionix.execution.occurrence": NotRequired["LogExecutionOccurrence | None"],
     "aionix.execution.terminal": NotRequired["bool"],
     "aionix.failure.stage": NotRequired["FailureStage | None"],
+    "aionix.initiator": NotRequired["Initiator | None"],
     "aionix.operation": NotRequired["OperationId | None"],
     "aionix.outcome": NotRequired["None | str"],
     "aionix.request.id": NotRequired["RequestId | None"],
@@ -271,6 +283,7 @@ EventTimelineQuery = TypedDict("EventTimelineQuery", {
     "eventType": NotRequired["None | str"],
     "eventTypes": NotRequired["list[str]"],
     "executionId": NotRequired["None | str"],
+    "executionRef": NotRequired["LogExecutionRef | None"],
     "limit": NotRequired["None | int"],
     "order": NotRequired["SortOrder | None"],
     "rangeRef": NotRequired["None | str"],
@@ -442,6 +455,14 @@ FunctionOutputAttributes = TypedDict("FunctionOutputAttributes", {
     "aionixfn.runtime": NotRequired["None | str"],
 })
 
+IgniterDeliveryDispositionDelivered = TypedDict("IgniterDeliveryDispositionDelivered", {
+    "disposition": Required["Literal[\"delivered\"]"],
+})
+
+IgniterDeliveryDispositionFiltered = TypedDict("IgniterDeliveryDispositionFiltered", {
+    "disposition": Required["Literal[\"filtered\"]"],
+})
+
 IgniterDeliveryDispositionRetryScheduled = TypedDict("IgniterDeliveryDispositionRetryScheduled", {
     "disposition": Required["Literal[\"retry_scheduled\"]"],
     "next_attempt_at": Required["Timestamp"],
@@ -455,7 +476,7 @@ IgniterDeliveryDispositionOutcomeUnknown = TypedDict("IgniterDeliveryDisposition
     "disposition": Required["Literal[\"outcome_unknown\"]"],
 })
 
-type IgniterDeliveryDisposition = IgniterDeliveryDispositionRetryScheduled | IgniterDeliveryDispositionDeadLetter | IgniterDeliveryDispositionOutcomeUnknown
+type IgniterDeliveryDisposition = IgniterDeliveryDispositionDelivered | IgniterDeliveryDispositionFiltered | IgniterDeliveryDispositionRetryScheduled | IgniterDeliveryDispositionDeadLetter | IgniterDeliveryDispositionOutcomeUnknown
 
 type IgniterIdempotencyTelemetryResult = Literal["cleanup_completed", "rejected"]
 
@@ -471,8 +492,8 @@ IgniterTelemetryEventDeliveryDispositionData = TypedDict("IgniterTelemetryEventD
     "delivery_id": Required["str"],
     "disposition": Required["IgniterDeliveryDisposition"],
     "duration_ms": NotRequired["None | int"],
-    "error_code": Required["str"],
-    "failure": Required["PublicFailure"],
+    "error_code": NotRequired["None | str"],
+    "failure": NotRequired["PublicFailure | None"],
     "target_operation_id": Required["OperationId"],
     "target_resource_ref": NotRequired["None | str"],
 })
@@ -991,7 +1012,7 @@ type ObservabilityQuerySource = Literal["local_files", "external_backend", "deri
 
 type ObservabilityRetentionClass = Literal["debug", "operational", "diagnostic", "analytical_rollup"]
 
-type ObservabilitySearchField = Literal["kind", "stream", "service", "component_id", "operation_id", "route", "resource_trn", "workload_id", "execution_id", "attempt_id", "worker_id", "slot_id", "runtime_id", "trace_id", "span_id", "request_id", "correlation_id", "event_type", "status", "error_code"] | Literal["http_status_code"]
+type ObservabilitySearchField = Literal["kind", "stream", "service", "component_id", "operation_id", "route", "resource_trn", "workload_id", "execution_id", "attempt_id", "worker_id", "slot_id", "runtime_id", "trace_id", "span_id", "request_id", "correlation_id", "event_type", "status", "error_code"] | Literal["initiator_id"] | Literal["http_status_code"]
 
 ObservabilitySearchFilter = TypedDict("ObservabilitySearchFilter", {
     "field": Required["ObservabilitySearchField"],
@@ -1388,7 +1409,7 @@ ProcessTelemetryEventWorkerRoleStopped = TypedDict("ProcessTelemetryEventWorkerR
 type ProcessTelemetryEvent = ProcessTelemetryEventStarted | ProcessTelemetryEventReady | ProcessTelemetryEventShutdownRequested | ProcessTelemetryEventShutdownCompleted | ProcessTelemetryEventStartupFailed | ProcessTelemetryEventWorkerRegistrationFailed | ProcessTelemetryEventSupervisorChildExited | ProcessTelemetryEventSupervisorRestartScheduled | ProcessTelemetryEventSupervisorRestartSpawnSucceeded | ProcessTelemetryEventSupervisorRestartSpawnFailed | ProcessTelemetryEventSupervisorRestartEscalated | ProcessTelemetryEventSupervisorChildStarted | ProcessTelemetryEventSupervisorChildReady | ProcessTelemetryEventWorkerRoleStarted | ProcessTelemetryEventWorkerRoleStopped
 
 PublicFailure = TypedDict("PublicFailure", {
-    "message": Required["str"],
+    "message": NotRequired["None | str"],
     "stage": Required["FailureStage"],
 })
 
@@ -1416,6 +1437,7 @@ StepflowFailureSummary = TypedDict("StepflowFailureSummary", {
     "error_code": NotRequired["None | str"],
     "failure": Required["PublicFailure"],
     "origin_event_id": NotRequired["None | str"],
+    "step_name": NotRequired["None | str"],
 })
 
 StepflowStepDecisionRetryScheduled = TypedDict("StepflowStepDecisionRetryScheduled", {

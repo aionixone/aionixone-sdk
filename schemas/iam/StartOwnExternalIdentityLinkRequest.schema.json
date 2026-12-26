@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/StartOwnExternalIdentityLinkRequest.schema.json",
+  "title": "contracts.iam.StartOwnExternalIdentityLinkRequest",
+  "description": "A User's request to link themselves to their account at an identity\nprovider, with the password they sign in with.",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "$ref": "#/$defs/contracts.iam.IamIdentityProviderRef"
+    },
+    "returnTarget": {
+      "$ref": "#/$defs/contracts.authn.OidcReturnTargetId"
+    },
+    "currentPassword": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "returnTarget",
+    "currentPassword"
+  ],
+  "$defs": {
+    "contracts.iam.IamIdentityProviderRef": {
+      "type": "string"
+    },
+    "contracts.authn.OidcReturnTargetId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    }
+  }
+}

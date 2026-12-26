@@ -127,8 +127,11 @@
       "format": "date-time"
     },
     "contracts.core.TraceId": {
-      "description": "The ID of a trace: the record of one request and the work it leads to across services. The platform starts one for a request, or continues the one a valid `traceparent` header names.",
-      "type": "string"
+      "description": "The nonzero W3C trace ID shared by a request and its downstream work.",
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^0*[1-9a-f][0-9a-f]*$"
     },
     "contracts.core.OperationId": {
       "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
@@ -185,6 +188,11 @@
             "status",
             "error_code"
           ]
+        },
+        {
+          "description": "Stable user, service account or trigger UID, or the originating platform component.",
+          "type": "string",
+          "const": "initiator_id"
         },
         {
           "description": "Exact three-digit response code (100–599) on an HTTP completion log.",

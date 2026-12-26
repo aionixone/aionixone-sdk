@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamDirectoryGroupPage.schema.json",
+  "title": "contracts.iam.IamDirectoryGroupPage",
+  "description": "One page of the groups an identity provider pushed, those it pushed first\ncoming first.",
+  "type": "object",
+  "properties": {
+    "identityProviderTrn": {
+      "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+    },
+    "identityProviderUid": {
+      "$ref": "#/$defs/contracts.core.ResourceUid"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.iam.IamDirectoryGroupView%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "identityProviderTrn",
+    "identityProviderUid",
+    "page"
+  ],
+  "$defs": {
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.ForwardCursorPage<contracts.iam.IamDirectoryGroupView>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.IamDirectoryGroupView"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.iam.IamDirectoryGroupView": {
+      "description": "One group an identity provider pushed. An access group takes in its\npeople by naming the provider and this display name.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The identifier the provider was given for the group.",
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "displayName": {
+          "description": "The group's `displayName`, as the provider wrote it.",
+          "type": "string"
+        },
+        "externalId": {
+          "description": "The group's `externalId`, as the provider wrote it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "memberCount": {
+          "description": "How many of the provider's people are in the group.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "createdAt": {
+          "description": "When the provider first pushed the group.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "displayName",
+        "memberCount",
+        "createdAt"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

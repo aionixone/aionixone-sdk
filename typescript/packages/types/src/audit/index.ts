@@ -614,6 +614,159 @@ export const AUDIT_ACTIVITY_CATALOG = [
   },
   {
     "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.authentication.oidc_callback_receive",
+    "activity": "Verify one normal or LocalAdmin IAM-owned human OIDC callback and return a typed HTTP 303 redirect",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_group_create",
+    "activity": "Take in one group an identity provider pushes over SCIM, with the people it pushed who are in it",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_group_delete",
+    "activity": "Remove one group an identity provider pushed over SCIM. The people who were in it stay",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_group_replace",
+    "activity": "Replace what an identity provider says over SCIM of one group it pushed: its name and who is in it",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_group_update",
+    "activity": "Change part of what an identity provider says over SCIM of one group it pushed: rename it, or put people in it and take them out",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_user_create",
+    "activity": "Take in one person an identity provider pushes over SCIM, giving them an account where their user ID is free",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_user_delete",
+    "activity": "Remove one person an identity provider pushed over SCIM. Their account is disabled and stays, for an administrator to manage",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_user_replace",
+    "activity": "Replace what an identity provider says over SCIM of one person it pushed. Their account follows: it is disabled or enabled with them, and created once their user ID is free",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.identity-provider.directory_sync_user_update",
+    "activity": "Change part of what an identity provider says over SCIM of one person it pushed. Their account follows: it is disabled or enabled with them, and created once their user ID is free",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
     "sourceOperation": "iam.local-admin.initialize_tenant_commit",
     "activity": "Commit a Tenant initialization ceremony and issue the initial administrator credential",
     "successResultLabel": "Succeeded",
@@ -716,6 +869,23 @@ export const AUDIT_ACTIVITY_CATALOG = [
   },
   {
     "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.tenant.sign_in_policy_replace",
+    "activity": "Set who may sign in to the tenant with a password",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
     "sourceOperation": "iam.user.activation_reissue",
     "activity": "Reissue user activation",
     "successResultLabel": "Succeeded",
@@ -801,6 +971,23 @@ export const AUDIT_ACTIVITY_CATALOG = [
   },
   {
     "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.user.current_external_identity_link_start",
+    "activity": "Start linking yourself to your account at an identity provider",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
     "sourceOperation": "iam.user.disable",
     "activity": "Disable user",
     "successResultLabel": "Succeeded",
@@ -820,6 +1007,40 @@ export const AUDIT_ACTIVITY_CATALOG = [
     "eventType": "iam.tenant.iam_committed",
     "sourceOperation": "iam.user.enable",
     "activity": "Enable user",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.user.external_identity_disable",
+    "activity": "Disable a user's link to an identity provider, for good",
+    "successResultLabel": "Succeeded",
+    "sourceDomain": {
+      "family": "service",
+      "namespace": "iam"
+    },
+    "sourceLabel": "IAM",
+    "resourceType": "tenant",
+    "factClass": "security_action",
+    "results": [
+      "success"
+    ],
+    "tenantQueryable": true
+  },
+  {
+    "eventType": "iam.tenant.iam_committed",
+    "sourceOperation": "iam.user.external_identity_link_start",
+    "activity": "Start linking a user to their account at an identity provider",
     "successResultLabel": "Succeeded",
     "sourceDomain": {
       "family": "service",

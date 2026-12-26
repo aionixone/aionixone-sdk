@@ -50,6 +50,28 @@ IAM_ACCESS_GROUP_LIST = OperationFacts(
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamTenantRevisionConflict"),
 )
 
+IAM_ACCESS_GROUP_MEMBER_LIST = OperationFacts(
+    operation_id="iam.access-group.member_list",
+    sdk_method=("iam", "access_group", "member_list"),
+    method="GET",
+    service_base_path="/api/iam",
+    path_template="/access-groups/{trn}/members",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="cursor", required=False, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamResourceNotFound", "Auth_IamTenantRevisionConflict"),
+)
+
 IAM_ACCESS_GROUP_READ = OperationFacts(
     operation_id="iam.access-group.read",
     sdk_method=("iam", "access_group", "read"),
@@ -253,6 +275,26 @@ IAM_AUTHENTICATION_PASSWORD_RESET_COMPLETE = OperationFacts(
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamAuthenticationProofInvalid", "Auth_IamPasswordPolicyViolation", "Internal_RateLimited", "Product_CapabilityUnavailable"),
 )
 
+IAM_AUTHENTICATION_SIGN_IN_POLICY_READ = OperationFacts(
+    operation_id="iam.authentication.sign_in_policy_read",
+    sdk_method=("iam", "authentication", "sign_in_policy_read"),
+    method="GET",
+    service_base_path="/api/iam",
+    path_template="/tenants/{tenant_id}/authentication/sign-in-policy",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="tenant_id", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_ServiceUnavailable", "Internal_SystemError"),
+)
+
 IAM_AUTHORIZATION_ACCESS_POLICY_TARGET_LIST = OperationFacts(
     operation_id="iam.authorization.access_policy_target_list",
     sdk_method=("iam", "authorization", "access_policy_target_list"),
@@ -294,6 +336,72 @@ IAM_IDENTITY_PROVIDER_CALLBACK_ENDPOINT_READ = OperationFacts(
     replay_window_seconds=None,
     parameters=(),
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict"),
+)
+
+IAM_IDENTITY_PROVIDER_DIRECTORY_ENDPOINT_READ = OperationFacts(
+    operation_id="iam.identity-provider.directory_endpoint_read",
+    sdk_method=("iam", "identity_provider", "directory_endpoint_read"),
+    method="GET",
+    service_base_path="/api/iam",
+    path_template="/identity-providers/{trn}/directory-endpoint",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamResourceNotFound", "Product_CapabilityUnavailable"),
+)
+
+IAM_IDENTITY_PROVIDER_DIRECTORY_GROUP_LIST = OperationFacts(
+    operation_id="iam.identity-provider.directory_group_list",
+    sdk_method=("iam", "identity_provider", "directory_group_list"),
+    method="GET",
+    service_base_path="/api/iam",
+    path_template="/identity-providers/{trn}/directory-groups",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="cursor", required=False, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="displayNamePrefix", required=False, type_id="contracts.core.PathPrefix"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamResourceNotFound", "Product_CapabilityUnavailable"),
+)
+
+IAM_IDENTITY_PROVIDER_DIRECTORY_USER_LIST = OperationFacts(
+    operation_id="iam.identity-provider.directory_user_list",
+    sdk_method=("iam", "identity_provider", "directory_user_list"),
+    method="GET",
+    service_base_path="/api/iam",
+    path_template="/identity-providers/{trn}/directory-users",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="cursor", required=False, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="userNamePrefix", required=False, type_id="contracts.core.PathPrefix"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamResourceNotFound", "Product_CapabilityUnavailable"),
 )
 
 IAM_IDENTITY_PROVIDER_LIST = OperationFacts(
@@ -339,6 +447,28 @@ IAM_IDENTITY_PROVIDER_READ = OperationFacts(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamResourceNotFound"),
+)
+
+IAM_IDENTITY_PROVIDER_REFERENCE_LIST = OperationFacts(
+    operation_id="iam.identity-provider.reference_list",
+    sdk_method=("iam", "identity_provider", "reference_list"),
+    method="GET",
+    service_base_path="/api/iam",
+    path_template="/identity-providers/{trn}/references",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="cursor", required=False, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamResourceNotFound", "Auth_IamTenantRevisionConflict"),
 )
 
 IAM_IDENTITY_PROVIDER_SECRET_REPLACE = OperationFacts(
@@ -728,6 +858,24 @@ IAM_TENANT_RENAME = OperationFacts(
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Internal_IdempotencyKeyReused"),
 )
 
+IAM_TENANT_SIGN_IN_POLICY_REPLACE = OperationFacts(
+    operation_id="iam.tenant.sign_in_policy_replace",
+    sdk_method=("iam", "tenant", "sign_in_policy_replace"),
+    method="POST",
+    service_base_path="/api/iam",
+    path_template="/tenant/sign-in-policy",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamSignInPolicyProviderSessionRequired", "Auth_IamSignInPolicyPasswordAdministratorRequired", "Product_CapabilityUnavailable"),
+)
+
 IAM_USER_ACCESS_GRANT_LIST = OperationFacts(
     operation_id="iam.user.access_grant_list",
     sdk_method=("iam", "user", "access_grant_list"),
@@ -845,7 +993,7 @@ IAM_USER_CREATE = OperationFacts(
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserAlreadyExists", "Auth_IamTenantRevisionConflict", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_UserAlreadyExists", "Auth_IamTenantRevisionConflict", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded", "License_SsoMemberCapacityExceeded"),
 )
 
 IAM_USER_CREDENTIAL_REVOKE = OperationFacts(
@@ -932,6 +1080,24 @@ IAM_USER_CURRENT_CLIENT_AUTHORIZATION_REVOKE = OperationFacts(
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Auth_IamResourceNotFound"),
 )
 
+IAM_USER_CURRENT_EXTERNAL_IDENTITY_LINK_START = OperationFacts(
+    operation_id="iam.user.current_external_identity_link_start",
+    sdk_method=("iam", "user", "current_external_identity_link_start"),
+    method="POST",
+    service_base_path="/api/iam",
+    path_template="/users/current/external-identities/oidc/link",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamResourceNotFound", "Auth_IamAuthenticationProofInvalid", "Internal_RateLimited", "Product_CapabilityUnavailable"),
+)
+
 IAM_USER_CURRENT_READ = OperationFacts(
     operation_id="iam.user.current_read",
     sdk_method=("iam", "user", "current_read"),
@@ -987,7 +1153,7 @@ IAM_USER_ENABLE = OperationFacts(
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_Conflict", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "Auth_IamUserStateConflict", "Auth_IamLastHumanAdmin", "Auth_IamTenantRevisionConflict", "Internal_PreconditionFailed", "Internal_IdempotencyKeyReused", "Product_CapabilityUnavailable", "License_UserCapacityExceeded", "License_SsoMemberCapacityExceeded"),
 )
 
 IAM_USER_EXTERNAL_IDENTITY_DISABLE = OperationFacts(
@@ -1196,6 +1362,7 @@ IAM_USER_RETIRE = OperationFacts(
 OPERATIONS = (
     IAM_ACCESS_GROUP_ACCESS_GRANT_LIST,
     IAM_ACCESS_GROUP_LIST,
+    IAM_ACCESS_GROUP_MEMBER_LIST,
     IAM_ACCESS_GROUP_READ,
     IAM_ACCESS_GROUP_REFERENCE_LIST,
     IAM_ACCESS_POLICY_LIST,
@@ -1206,10 +1373,15 @@ OPERATIONS = (
     IAM_AUTHENTICATION_PASSWORD_LOGIN,
     IAM_AUTHENTICATION_PASSWORD_POLICY_READ,
     IAM_AUTHENTICATION_PASSWORD_RESET_COMPLETE,
+    IAM_AUTHENTICATION_SIGN_IN_POLICY_READ,
     IAM_AUTHORIZATION_ACCESS_POLICY_TARGET_LIST,
     IAM_IDENTITY_PROVIDER_CALLBACK_ENDPOINT_READ,
+    IAM_IDENTITY_PROVIDER_DIRECTORY_ENDPOINT_READ,
+    IAM_IDENTITY_PROVIDER_DIRECTORY_GROUP_LIST,
+    IAM_IDENTITY_PROVIDER_DIRECTORY_USER_LIST,
     IAM_IDENTITY_PROVIDER_LIST,
     IAM_IDENTITY_PROVIDER_READ,
+    IAM_IDENTITY_PROVIDER_REFERENCE_LIST,
     IAM_IDENTITY_PROVIDER_SECRET_REPLACE,
     IAM_IDENTITY_PROVIDER_SECRET_REVOKE,
     IAM_ROLE_BINDING_LIST,
@@ -1229,6 +1401,7 @@ OPERATIONS = (
     IAM_TENANT_AUTHORIZATION_EXPLAIN,
     IAM_TENANT_IAM_STATUS_READ,
     IAM_TENANT_RENAME,
+    IAM_TENANT_SIGN_IN_POLICY_REPLACE,
     IAM_USER_ACCESS_GRANT_LIST,
     IAM_USER_ACTIVATE,
     IAM_USER_ACTIVATION_REISSUE,
@@ -1239,6 +1412,7 @@ OPERATIONS = (
     IAM_USER_CURRENT_ACCESS_GRANT_LIST,
     IAM_USER_CURRENT_CLIENT_AUTHORIZATION_LIST,
     IAM_USER_CURRENT_CLIENT_AUTHORIZATION_REVOKE,
+    IAM_USER_CURRENT_EXTERNAL_IDENTITY_LINK_START,
     IAM_USER_CURRENT_READ,
     IAM_USER_DISABLE,
     IAM_USER_ENABLE,

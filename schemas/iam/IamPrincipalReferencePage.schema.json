@@ -152,7 +152,7 @@
       ]
     },
     "contracts.iam.IamPrincipalReferenceView": {
-      "description": "One resource that names the principal: the resource, the field that names\nit, and how. A user cannot be retired while a resource names it; a service\naccount or access group can be deleted all the same.",
+      "description": "One resource that names the principal or identity provider: the resource,\nthe field that names it, and how. A user cannot be retired and an identity\nprovider cannot be deleted while a resource names it; a service account or\naccess group can be deleted all the same.",
       "type": "object",
       "properties": {
         "ownerTrn": {

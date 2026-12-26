@@ -8,10 +8,11 @@ if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
     from .authn import ExactResourceOccurrence
     from .authz import RuntimeServiceAccountTrn
-    from .core import CappedCount, DurableInvocationPayloadRef, ExecutionName, ExpectedOccurrence, IdempotencyKey, OperationCall, OperationId, OperationReference, OperationUsing, ProviderChip, RequestId, ServiceError, Timestamp, ViewPage, ViewPageRequest
+    from .core import CappedCount, DurableInvocationPayloadRef, ExecutionName, ExpectedOccurrence, IdempotencyKey, OperationCall, OperationId, OperationReference, OperationUsing, ProviderChip, RequestId, ServiceError, Timestamp, TraceId, ViewPage, ViewPageRequest
     from .declarative import ResourceMetadata, VersionTrn, WorkflowSpec
     from .governance import StatisticsRetention, StatisticsWindow
     from .operation import StepflowExecutionMode, StepflowTaskCompletion
+    from .principal import Initiator
 
 
 ActiveExecutionCounts = TypedDict("ActiveExecutionCounts", {
@@ -143,6 +144,7 @@ ExecutionCancellationRequestedPayload = TypedDict("ExecutionCancellationRequeste
 })
 
 ExecutionCancellationRequesterRequest = TypedDict("ExecutionCancellationRequesterRequest", {
+    "initiator": Required["Initiator"],
     "requestId": Required["RequestId"],
     "type": Required["Literal[\"request\"]"],
 })
@@ -1114,6 +1116,7 @@ ExecutionInspectorValueNotProduced = TypedDict("ExecutionInspectorValueNotProduc
 type ExecutionInspectorValue = ExecutionInspectorValueFull | ExecutionInspectorValueRedacted | ExecutionInspectorValueUnavailableByPolicy | ExecutionInspectorValueNotProduced
 
 ExecutionRedrivenPayload = TypedDict("ExecutionRedrivenPayload", {
+    "initiator": Required["Initiator"],
     "reason": NotRequired["None | str"],
     "redriveCount": Required["int"],
     "requestId": Required["RequestId"],
@@ -1128,12 +1131,14 @@ ExecutionResponse = TypedDict("ExecutionResponse", {
     "definitionDigest": Required["str"],
     "executionId": Required["str"],
     "failure": NotRequired["StepflowFailure | None"],
+    "initiator": NotRequired["Initiator | None"],
     "parentInvocation": NotRequired["TaskParentInvocation | None"],
     "redriveCount": Required["int"],
     "result": NotRequired["JsonValue"],
     "startTime": Required["Timestamp"],
     "status": Required["ExecutionStatus"],
     "tenant": Required["str"],
+    "traceId": Required["TraceId"],
     "trn": Required["str"],
     "workflowName": Required["str"],
     "workflowTrn": Required["str"],
@@ -1596,6 +1601,7 @@ SignalWaitRegisteredPayload = TypedDict("SignalWaitRegisteredPayload", {
 })
 
 SignalWaitSatisfiedPayload = TypedDict("SignalWaitSatisfiedPayload", {
+    "initiator": Required["Initiator"],
     "payload": Required["ExecutionHistoryValueSource"],
     "signalId": Required["str"],
 })

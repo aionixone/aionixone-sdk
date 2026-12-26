@@ -193,6 +193,71 @@ class IamAccessGroupResource:
             if cursor is None:
                 return
 
+    def member_list(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        timeout: float | None = None,
+    ) -> _types_iam.IamAccessGroupMemberPage:
+        """List AccessGroup members
+
+        List the members of an access group and why each is one, a page at a time
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
+
+        Args:
+            trn: The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_iam.IamAccessGroupMemberPage", self._engine.call(
+            _catalog.IAM_ACCESS_GROUP_MEMBER_LIST,
+            path={"trn": trn},
+            query={"limit": limit, "cursor": cursor},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def member_list_iter(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[_types_iam.IamAccessGroupMemberView]:
+        """Every item of `iam.access-group.member_list`, page after page, starting from the query given; `limit` is the size of every page.
+
+        Each page is one call with its own time budget and retries.
+
+        Args:
+            trn: The access group's TRN, such as trn:iam:tenant:test0001:access-group/orders/team
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            timeout: The time budget of each page's call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        while True:
+            _page = self.member_list(trn, limit=limit, cursor=cursor, timeout=timeout)["page"]
+            yield from _page["items"]
+            cursor = _page.get("nextCursor")
+            if cursor is None:
+                return
+
     def read(
         self,
         trn: str,
@@ -589,6 +654,35 @@ class IamAuthenticationResource:
             timeout=timeout,
         ))
 
+    def sign_in_policy_read(
+        self,
+        tenant_id: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_iam.TenantSignInPolicy:
+        """Read who may sign in with a password
+
+        Read who may sign in to a tenant with a password
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_ServiceUnavailable`, `Internal_SystemError`.
+
+        Args:
+            tenant_id: The ID of the tenant the user belongs to, such as test0001
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_iam.TenantSignInPolicy", self._engine.call(
+            _catalog.IAM_AUTHENTICATION_SIGN_IN_POLICY_READ,
+            path={"tenant_id": tenant_id},
+            query={},
+            body=None,
+            timeout=timeout,
+        ))
+
 
 class IamAuthorizationResource:
     """The `authorization` operations of the `iam` service."""
@@ -707,6 +801,178 @@ class IamIdentityProviderResource:
             timeout=timeout,
         ))
 
+    def directory_endpoint_read(
+        self,
+        trn: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_iam.IdentityProviderDirectoryEndpointResponse:
+        """Read what an IdentityProvider is given to push with
+
+        Read what an identity provider is given to push its people and groups with: the SCIM base URL, and the permission its service account needs with a name for that account and its access policy
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_iam.IdentityProviderDirectoryEndpointResponse", self._engine.call(
+            _catalog.IAM_IDENTITY_PROVIDER_DIRECTORY_ENDPOINT_READ,
+            path={"trn": trn},
+            query={},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def directory_group_list(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        display_name_prefix: _types_core.PathPrefix | None = None,
+        timeout: float | None = None,
+    ) -> _types_iam.IamDirectoryGroupPage:
+        """List the groups an IdentityProvider pushed
+
+        List the groups an identity provider pushed over SCIM, a page at a time; an access group takes in a group's people by naming it
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            display_name_prefix: Only groups whose `displayName` starts with this, without regard
+                to case.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_iam.IamDirectoryGroupPage", self._engine.call(
+            _catalog.IAM_IDENTITY_PROVIDER_DIRECTORY_GROUP_LIST,
+            path={"trn": trn},
+            query={"limit": limit, "cursor": cursor, "displayNamePrefix": display_name_prefix},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def directory_group_list_iter(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        display_name_prefix: _types_core.PathPrefix | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[_types_iam.IamDirectoryGroupView]:
+        """Every item of `iam.identity-provider.directory_group_list`, page after page, starting from the query given; `limit` is the size of every page.
+
+        Each page is one call with its own time budget and retries.
+
+        Args:
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            display_name_prefix: Only groups whose `displayName` starts with this, without regard
+                to case.
+            timeout: The time budget of each page's call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        while True:
+            _page = self.directory_group_list(trn, limit=limit, cursor=cursor, display_name_prefix=display_name_prefix, timeout=timeout)["page"]
+            yield from _page["items"]
+            cursor = _page.get("nextCursor")
+            if cursor is None:
+                return
+
+    def directory_user_list(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        user_name_prefix: _types_core.PathPrefix | None = None,
+        timeout: float | None = None,
+    ) -> _types_iam.IamDirectoryUserPage:
+        """List the people an IdentityProvider pushed
+
+        List the people an identity provider pushed over SCIM, a page at a time, each with whether they have a user and have signed in to it
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            user_name_prefix: Only people whose `userName` starts with this, without regard to
+                case.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_iam.IamDirectoryUserPage", self._engine.call(
+            _catalog.IAM_IDENTITY_PROVIDER_DIRECTORY_USER_LIST,
+            path={"trn": trn},
+            query={"limit": limit, "cursor": cursor, "userNamePrefix": user_name_prefix},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def directory_user_list_iter(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        user_name_prefix: _types_core.PathPrefix | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[_types_iam.IamDirectoryUserView]:
+        """Every item of `iam.identity-provider.directory_user_list`, page after page, starting from the query given; `limit` is the size of every page.
+
+        Each page is one call with its own time budget and retries.
+
+        Args:
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            user_name_prefix: Only people whose `userName` starts with this, without regard to
+                case.
+            timeout: The time budget of each page's call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        while True:
+            _page = self.directory_user_list(trn, limit=limit, cursor=cursor, user_name_prefix=user_name_prefix, timeout=timeout)["page"]
+            yield from _page["items"]
+            cursor = _page.get("nextCursor")
+            if cursor is None:
+                return
+
     def list(
         self,
         *,
@@ -810,6 +1076,71 @@ class IamIdentityProviderResource:
             primary_resource_trn=trn,
             timeout=timeout,
         ))
+
+    def reference_list(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        timeout: float | None = None,
+    ) -> _types_iam.IamIdentityProviderReferencePage:
+        """List IdentityProvider references
+
+        List the access groups that name an identity provider, a page at a time; the provider cannot be deleted while one does
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Auth_IamResourceNotFound`, `Auth_IamTenantRevisionConflict`.
+
+        Args:
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_iam.IamIdentityProviderReferencePage", self._engine.call(
+            _catalog.IAM_IDENTITY_PROVIDER_REFERENCE_LIST,
+            path={"trn": trn},
+            query={"limit": limit, "cursor": cursor},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def reference_list_iter(
+        self,
+        trn: str,
+        /,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[_types_iam.IamPrincipalReferenceView]:
+        """Every item of `iam.identity-provider.reference_list`, page after page, starting from the query given; `limit` is the size of every page.
+
+        Each page is one call with its own time budget and retries.
+
+        Args:
+            trn: The identity provider's TRN, such as trn:iam:tenant:test0001:identity-provider/workforce
+            limit: How many rows to return: 1 to 200; 50 when omitted.
+            cursor: Where to go on from: the previous page's `nextCursor`. Omit it
+                for the first page.
+            timeout: The time budget of each page's call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        while True:
+            _page = self.reference_list(trn, limit=limit, cursor=cursor, timeout=timeout)["page"]
+            yield from _page["items"]
+            cursor = _page.get("nextCursor")
+            if cursor is None:
+                return
 
     def secret_replace(
         self,
@@ -1638,6 +1969,35 @@ class IamTenantResource:
             idempotency_key=idempotency_key,
         ))
 
+    def sign_in_policy_replace(
+        self,
+        body: _types_iam.TenantSignInPolicy,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_iam.TenantSignInPolicyMutationResponse:
+        """Set who may sign in with a password
+
+        Set who may sign in to the tenant with a password
+
+        Replay: repeating it has no further effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamSignInPolicyProviderSessionRequired`, `Auth_IamSignInPolicyPasswordAdministratorRequired`, `Product_CapabilityUnavailable`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_iam.TenantSignInPolicyMutationResponse", self._engine.call(
+            _catalog.IAM_TENANT_SIGN_IN_POLICY_REPLACE,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
 
 class IamUserResource:
     """The `user` operations of the `iam` service."""
@@ -1848,7 +2208,7 @@ class IamUserResource:
         Create pending user
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_UserAlreadyExists`, `Auth_IamTenantRevisionConflict`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_UserAlreadyExists`, `Auth_IamTenantRevisionConflict`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`, `License_SsoMemberCapacityExceeded`.
 
         Args:
             body: The request body.
@@ -2048,6 +2408,35 @@ class IamUserResource:
             timeout=timeout,
         ))
 
+    def current_external_identity_link_start(
+        self,
+        body: _types_iam.StartOwnExternalIdentityLinkRequest,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_authn.OidcAuthorizationStartResponse:
+        """Start linking yourself to an external identity
+
+        Start linking yourself to your account at an identity provider
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamResourceNotFound`, `Auth_IamAuthenticationProofInvalid`, `Internal_RateLimited`, `Product_CapabilityUnavailable`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_authn.OidcAuthorizationStartResponse", self._engine.call(
+            _catalog.IAM_USER_CURRENT_EXTERNAL_IDENTITY_LINK_START,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
     def current_read(
         self,
         *,
@@ -2119,7 +2508,7 @@ class IamUserResource:
         Enable user
 
         Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_Conflict`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Auth_IamUserStateConflict`, `Auth_IamLastHumanAdmin`, `Auth_IamTenantRevisionConflict`, `Internal_PreconditionFailed`, `Internal_IdempotencyKeyReused`, `Product_CapabilityUnavailable`, `License_UserCapacityExceeded`, `License_SsoMemberCapacityExceeded`.
 
         Args:
             trn: The user's TRN, such as trn:iam:tenant:test0001:user/alex

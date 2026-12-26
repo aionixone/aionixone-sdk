@@ -8,6 +8,13 @@
     "observedIamRevision": {
       "$ref": "#/$defs/contracts.authz.IdentityStateRevision"
     },
+    "availableActions": {
+      "description": "Tenant-level user operations authorized for the caller, independent of the rows on this page.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.core.OperationId"
+      }
+    },
     "page": {
       "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.iam.IamManagedUserSummary%3E"
     }
@@ -15,6 +22,7 @@
   "additionalProperties": false,
   "required": [
     "observedIamRevision",
+    "availableActions",
     "page"
   ],
   "$defs": {
@@ -22,6 +30,10 @@
       "type": "integer",
       "format": "uint64",
       "minimum": 1
+    },
+    "contracts.core.OperationId": {
+      "description": "An operation's ID: its service, the kind of resource or area it acts on,\nand its action, separated by dots, such as `paramstore.param.value_read`.",
+      "type": "string"
     },
     "contracts.core.ForwardCursorPage<contracts.iam.IamManagedUserSummary>": {
       "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
@@ -133,6 +145,17 @@
           "format": "uint64",
           "minimum": 0
         },
+        "directory": {
+          "description": "The directory that manages the user, when one does.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.iam.IamUserDirectorySummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "hasUsableAuthenticator": {
           "description": "Whether the user has any way to sign in.",
           "type": "boolean"
@@ -142,6 +165,7 @@
       "required": [
         "password",
         "activeExternalIdentityCount",
+        "directory",
         "hasUsableAuthenticator"
       ]
     },
@@ -156,6 +180,24 @@
       "additionalProperties": false,
       "required": [
         "updatedAt"
+      ]
+    },
+    "contracts.iam.IamUserDirectorySummary": {
+      "description": "The identity provider whose directory decides whether the user is\nenabled: it pushed the person the user stands for, and it still syncs.",
+      "type": "object",
+      "properties": {
+        "identityProviderTrn": {
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "active": {
+          "description": "Whether the directory has the person active. Someone it has active\nsigns in through the identity provider even before they are linked\nto their account there: the first sign-in links them.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "identityProviderTrn",
+        "active"
       ]
     }
   }

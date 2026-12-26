@@ -193,6 +193,17 @@
         "assuranceAcrValues": {
           "description": "The provider's `acr` values that reach `requiredAssurance`, when that\nis above `aal1`.",
           "$ref": "#/$defs/contracts.authn.OidcAcrValues"
+        },
+        "condition": {
+          "description": "Which of the provider's accounts may sign in: one `{% ... %}`\nexpression over the ID token's `claims` that must be `true`, for\nexample `{% claims.hd = 'example.com' %}`. An account it is not `true`\nfor can neither sign in nor be linked. Without it, every account the\nprovider signs in is accepted.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.authn.OidcSignInCondition"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -214,6 +225,11 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 256
+    },
+    "contracts.authn.OidcSignInCondition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
     },
     "contracts.authn.AssuranceLevel": {
       "description": "Internal ordered assurance result. External `acr` strings never enter it.",

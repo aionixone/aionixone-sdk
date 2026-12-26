@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
     from .connector import ContentEncoding
-    from .core import DurableInvocationHandle, DurableInvocationPayloadRef, DurableInvocationStatus, ExpectedOccurrence, OperationUsing, ProviderChip, Timestamp, ToolContractSpec
+    from .core import DurableInvocationHandle, DurableInvocationPayloadRef, DurableInvocationStatus, ExpectedOccurrence, OperationUsing, ProviderChip, Timestamp, ToolContractSpec, TraceId
     from .declarative import ActionSpec, ConnectionSpec, McpSourceSpec, ResourceMetadata, VersionTrn
+    from .principal import Initiator
 
 
 ActionListItem = TypedDict("ActionListItem", {
@@ -133,10 +134,12 @@ ExecutionView = TypedDict("ExecutionView", {
     "completedAt": NotRequired["Timestamp | None"],
     "error": NotRequired["DurableInvocationPayloadRef | None"],
     "handle": Required["DurableInvocationHandle"],
+    "initiator": NotRequired["Initiator | None"],
     "input": Required["DurableInvocationPayloadRef"],
     "output": NotRequired["DurableInvocationPayloadRef | None"],
     "resultAvailableUntil": NotRequired["Timestamp | None"],
     "status": Required["DurableInvocationStatus"],
+    "traceId": Required["TraceId"],
     "updatedAt": Required["Timestamp"],
 })
 

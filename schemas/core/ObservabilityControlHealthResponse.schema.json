@@ -225,6 +225,11 @@
           ]
         },
         {
+          "description": "Stable user, service account or trigger UID, or the originating platform component.",
+          "type": "string",
+          "const": "initiator_id"
+        },
+        {
           "description": "Exact three-digit response code (100–599) on an HTTP completion log.",
           "type": "string",
           "const": "http_status_code"

@@ -47,6 +47,7 @@ export type { AgentThreadExecutionBindingInput } from "@aionixone/client-types/a
 export type { AgentToolFigures } from "@aionixone/client-types/agent";
 export type { AgentToolStatisticsResponse } from "@aionixone/client-types/agent";
 export type { AgentTurnCounts } from "@aionixone/client-types/agent";
+export type { AgentTurnDetail } from "@aionixone/client-types/agent";
 export type { AgentTurnExecutionStatus } from "@aionixone/client-types/agent";
 export type { AgentTurnFigures } from "@aionixone/client-types/agent";
 export type { AgentTurnRuntimeFacts } from "@aionixone/client-types/agent";

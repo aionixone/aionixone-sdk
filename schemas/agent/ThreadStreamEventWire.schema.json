@@ -2407,11 +2407,14 @@
           ]
         },
         {
-          "description": "A person's decision on a tool call.",
+          "description": "The decision that resolved a tool wait and the origin of that command.",
           "type": "object",
           "properties": {
             "approvalId": {
               "type": "string"
+            },
+            "initiator": {
+              "$ref": "#/$defs/contracts.principal.Initiator"
             },
             "decision": {
               "type": "string"
@@ -2434,6 +2437,7 @@
           "required": [
             "kind",
             "approvalId",
+            "initiator",
             "decision"
           ]
         },
@@ -3009,6 +3013,113 @@
         "completed",
         "not_applied"
       ]
+    },
+    "contracts.principal.Initiator": {
+      "description": "Public attribution at admission. The id selects an occurrence even if its name is reused.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "name": {
+              "$ref": "#/$defs/contracts.core.UserId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "user"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "name"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "name": {
+              "$ref": "#/$defs/contracts.core.ServiceAccountId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "service_account"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "name"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "trn": {
+              "$ref": "#/$defs/contracts.core.Trn"
+            },
+            "kind": {
+              "type": "string",
+              "const": "trigger"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "trn"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/contracts.core.ComponentId"
+            },
+            "kind": {
+              "type": "string",
+              "const": "platform"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ]
+        }
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.core.ServiceAccountId": {
+      "description": "The ID of a service account: its name, such as `orders/runner`.",
+      "type": "string"
+    },
+    "contracts.core.Trn": {
+      "description": "A TRN: the name of one resource, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`.\n\nIt reads `trn:<service>:<tenant or system>:<owner>:<kind>/<name>`. An\norganization's resources have `tenant` and the organization's tenant ID;\nresources that come with the product have `system` and `global`. A TRN\nthat names one version of a resource ends in `:<version>`, such as `:v3`.",
+      "type": "string"
+    },
+    "contracts.core.ComponentId": {
+      "description": "The ID of a part of the platform that does work, such as `control-api` or\n`stepflow.worker.execute`.",
+      "type": "string"
     },
     "contracts.core.RequestUserInputQuestion": {
       "description": "One question the model asks a person during a Turn. The Turn waits until\nit is answered.",

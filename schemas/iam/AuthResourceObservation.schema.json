@@ -292,7 +292,7 @@
               "$ref": "#/$defs/contracts.declarative.ResourceMetadata"
             },
             "spec": {
-              "$ref": "#/$defs/contracts.authn.OidcProviderSpec"
+              "$ref": "#/$defs/contracts.iam.IdentityProviderSpec"
             }
           },
           "required": [
@@ -383,7 +383,7 @@
       "type": "object",
       "properties": {
         "members": {
-          "description": "The users and service accounts in the group. Each has to exist when\nthe group is applied.",
+          "description": "Who is in the group: the users and service accounts it names, every\nuser linked to an account at an identity provider it names, and\nevery user who stands for a person in a directory group it names.\nEach user, service account and identity provider named has to exist\nwhen the group is applied; a directory group does not.",
           "$ref": "#/$defs/contracts.iam.PrincipalSet"
         }
       },
@@ -393,7 +393,7 @@
       ]
     },
     "contracts.iam.PrincipalSet": {
-      "description": "The members of an access group: users and service accounts, each named\nby its TRN, up to 1024 in all.",
+      "description": "The members of an access group: the users and service accounts it names,\nevery user linked to an account at one of the identity providers it\nnames, and every user who stands for a person in one of the directory\ngroups it names. Up to 1024 names in all.",
       "type": "object",
       "properties": {
         "users": {
@@ -409,8 +409,42 @@
           "items": {
             "$ref": "#/$defs/contracts.declarative.ResourceTrn"
           }
+        },
+        "identityProviders": {
+          "description": "Identity providers, such as\n`trn:iam:tenant:test0001:identity-provider/workforce`. Every user\nlinked to an account at one of them is a member while the provider is\nenabled.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        },
+        "directoryGroups": {
+          "description": "Groups an identity provider pushes. Every active user who stands for\na person in one of them is a member while the provider is enabled\nand syncs its directory. A group the provider has not pushed, or no\nlonger has under that name, brings nobody.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.DirectoryGroupReference"
+          }
         }
       }
+    },
+    "contracts.iam.DirectoryGroupReference": {
+      "description": "One of the groups an identity provider pushes, named by the provider and\nby the name the provider has for the group.",
+      "type": "object",
+      "properties": {
+        "identityProviderRef": {
+          "description": "The identity provider, such as\n`trn:iam:tenant:test0001:identity-provider/workforce`.",
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "displayName": {
+          "description": "The group's display name at the provider, such as `Engineering`. It\nis kept as written and compared without regard to case.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "identityProviderRef",
+        "displayName"
+      ]
     },
     "contracts.iam.RoleBindingSpec": {
       "description": "What a role binding declares: one role, and who holds it.",
@@ -544,8 +578,8 @@
       "description": "A target of a policy statement. `*` covers every resource the statement's operations can act on. A TRN, such as `trn:paramstore:tenant:test0001:param/orders/currency`, covers that resource. A TRN that ends in `*` covers every resource whose name starts with what comes before the `*`: `param/orders/*` covers `orders/currency` and `orders/shipping/eu` but not `orders`, which needs a target of its own, and `param/orders*` also covers `orders-old`. The `*` comes once, last, after the resource type and `/`. A TRN with a version, such as `:v2`, is refused. Write a `*` that is part of a name as `%2A`; every other character stands for itself.",
       "type": "string"
     },
-    "contracts.authn.OidcProviderSpec": {
-      "description": "What an identity provider declares: an OpenID Connect provider that\npeople sign in through.",
+    "contracts.iam.IdentityProviderSpec": {
+      "description": "What an organization's identity provider declares: the OpenID Connect\nprovider people sign in through, and how its people come to have users.",
       "type": "object",
       "properties": {
         "issuer": {
@@ -582,6 +616,17 @@
         "enabled": {
           "description": "Whether the provider is offered at sign-in.",
           "type": "boolean"
+        },
+        "provisioning": {
+          "description": "Omit it to create no users and accept no pushed ones: only people an\nadministrator has linked, or who linked themselves, sign in.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.iam.IdentityProviderProvisioning"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -657,6 +702,17 @@
         "assuranceAcrValues": {
           "description": "The provider's `acr` values that reach `requiredAssurance`, when that\nis above `aal1`.",
           "$ref": "#/$defs/contracts.authn.OidcAcrValues"
+        },
+        "condition": {
+          "description": "Which of the provider's accounts may sign in: one `{% ... %}`\nexpression over the ID token's `claims` that must be `true`, for\nexample `{% claims.hd = 'example.com' %}`. An account it is not `true`\nfor can neither sign in nor be linked. Without it, every account the\nprovider signs in is accepted.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.authn.OidcSignInCondition"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -678,6 +734,11 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 256
+    },
+    "contracts.authn.OidcSignInCondition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
     },
     "contracts.authn.AssuranceLevel": {
       "description": "Internal ordered assurance result. External `acr` strings never enter it.",
@@ -703,6 +764,76 @@
         "browser",
         "cli_pkce"
       ]
+    },
+    "contracts.iam.IdentityProviderProvisioning": {
+      "description": "How people of the provider come to have users: whether a person who signs\nin without ever having been linked to a user is given one, and whether\nthe provider pushes its people ahead of their signing in.",
+      "type": "object",
+      "properties": {
+        "createAtFirstSignIn": {
+          "description": "`true` creates an active user, with no password, for a person whose\naccount at the provider was never linked to one; `false` refuses them.",
+          "type": "boolean"
+        },
+        "userId": {
+          "description": "The new user's ID, as a `{% ... %}` expression over the ID token's\n`claims`, such as `{% $substringBefore(claims.email, '@') %}`.\nRequired when `createAtFirstSignIn` is `true` and not written\notherwise. A sign-in whose result is not a valid user ID, or is the\nID of a user there already is, is refused.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.iam.ProvisionedUserId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "directorySync": {
+          "description": "Write it to accept the people and groups the provider pushes over\nSCIM. It is independent of `createAtFirstSignIn`: with that `false`,\nonly pushed people and people linked by hand sign in.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.iam.IdentityProviderDirectorySync"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "createAtFirstSignIn"
+      ]
+    },
+    "contracts.iam.ProvisionedUserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "contracts.iam.IdentityProviderDirectorySync": {
+      "description": "That the identity provider also pushes its people and groups, and how a\npushed person and a person signing in are told to be the same.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "description": "The user ID of the user created for a pushed person, as a\n`{% ... %}` expression over `user`, such as\n`{% $lowercase($substringBefore(user.userName, '@')) %}`. A push\nwhose result is not a valid user ID is refused; one whose result is\nthe ID of a user there already is creates no user.",
+          "$ref": "#/$defs/contracts.iam.DirectorySyncUserId"
+        },
+        "externalId": {
+          "description": "The value a sign-in is matched to a pushed person by, as a\n`{% ... %}` expression over the ID token's `claims`, such as\n`{% claims.sub %}`: whichever claim carries what the identity\nprovider pushes as `externalId`.",
+          "$ref": "#/$defs/contracts.iam.DirectorySyncExternalId"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "externalId"
+      ]
+    },
+    "contracts.iam.DirectorySyncUserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "contracts.iam.DirectorySyncExternalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
     },
     "contracts.core.ProviderChip": {
       "description": "A Provider as a resource shows it: its TRN, key, name and icon.",

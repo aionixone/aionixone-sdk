@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/IamDirectoryUserPage.schema.json",
+  "title": "contracts.iam.IamDirectoryUserPage",
+  "description": "One page of the people an identity provider pushed and has not removed,\nthose it pushed first coming first.",
+  "type": "object",
+  "properties": {
+    "identityProviderTrn": {
+      "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+    },
+    "identityProviderUid": {
+      "$ref": "#/$defs/contracts.core.ResourceUid"
+    },
+    "page": {
+      "$ref": "#/$defs/contracts.core.ForwardCursorPage%3Ccontracts.iam.IamDirectoryUserView%3E"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "identityProviderTrn",
+    "identityProviderUid",
+    "page"
+  ],
+  "$defs": {
+    "contracts.declarative.ResourceTrn": {
+      "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
+      "type": "string",
+      "x-aionix-reference": true
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.core.ForwardCursorPage<contracts.iam.IamDirectoryUserView>": {
+      "description": "One page of a list. A page can be empty while `hasMore` is still `true`;\nkeep reading with `nextCursor` until `hasMore` is `false`.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The rows on this page.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.IamDirectoryUserView"
+          }
+        },
+        "nextCursor": {
+          "description": "Pass this as `cursor` to read the next page; present when `hasMore`\nis `true`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasMore": {
+          "description": "Whether there may be more rows after this page.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "hasMore"
+      ]
+    },
+    "contracts.iam.IamDirectoryUserView": {
+      "description": "One person an identity provider pushed and has not removed.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The identifier the provider was given for the person.",
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "userName": {
+          "description": "The person's `userName`, as the provider wrote it.",
+          "type": "string"
+        },
+        "externalId": {
+          "description": "The person's `externalId`, as the provider wrote it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active": {
+          "description": "Whether the provider lets the person sign in.",
+          "type": "boolean"
+        },
+        "account": {
+          "$ref": "#/$defs/contracts.iam.IamDirectoryUserAccount"
+        },
+        "createdAt": {
+          "description": "When the provider first pushed the person.",
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "userName",
+        "active",
+        "account",
+        "createdAt"
+      ]
+    },
+    "contracts.iam.IamDirectoryUserAccount": {
+      "description": "The account of a person an identity provider pushed.",
+      "oneOf": [
+        {
+          "description": "The user has an active identity link to this provider, even if the\naccount is disabled or the user has no active session.",
+          "type": "object",
+          "properties": {
+            "userTrn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "userUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "kind": {
+              "type": "string",
+              "const": "signedIn"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "userTrn",
+            "userUid"
+          ]
+        },
+        {
+          "description": "The user exists and has no active identity link to this provider.",
+          "type": "object",
+          "properties": {
+            "userTrn": {
+              "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+            },
+            "userUid": {
+              "$ref": "#/$defs/contracts.core.ResourceUid"
+            },
+            "kind": {
+              "type": "string",
+              "const": "notSignedIn"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "userTrn",
+            "userUid"
+          ]
+        },
+        {
+          "description": "The directory record has no user because the username was taken.\nA matching username alone cannot establish an identity link.",
+          "type": "object",
+          "properties": {
+            "userId": {
+              "description": "The user ID the provider's declaration gives the person now;\nabsent when it gives none.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/contracts.core.UserId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "const": "noAccount"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "contracts.core.UserId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$"
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

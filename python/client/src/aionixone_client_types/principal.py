@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 
 if TYPE_CHECKING:
     from .authn import ExactResourceOccurrence
-    from .core import ComponentId, DeploymentId, ResourceUid, ServiceAccountId, TenantId, UserId
+    from .core import ComponentId, DeploymentId, ResourceUid, ServiceAccountId, TenantId, Trn, UserId
 
 
 CallProvenanceIdentity = TypedDict("CallProvenanceIdentity", {
@@ -40,6 +40,31 @@ IdentityPrincipalServiceAccount = TypedDict("IdentityPrincipalServiceAccount", {
 })
 
 type IdentityPrincipal = IdentityPrincipalUser | IdentityPrincipalServiceAccount
+
+InitiatorUser = TypedDict("InitiatorUser", {
+    "id": Required["ResourceUid"],
+    "kind": Required["Literal[\"user\"]"],
+    "name": Required["UserId"],
+})
+
+InitiatorServiceAccount = TypedDict("InitiatorServiceAccount", {
+    "id": Required["ResourceUid"],
+    "kind": Required["Literal[\"service_account\"]"],
+    "name": Required["ServiceAccountId"],
+})
+
+InitiatorTrigger = TypedDict("InitiatorTrigger", {
+    "id": Required["ResourceUid"],
+    "kind": Required["Literal[\"trigger\"]"],
+    "trn": Required["Trn"],
+})
+
+InitiatorPlatform = TypedDict("InitiatorPlatform", {
+    "id": Required["ComponentId"],
+    "kind": Required["Literal[\"platform\"]"],
+})
+
+type Initiator = InitiatorUser | InitiatorServiceAccount | InitiatorTrigger | InitiatorPlatform
 
 PlatformProcessIdentity = TypedDict("PlatformProcessIdentity", {
     "componentId": Required["ComponentId"],

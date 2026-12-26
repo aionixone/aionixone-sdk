@@ -99,7 +99,7 @@
       "type": "object",
       "properties": {
         "members": {
-          "description": "The users and service accounts in the group. Each has to exist when\nthe group is applied.",
+          "description": "Who is in the group: the users and service accounts it names, every\nuser linked to an account at an identity provider it names, and\nevery user who stands for a person in a directory group it names.\nEach user, service account and identity provider named has to exist\nwhen the group is applied; a directory group does not.",
           "$ref": "#/$defs/contracts.iam.PrincipalSet"
         }
       },
@@ -109,7 +109,7 @@
       ]
     },
     "contracts.iam.PrincipalSet": {
-      "description": "The members of an access group: users and service accounts, each named\nby its TRN, up to 1024 in all.",
+      "description": "The members of an access group: the users and service accounts it names,\nevery user linked to an account at one of the identity providers it\nnames, and every user who stands for a person in one of the directory\ngroups it names. Up to 1024 names in all.",
       "type": "object",
       "properties": {
         "users": {
@@ -125,8 +125,42 @@
           "items": {
             "$ref": "#/$defs/contracts.declarative.ResourceTrn"
           }
+        },
+        "identityProviders": {
+          "description": "Identity providers, such as\n`trn:iam:tenant:test0001:identity-provider/workforce`. Every user\nlinked to an account at one of them is a member while the provider is\nenabled.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+          }
+        },
+        "directoryGroups": {
+          "description": "Groups an identity provider pushes. Every active user who stands for\na person in one of them is a member while the provider is enabled\nand syncs its directory. A group the provider has not pushed, or no\nlonger has under that name, brings nobody.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contracts.iam.DirectoryGroupReference"
+          }
         }
       }
+    },
+    "contracts.iam.DirectoryGroupReference": {
+      "description": "One of the groups an identity provider pushes, named by the provider and\nby the name the provider has for the group.",
+      "type": "object",
+      "properties": {
+        "identityProviderRef": {
+          "description": "The identity provider, such as\n`trn:iam:tenant:test0001:identity-provider/workforce`.",
+          "$ref": "#/$defs/contracts.declarative.ResourceTrn"
+        },
+        "displayName": {
+          "description": "The group's display name at the provider, such as `Engineering`. It\nis kept as written and compared without regard to case.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "identityProviderRef",
+        "displayName"
+      ]
     }
   }
 }

@@ -178,7 +178,7 @@ class IgniterDeliveryResource:
         /,
         *,
         timeout: float | None = None,
-    ) -> _types_igniter.DeliveryView:
+    ) -> _types_igniter.DeliveryDetail:
         """Get delivery by TRN
 
         Read one delivery by TRN: its status, target, the work the target started, and any error
@@ -193,7 +193,7 @@ class IgniterDeliveryResource:
         Raises:
             AionixCallError: When a call fails, summarized over its attempts.
         """
-        return _typing.cast("_types_igniter.DeliveryView", self._engine.call(
+        return _typing.cast("_types_igniter.DeliveryDetail", self._engine.call(
             _catalog.IGNITER_DELIVERY_READ,
             path={"trn": trn},
             query={},

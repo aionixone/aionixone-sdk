@@ -6,9 +6,10 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
-    from .core import AgentStreamEvent, ApprovalDecision, BoundedTextPreview, ContentRef, DigestRef, DurableInvocationHandle, DurableInvocationStatusSnapshot, ExpectedOccurrence, HttpParameterBindings, LanguageModelProviderTarget, LanguageModelResponseFormat, LanguageModelTarget, LanguageModelUsage, OperationId, OperationReference, OperationUsing, ProviderChip, RequestUserInputEvent, RequestUserInputQuestion, RequestUserInputResponse, ServiceError, SubmissionId, ThreadId, Timestamp, Timezone, ToolApprovalRequestedEvent, ToolOutput, ToolResultState, UserAttachmentSummary, UserInput, WaitId
+    from .core import AgentStreamEvent, ApprovalDecision, BoundedTextPreview, ContentRef, DigestRef, DurableInvocationHandle, DurableInvocationPayloadRef, DurableInvocationStatus, DurableInvocationStatusSnapshot, ExpectedOccurrence, HttpParameterBindings, LanguageModelProviderTarget, LanguageModelResponseFormat, LanguageModelTarget, LanguageModelUsage, OperationId, OperationReference, OperationUsing, ProviderChip, RequestUserInputEvent, RequestUserInputQuestion, RequestUserInputResponse, ServiceError, SubmissionId, ThreadId, Timestamp, Timezone, ToolApprovalRequestedEvent, ToolOutput, ToolResultState, TraceId, UserAttachmentSummary, UserInput, WaitId
     from .declarative import AgentProfileSpec, McpEndpointSpec, ResourceMetadata, VersionTrn
     from .governance import StatisticsRetention, StatisticsWindow
+    from .principal import Initiator
 
 
 AgentActiveTurnCounts = TypedDict("AgentActiveTurnCounts", {
@@ -202,6 +203,22 @@ AgentTurnCounts = TypedDict("AgentTurnCounts", {
     "failed": Required["int"],
     "interrupted": Required["int"],
     "total": Required["int"],
+})
+
+AgentTurnDetail = TypedDict("AgentTurnDetail", {
+    "attempt": Required["int"],
+    "cancelReason": NotRequired["None | str"],
+    "cancelRequestedAt": NotRequired["Timestamp | None"],
+    "cancelRequestedBy": NotRequired["None | str"],
+    "completedAt": NotRequired["Timestamp | None"],
+    "error": NotRequired["DurableInvocationPayloadRef | None"],
+    "handle": Required["DurableInvocationHandle"],
+    "initiator": NotRequired["Initiator | None"],
+    "output": NotRequired["DurableInvocationPayloadRef | None"],
+    "resultAvailableUntil": NotRequired["Timestamp | None"],
+    "status": Required["DurableInvocationStatus"],
+    "traceId": Required["TraceId"],
+    "updatedAt": Required["Timestamp"],
 })
 
 type AgentTurnExecutionStatus = Literal["queued"] | Literal["running"] | Literal["waiting_for_approval"] | Literal["waiting_for_user_input"] | Literal["resumable"] | Literal["completed"] | Literal["failed"] | Literal["interrupted"] | Literal["cancelled"]
@@ -698,6 +715,7 @@ ThreadItemApprovalResolved = TypedDict("ThreadItemApprovalResolved", {
     "approvalId": Required["str"],
     "createdAt": NotRequired["Timestamp | None"],
     "decision": Required["str"],
+    "initiator": Required["Initiator"],
     "kind": Required["Literal[\"approval_resolved\"]"],
 })
 

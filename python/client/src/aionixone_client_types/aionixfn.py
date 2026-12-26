@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
-    from .core import ArtifactObjectRef, DigestRef, DurableInvocationPayloadRef, DurableInvocationStatus, ExecutionBoundaryId, ExecutionProfileName, ExpectedOccurrence, OffsetPage, ProviderChip, ResolvedWorkloadExecutionPolicy, Timestamp, WorkerResourceClass
+    from .core import ArtifactObjectRef, DigestRef, DurableInvocationPayloadRef, DurableInvocationStatus, ExecutionBoundaryId, ExecutionProfileName, ExpectedOccurrence, OffsetPage, ProviderChip, ResolvedWorkloadExecutionPolicy, Timestamp, TraceId, WorkerResourceClass
     from .declarative import FunctionSpec, LayerSpec, PackagePath, ResourceMetadata, SchemaSpec, VersionTrn
+    from .principal import Initiator
 
 
 BunPackageMetadata = TypedDict("BunPackageMetadata", {
@@ -120,10 +121,12 @@ FunctionVersionResponse = TypedDict("FunctionVersionResponse", {
 InvocationDetailResponse = TypedDict("InvocationDetailResponse", {
     "attempt": Required["int"],
     "error": NotRequired["DurableInvocationPayloadRef | None"],
+    "initiator": NotRequired["Initiator | None"],
     "input": Required["DurableInvocationPayloadRef"],
     "output": NotRequired["DurableInvocationPayloadRef | None"],
     "resultAvailableUntil": NotRequired["Timestamp | None"],
     "summary": Required["InvocationSummary"],
+    "traceId": Required["TraceId"],
 })
 
 InvocationSummary = TypedDict("InvocationSummary", {

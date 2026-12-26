@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/iam/TenantSignInPolicy.schema.json",
+  "title": "contracts.iam.TenantSignInPolicy",
+  "description": "How a Tenant lets its Users sign in. Anyone may read it before signing\nin: a sign-in page shows the ways in it leaves open.",
+  "type": "object",
+  "properties": {
+    "passwordSignIn": {
+      "$ref": "#/$defs/contracts.iam.PasswordSignIn"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "passwordSignIn"
+  ],
+  "$defs": {
+    "contracts.iam.PasswordSignIn": {
+      "description": "Who may present a password to get a session in a Tenant.\n\nThe emergency way in stays open under either value: a User bound\ndirectly to the Tenant administrator role can always sign in with their\npassword.",
+      "oneOf": [
+        {
+          "description": "Every User that has a password.",
+          "type": "string",
+          "const": "everyone"
+        },
+        {
+          "description": "Only Users bound directly to the Tenant administrator role. Everyone\nelse signs in through an identity provider.",
+          "type": "string",
+          "const": "administrators"
+        }
+      ]
+    }
+  }
+}
