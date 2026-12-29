@@ -31,16 +31,32 @@
   ],
   "$defs": {
     "contracts.aionixhub.AionixHubPackageResponse": {
-      "description": "A saved package: the manifest last saved on it, the values a deployment\nof it asks for, the release last deployed and its newest deployment.",
+      "description": "Package identity, current release metadata and latest deployment.",
       "type": "object",
       "properties": {
+        "name": {
+          "type": "string"
+        },
         "manifest": {
-          "description": "The manifest last saved on the package.",
-          "$ref": "#/$defs/contracts.aionixhub.PackageManifest"
+          "description": "Only the current successful release supplies these fields.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.PackageManifest"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "parameterInput": {
-          "description": "The values a deployment of this manifest asks for.",
-          "$ref": "#/$defs/contracts.aionixhub.PackageParameterInputContract"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.PackageParameterInputContract"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "deployedReleaseVersion": {
           "description": "The release the last successful deployment published; absent until\none succeeds. It stays when older deployments are no longer kept.",
@@ -72,8 +88,7 @@
         }
       },
       "required": [
-        "manifest",
-        "parameterInput",
+        "name",
         "trn",
         "createdAt",
         "updatedAt"
@@ -407,11 +422,10 @@
       ]
     },
     "contracts.aionixhub.AionixHubDeploymentStatus": {
-      "description": "Where a deployment stands: `pending` (planned and waiting to start),\n`no_changes` (nothing to change), `running`, `cancelling`, or finished as\n`succeeded`, `failed` or `cancelled`.",
+      "description": "Where a deployment stands: `pending` (planned and waiting to start),\n`running`, `cancelling`, or finished as\n`succeeded`, `failed` or `cancelled`.",
       "type": "string",
       "enum": [
         "pending",
-        "no_changes",
         "running",
         "cancelling",
         "succeeded",

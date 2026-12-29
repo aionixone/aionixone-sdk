@@ -132,11 +132,10 @@
   ],
   "$defs": {
     "contracts.aionixhub.AionixHubDeploymentStatus": {
-      "description": "Where a deployment stands: `pending` (planned and waiting to start),\n`no_changes` (nothing to change), `running`, `cancelling`, or finished as\n`succeeded`, `failed` or `cancelled`.",
+      "description": "Where a deployment stands: `pending` (planned and waiting to start),\n`running`, `cancelling`, or finished as\n`succeeded`, `failed` or `cancelled`.",
       "type": "string",
       "enum": [
         "pending",
-        "no_changes",
         "running",
         "cancelling",
         "succeeded",

@@ -97,7 +97,7 @@ AionixHubDeploymentPlanRequest = TypedDict("AionixHubDeploymentPlanRequest", {
     "suppliedInputs": NotRequired["list[LocalResourceKey]"],
 })
 
-type AionixHubDeploymentStatus = Literal["pending", "no_changes", "running", "cancelling", "succeeded", "failed", "cancelled"]
+type AionixHubDeploymentStatus = Literal["pending", "running", "cancelling", "succeeded", "failed", "cancelled"]
 
 AionixHubDeploymentStepState = TypedDict("AionixHubDeploymentStepState", {
     "boundVersions": NotRequired["list[AionixHubBoundVersion]"],
@@ -375,20 +375,23 @@ AionixHubPackageResponse = TypedDict("AionixHubPackageResponse", {
     "createdAt": Required["Timestamp"],
     "deployedReleaseVersion": NotRequired["None | str"],
     "latestDeployment": NotRequired["AionixHubPlanListItem | None"],
-    "manifest": Required["PackageManifest"],
-    "parameterInput": Required["PackageParameterInputContract"],
+    "manifest": NotRequired["PackageManifest | None"],
+    "name": Required["str"],
+    "parameterInput": NotRequired["PackageParameterInputContract | None"],
     "trn": Required["str"],
     "updatedAt": Required["Timestamp"],
 })
 
-AionixHubPackageWriteRequest = TypedDict("AionixHubPackageWriteRequest", {
-    "manifest": Required["PackageManifest"],
+AionixHubPendingConditionMustBeAbsent = TypedDict("AionixHubPendingConditionMustBeAbsent", {
+    "condition": Required["Literal[\"mustBeAbsent\"]"],
 })
 
-AionixHubPackageWriteResponse = TypedDict("AionixHubPackageWriteResponse", {
-    "package": Required["AionixHubPackageResponse"],
-    "trn": Required["str"],
+AionixHubPendingConditionMustMatch = TypedDict("AionixHubPendingConditionMustMatch", {
+    "condition": Required["Literal[\"mustMatch\"]"],
+    "planId": Required["str"],
 })
+
+type AionixHubPendingCondition = AionixHubPendingConditionMustBeAbsent | AionixHubPendingConditionMustMatch
 
 AionixHubPendingReasonSuppliedMaterial = TypedDict("AionixHubPendingReasonSuppliedMaterial", {
     "kind": Required["Literal[\"supplied_material\"]"],
@@ -411,6 +414,11 @@ AionixHubPlanAuthorizationRequirement = TypedDict("AionixHubPlanAuthorizationReq
     "resourceKey": NotRequired["None | str"],
     "stepId": Required["str"],
     "targetTrn": Required["str"],
+})
+
+AionixHubPlanDeleteResponse = TypedDict("AionixHubPlanDeleteResponse", {
+    "packageRemoved": Required["bool"],
+    "planId": Required["str"],
 })
 
 AionixHubPlanEffectiveActor = TypedDict("AionixHubPlanEffectiveActor", {
@@ -438,6 +446,39 @@ AionixHubPlanListItem = TypedDict("AionixHubPlanListItem", {
     "trn": Required["str"],
 })
 
+AionixHubPlanPreviewRequestApply = TypedDict("AionixHubPlanPreviewRequestApply", {
+    "action": Required["Literal[\"apply\"]"],
+    "input": Required["AionixHubDeploymentPlanRequest"],
+    "manifest": NotRequired["PackageManifest | None"],
+})
+
+AionixHubPlanPreviewRequestDelete = TypedDict("AionixHubPlanPreviewRequestDelete", {
+    "action": Required["Literal[\"delete\"]"],
+    "input": Required["AionixHubDeletePlanRequest"],
+})
+
+type AionixHubPlanPreviewRequest = AionixHubPlanPreviewRequestApply | AionixHubPlanPreviewRequestDelete
+
+AionixHubPlanPreviewResponse = TypedDict("AionixHubPlanPreviewResponse", {
+    "acquires": Required["list[str]"],
+    "action": Required["AionixHubOperationAction"],
+    "authorization": NotRequired["AionixHubPlanAuthorization | None"],
+    "blocked": Required["list[AionixHubBlockedResource]"],
+    "createBefore": NotRequired["Timestamp | None"],
+    "decision": Required["AionixHubPreviewDecision"],
+    "packageTrn": Required["str"],
+    "pending": NotRequired["AionixHubPlanListItem | None"],
+    "planDigest": NotRequired["DigestRef | None"],
+    "reason": NotRequired["None | str"],
+    "releaseVersion": NotRequired["None | str"],
+    "releases": Required["list[str]"],
+    "requiredAttachments": Required["list[LocalResourceKey]"],
+    "steps": Required["list[AionixHubPlannedStep]"],
+    "summary": Required["AionixHubPlanSummary"],
+    "suppliedInputs": Required["list[LocalResourceKey]"],
+    "unchanged": Required["list[AionixHubUnchangedResource]"],
+})
+
 AionixHubPlanRelease = TypedDict("AionixHubPlanRelease", {
     "releaseTrn": Required["str"],
     "releaseVersion": Required["str"],
@@ -455,6 +496,7 @@ AionixHubPlanResponse = TypedDict("AionixHubPlanResponse", {
     "descriptorRef": NotRequired["DigestRef | None"],
     "destructive": Required["bool"],
     "documents": NotRequired["dict[str, AionixHubPackageDocument]"],
+    "manifest": NotRequired["PackageManifest | None"],
     "number": Required["int"],
     "operationId": NotRequired["None | str"],
     "packageTrn": Required["str"],
@@ -473,6 +515,13 @@ AionixHubPlanResponse = TypedDict("AionixHubPlanResponse", {
     "templateDiagnostics": NotRequired["list[PackageTemplateDiagnostic]"],
     "trn": Required["str"],
     "unchanged": NotRequired["list[AionixHubUnchangedResource]"],
+})
+
+AionixHubPlanSaveRequest = TypedDict("AionixHubPlanSaveRequest", {
+    "createBefore": NotRequired["Timestamp | None"],
+    "pending": Required["AionixHubPendingCondition"],
+    "planDigest": Required["DigestRef"],
+    "preview": Required["AionixHubPlanPreviewRequest"],
 })
 
 type AionixHubPlanStepStatus = Literal["completed", "failed"] | Literal["waiting"] | Literal["running"] | Literal["confirming"] | Literal["not_run"]
@@ -516,6 +565,8 @@ AionixHubPreparedMaterial = TypedDict("AionixHubPreparedMaterial", {
     "material": Required["AionixHubMaterialDescriptor"],
     "reservationId": Required["str"],
 })
+
+type AionixHubPreviewDecision = Literal["ready", "blocked", "no_changes"]
 
 AionixHubProviderIconSourceInput = TypedDict("AionixHubProviderIconSourceInput", {
     "contentIdentity": NotRequired["None | str"],

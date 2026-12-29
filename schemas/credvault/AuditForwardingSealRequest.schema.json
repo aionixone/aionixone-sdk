@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/AuditForwardingSealRequest.schema.json",
+  "title": "contracts.credvault.AuditForwardingSealRequest",
+  "description": "A tenant administrator supplies only the receiver and its dedicated Bearer token.\nThe server derives the binding from the authenticated tenant and operation.",
+  "type": "object",
+  "properties": {
+    "endpoint": {
+      "$ref": "#/$defs/contracts.audit.AuditForwardingEndpoint"
+    },
+    "token": {
+      "type": "string",
+      "writeOnly": true
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "endpoint",
+    "token"
+  ],
+  "$defs": {
+    "contracts.audit.AuditForwardingEndpoint": {
+      "description": "An exact HTTPS collector address. Only static, unescaped path segments are\naccepted so URL normalization cannot change the resource being approved.",
+      "type": "string"
+    }
+  }
+}

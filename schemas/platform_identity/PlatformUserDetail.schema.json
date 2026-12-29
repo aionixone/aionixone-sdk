@@ -216,6 +216,11 @@
           "const": "secret"
         },
         {
+          "description": "Binds a store or accesses external secret material.",
+          "type": "string",
+          "const": "external_secret"
+        },
+        {
           "description": "Reads, exports or verifies the audit trail.",
           "type": "string",
           "const": "audit"

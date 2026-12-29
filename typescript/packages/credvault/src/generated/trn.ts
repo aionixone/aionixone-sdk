@@ -260,6 +260,49 @@ export function parseCredvaultCredentialVersionItemTrn(trn: string): buildCredva
   };
 }
 
+export interface buildCredvaultExternalSecretCollectionTrnInput {
+  tenant: string;
+}
+
+export function buildCredvaultExternalSecretCollectionTrn(input: buildCredvaultExternalSecretCollectionTrnInput): string {
+  return "trn:credvault:tenant:{tenant}:external-secret/*"
+    .replace("{tenant}", assertTrnField("tenant", input.tenant))
+;
+}
+
+export function parseCredvaultExternalSecretCollectionTrn(trn: string): buildCredvaultExternalSecretCollectionTrnInput | null {
+  const parsed = parseTrnByPattern("trn:credvault:tenant:{tenant}:external-secret/*", trn);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    tenant: parsed.tenant,
+  };
+}
+
+export interface buildCredvaultExternalSecretItemTrnInput {
+  tenant: string;
+  name: string;
+}
+
+export function buildCredvaultExternalSecretItemTrn(input: buildCredvaultExternalSecretItemTrnInput): string {
+  return "trn:credvault:tenant:{tenant}:external-secret/{...name}"
+    .replace("{tenant}", assertTrnField("tenant", input.tenant))
+    .replace("{...name}", assertTrnField("name", input.name))
+;
+}
+
+export function parseCredvaultExternalSecretItemTrn(trn: string): buildCredvaultExternalSecretItemTrnInput | null {
+  const parsed = parseTrnByPattern("trn:credvault:tenant:{tenant}:external-secret/{...name}", trn);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    tenant: parsed.tenant,
+    name: parsed.name,
+  };
+}
+
 export interface buildCredvaultOauth2AuthorizationCollectionTrnInput {
   tenant: string;
 }
@@ -337,6 +380,49 @@ export function buildCredvaultOauth2ClientItemTrn(input: buildCredvaultOauth2Cli
 
 export function parseCredvaultOauth2ClientItemTrn(trn: string): buildCredvaultOauth2ClientItemTrnInput | null {
   const parsed = parseTrnByPattern("trn:credvault:tenant:{tenant}:oauth2-client/{...name}", trn);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    tenant: parsed.tenant,
+    name: parsed.name,
+  };
+}
+
+export interface buildCredvaultSecretStoreCollectionTrnInput {
+  tenant: string;
+}
+
+export function buildCredvaultSecretStoreCollectionTrn(input: buildCredvaultSecretStoreCollectionTrnInput): string {
+  return "trn:credvault:tenant:{tenant}:secret-store/*"
+    .replace("{tenant}", assertTrnField("tenant", input.tenant))
+;
+}
+
+export function parseCredvaultSecretStoreCollectionTrn(trn: string): buildCredvaultSecretStoreCollectionTrnInput | null {
+  const parsed = parseTrnByPattern("trn:credvault:tenant:{tenant}:secret-store/*", trn);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    tenant: parsed.tenant,
+  };
+}
+
+export interface buildCredvaultSecretStoreItemTrnInput {
+  tenant: string;
+  name: string;
+}
+
+export function buildCredvaultSecretStoreItemTrn(input: buildCredvaultSecretStoreItemTrnInput): string {
+  return "trn:credvault:tenant:{tenant}:secret-store/{...name}"
+    .replace("{tenant}", assertTrnField("tenant", input.tenant))
+    .replace("{...name}", assertTrnField("name", input.name))
+;
+}
+
+export function parseCredvaultSecretStoreItemTrn(trn: string): buildCredvaultSecretStoreItemTrnInput | null {
+  const parsed = parseTrnByPattern("trn:credvault:tenant:{tenant}:secret-store/{...name}", trn);
   if (!parsed) {
     return null;
   }

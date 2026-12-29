@@ -41,40 +41,6 @@ class AionixhubPackageResource:
         """Not part of the public API."""
         self._engine = engine
 
-    def create(
-        self,
-        trn: str,
-        body: _types_aionixhub.AionixHubPackageWriteRequest,
-        /,
-        *,
-        timeout: float | None = None,
-    ) -> _types_aionixhub.AionixHubPackageWriteResponse:
-        """Create a package
-
-        Create a package from a manifest, so that deployments can be planned from it
-
-        Save a package manifest so that deployments can be planned from it
-
-        Replay: not declared; an attempt with an unknown result is not retried.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_InvalidDescriptor`, `AionixHub_PackageAlreadyExists`, `Internal_Conflict`.
-
-        Args:
-            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
-            body: The request body.
-            timeout: The time budget of the whole call in seconds, retries and waits included.
-
-        Raises:
-            AionixCallError: When a call fails, summarized over its attempts.
-        """
-        return _typing.cast("_types_aionixhub.AionixHubPackageWriteResponse", self._engine.call(
-            _catalog.AIONIXHUB_PACKAGE_CREATE,
-            path={"trn": trn},
-            query={},
-            body=body,
-            primary_resource_trn=trn,
-            timeout=timeout,
-        ))
-
     def list(
         self,
         *,
@@ -369,23 +335,57 @@ class AionixhubPackageResource:
             timeout=timeout,
         ))
 
+    def plan_delete(
+        self,
+        trn: str,
+        plan_id: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_aionixhub.AionixHubPlanDeleteResponse:
+        """Delete a pending deployment plan
+
+        Delete the exact pending plan of a package
+
+        Remove this unstarted plan by ID. Published releases and accepted executions are unaffected.
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanSaveConflict`, `Internal_Conflict`.
+
+        Args:
+            trn: The package's TRN
+            plan_id: The deployment's plan ID, such as bdae09cf-3521-4a88-9b0f-d27afb847cc9
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_aionixhub.AionixHubPlanDeleteResponse", self._engine.call(
+            _catalog.AIONIXHUB_PACKAGE_PLAN_DELETE,
+            path={"trn": trn, "plan_id": plan_id},
+            query={},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
     def plan_deletion_create(
         self,
         trn: str,
-        body: _types_aionixhub.AionixHubDeletePlanRequest,
+        body: _types_aionixhub.AionixHubPlanSaveRequest,
         /,
         *,
         timeout: float | None = None,
         idempotency_key: str | None = None,
     ) -> _types_aionixhub.AionixHubPlanResponse:
-        """Plan the removal of the package's resources
+        """Save a package removal plan
 
         Plan the removal of a package: the ordered deletion of every resource it manages. When the removal succeeds, the package is deleted too
 
         Save, as a new deployment, the ordered deletion of every resource the package manages; when it succeeds, the package is deleted too
 
-        Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+        Replay: not idempotent; an attempt answered with `AionixHub_PlanSaveConflict`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanSaveConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
 
         Args:
             trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
@@ -409,20 +409,20 @@ class AionixhubPackageResource:
     def plan_deployment_create(
         self,
         trn: str,
-        body: _types_aionixhub.AionixHubDeploymentPlanRequest,
+        body: _types_aionixhub.AionixHubPlanSaveRequest,
         /,
         *,
         timeout: float | None = None,
         idempotency_key: str | None = None,
     ) -> _types_aionixhub.AionixHubPlanResponse:
-        """Plan a deployment of the package
+        """Save a package deployment plan
 
-        Plan a deployment of the package as last saved: compare each resource of its manifest with what exists and save the ordered steps. No resource changes until the deployment starts
+        Save a Ready deployment preview if its digest and pending condition still match
 
-        Compare each resource of the package's manifest with what exists, and save the ordered steps as a new deployment; no resource changes yet
+        Save a Ready deployment preview with its digest and pending condition.
 
-        Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_InvalidDescriptor`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+        Replay: not idempotent; an attempt answered with `AionixHub_PlanPreviewExpired`, `AionixHub_PlanSaveConflict`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_InvalidDescriptor`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanSaveConflict`, `AionixHub_PlanPreviewExpired`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
 
         Args:
             trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
@@ -516,6 +516,40 @@ class AionixhubPackageResource:
                 return
             offset = (offset or 0) + len(_page["items"])
 
+    def plan_preview(
+        self,
+        trn: str,
+        body: _types_aionixhub.AionixHubPlanPreviewRequest,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_aionixhub.AionixHubPlanPreviewResponse:
+        """Preview a package deployment or removal
+
+        Preview a package deployment or removal without persisting a plan
+
+        Compare the proposed package with its resources without saving a plan or changing the package.
+
+        Replay: has no effect; retried after an attempt with an unknown result.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_aionixhub.AionixHubPlanPreviewResponse", self._engine.call(
+            _catalog.AIONIXHUB_PACKAGE_PLAN_PREVIEW,
+            path={"trn": trn},
+            query={},
+            body=body,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
     def plan_read(
         self,
         trn: str,
@@ -559,7 +593,7 @@ class AionixhubPackageResource:
     ) -> _types_aionixhub.AionixHubPackageResponse:
         """Read a package
 
-        Read one package and its manifest
+        Read a package and its current release metadata
 
         Read one saved package and its manifest
 
@@ -578,40 +612,6 @@ class AionixhubPackageResource:
             path={"trn": trn},
             query={},
             body=None,
-            primary_resource_trn=trn,
-            timeout=timeout,
-        ))
-
-    def update(
-        self,
-        trn: str,
-        body: _types_aionixhub.AionixHubPackageWriteRequest,
-        /,
-        *,
-        timeout: float | None = None,
-    ) -> _types_aionixhub.AionixHubPackageWriteResponse:
-        """Update a package
-
-        Replace a package's manifest; deployments planned after it use the new one
-
-        Replace a saved package manifest; the next planned deployment uses it
-
-        Replay: not idempotent; an attempt answered with `AionixHub_InvalidDescriptor`, `AionixHub_PackageNotFound` did not run.
-        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_InvalidDescriptor`, `AionixHub_PackageNotFound`, `Internal_Conflict`.
-
-        Args:
-            trn: The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
-            body: The request body.
-            timeout: The time budget of the whole call in seconds, retries and waits included.
-
-        Raises:
-            AionixCallError: When a call fails, summarized over its attempts.
-        """
-        return _typing.cast("_types_aionixhub.AionixHubPackageWriteResponse", self._engine.call(
-            _catalog.AIONIXHUB_PACKAGE_UPDATE,
-            path={"trn": trn},
-            query={},
-            body=body,
             primary_resource_trn=trn,
             timeout=timeout,
         ))

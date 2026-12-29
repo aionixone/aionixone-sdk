@@ -3,16 +3,19 @@
 import { encodePathParam, withQuery } from '@aionixone/client-core';
 import type { CallEngine, CallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { PlatformOpsAuditEventQueryResponse, PlatformOpsAuditEventReadResponse, PlatformOpsAuditEvidenceEventPayloadReadResponse, PlatformOpsAuditExportCreateResponse, PlatformOpsAuditExportDownloadResponse, PlatformOpsAuditExportListQuery, PlatformOpsAuditExportListResponse, PlatformOpsAuditExportReadResponse, PlatformOpsAuditIntegrityBoundsReadResponse, PlatformOpsAuditIntegrityVerifyResponse, PlatformOpsHealthReadResponse, PlatformOpsObservabilityBasicErrorSummaryReadQuery, PlatformOpsObservabilityBasicErrorSummaryReadResponse, PlatformOpsObservabilityErrorSummaryReadQuery, PlatformOpsObservabilityErrorSummaryReadResponse, PlatformOpsObservabilityEventQueryResponse, PlatformOpsObservabilityLogAggregateResponse, PlatformOpsObservabilityLogGroupQueryResponse, PlatformOpsObservabilityLogQueryResponse, PlatformOpsObservabilityLogTailResponse, PlatformOpsObservabilityMetricsSummaryQueryResponse, PlatformOpsObservabilityPurgeResponse, PlatformOpsObservabilityTopErrorCodeListQuery, PlatformOpsObservabilityTopErrorCodeListResponse, PlatformOpsObservabilityTraceQueryResponse, PlatformOpsObservabilityTraceSpanQueryResponse, PlatformOpsProductCapabilityListResponse } from './types.js';
+import type { PlatformOpsAuditEventQueryResponse, PlatformOpsAuditEventReadResponse, PlatformOpsAuditEvidenceEventPayloadReadResponse, PlatformOpsAuditExportCreateResponse, PlatformOpsAuditExportDownloadResponse, PlatformOpsAuditExportListQuery, PlatformOpsAuditExportListResponse, PlatformOpsAuditExportReadResponse, PlatformOpsAuditForwardingApplyResponse, PlatformOpsAuditForwardingDeleteResponse, PlatformOpsAuditForwardingReadResponse, PlatformOpsAuditForwardingSealResponse, PlatformOpsAuditForwardingTestResponse, PlatformOpsAuditIntegrityBoundsReadResponse, PlatformOpsAuditIntegrityVerifyResponse, PlatformOpsHealthReadResponse, PlatformOpsObservabilityBasicErrorSummaryReadQuery, PlatformOpsObservabilityBasicErrorSummaryReadResponse, PlatformOpsObservabilityErrorSummaryReadQuery, PlatformOpsObservabilityErrorSummaryReadResponse, PlatformOpsObservabilityEventQueryResponse, PlatformOpsObservabilityLogAggregateResponse, PlatformOpsObservabilityLogGroupQueryResponse, PlatformOpsObservabilityLogQueryResponse, PlatformOpsObservabilityLogTailResponse, PlatformOpsObservabilityMetricsSummaryQueryResponse, PlatformOpsObservabilityPurgeResponse, PlatformOpsObservabilityTopErrorCodeListQuery, PlatformOpsObservabilityTopErrorCodeListResponse, PlatformOpsObservabilityTraceQueryResponse, PlatformOpsObservabilityTraceSpanQueryResponse, PlatformOpsProductCapabilityListResponse } from './types.js';
 import type { AuditEventQueryRequest, AuditExportRequest, AuditIntegrityVerifyRequest } from "@aionixone/client-types/audit";
 import type { MetricSummaryQuery, ObservabilityPurgeSelector } from "@aionixone/client-types/core";
+import type { AuditForwardingSealRequest } from "@aionixone/client-types/credvault";
 import type { EventTimelineQuery, LogAggregateQuery, LogGroupQuery, LogQuery, LogTailQuery, TraceQuery, TraceSpanQuery } from "@aionixone/client-types/observability";
+import type { AuditForwardingApplyRequest, AuditForwardingTestRequest } from "@aionixone/client-types/platform_ops";
 
 /** The `platform-ops` service. */
 export class PlatformOpsService {
   readonly audit: PlatformOpsAuditResource;
   readonly auditEvidence: PlatformOpsAuditEvidenceResource;
   readonly auditExport: PlatformOpsAuditExportResource;
+  readonly auditForwarding: PlatformOpsAuditForwardingResource;
   readonly auditIntegrity: PlatformOpsAuditIntegrityResource;
   readonly health: PlatformOpsHealthResource;
   readonly observability: PlatformOpsObservabilityResource;
@@ -23,6 +26,7 @@ export class PlatformOpsService {
     this.audit = new PlatformOpsAuditResource(engine);
     this.auditEvidence = new PlatformOpsAuditEvidenceResource(engine);
     this.auditExport = new PlatformOpsAuditExportResource(engine);
+    this.auditForwarding = new PlatformOpsAuditForwardingResource(engine);
     this.auditIntegrity = new PlatformOpsAuditIntegrityResource(engine);
     this.health = new PlatformOpsHealthResource(engine);
     this.observability = new PlatformOpsObservabilityResource(engine);
@@ -201,6 +205,94 @@ export class PlatformOpsAuditExportResource {
    */
   read(exportJobId: string, options?: CallOptions): Promise<PlatformOpsAuditExportReadResponse> {
     return this.#engine.call<PlatformOpsAuditExportReadResponse>(OPERATIONS.platform_ops_audit_export_read, { path: `/api/audit/exports/${encodePathParam(exportJobId)}` }, options);
+  }
+}
+
+/** The `auditForwarding` operations of the `platform-ops` service. */
+export class PlatformOpsAuditForwardingResource {
+  readonly #engine: CallEngine;
+
+  /** Not part of the public API. */
+  constructor(engine: CallEngine) {
+    this.#engine = engine;
+  }
+
+  /**
+   * Configure audit forwarding
+   *
+   * Enable, change, pause or resume audit forwarding, or replace the receiver token
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  apply(body: AuditForwardingApplyRequest, options?: CallOptions): Promise<PlatformOpsAuditForwardingApplyResponse> {
+    return this.#engine.call<PlatformOpsAuditForwardingApplyResponse>(OPERATIONS.platform_ops_audit_forwarding_apply, { path: `/api/audit/forwarding`, body }, options);
+  }
+
+  /**
+   * Delete audit forwarding
+   *
+   * Stop audit forwarding and remove the receiver, its token and the delivery position
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Product_CapabilityUnavailable`.
+   *
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  delete(options?: CallOptions): Promise<PlatformOpsAuditForwardingDeleteResponse> {
+    return this.#engine.call<PlatformOpsAuditForwardingDeleteResponse>(OPERATIONS.platform_ops_audit_forwarding_delete, { path: `/api/audit/forwarding` }, options);
+  }
+
+  /**
+   * Read audit forwarding
+   *
+   * Read approved audit receivers, the current destination and delivery progress
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Product_CapabilityUnavailable`.
+   *
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  read(options?: CallOptions): Promise<PlatformOpsAuditForwardingReadResponse> {
+    return this.#engine.call<PlatformOpsAuditForwardingReadResponse>(OPERATIONS.platform_ops_audit_forwarding_read, { path: `/api/audit/forwarding` }, options);
+  }
+
+  /**
+   * Seal an audit receiver token
+   *
+   * Seal a dedicated Bearer token for an approved audit receiver
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  seal(body: AuditForwardingSealRequest, options?: CallOptions): Promise<PlatformOpsAuditForwardingSealResponse> {
+    return this.#engine.call<PlatformOpsAuditForwardingSealResponse>(OPERATIONS.platform_ops_audit_forwarding_seal, { path: `/api/audit/forwarding/seal`, body }, options);
+  }
+
+  /**
+   * Test audit forwarding
+   *
+   * Send a synthetic event to an approved audit receiver without changing delivery progress
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+   *
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  test(body: AuditForwardingTestRequest, options?: CallOptions): Promise<PlatformOpsAuditForwardingTestResponse> {
+    return this.#engine.call<PlatformOpsAuditForwardingTestResponse>(OPERATIONS.platform_ops_audit_forwarding_test, { path: `/api/audit/forwarding/test`, body }, options);
   }
 }
 

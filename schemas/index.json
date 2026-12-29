@@ -38,6 +38,11 @@
       "url": "https://www.aionixone.com/schemas/credvault/CredVaultCredentialAuthoringResource.schema.json"
     },
     {
+      "name": "credvault/external-secret",
+      "description": "Declare an external secret",
+      "url": "https://www.aionixone.com/schemas/credvault/CredVaultExternalSecretResource.schema.json"
+    },
+    {
       "name": "credvault/oauth2-authorization",
       "description": "Declare an OAuth2 authorization resource",
       "url": "https://www.aionixone.com/schemas/credvault/CredVaultOAuth2AuthorizationResource.schema.json"
@@ -46,6 +51,11 @@
       "name": "credvault/oauth2-client",
       "description": "Declare an OAuth2 client resource",
       "url": "https://www.aionixone.com/schemas/credvault/CredVaultOAuth2ClientAuthoringResource.schema.json"
+    },
+    {
+      "name": "credvault/secret-store",
+      "description": "Declare a secret store",
+      "url": "https://www.aionixone.com/schemas/credvault/CredVaultSecretStoreResource.schema.json"
     },
     {
       "name": "iam/access-group",

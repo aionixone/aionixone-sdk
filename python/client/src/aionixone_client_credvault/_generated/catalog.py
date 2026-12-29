@@ -153,6 +153,92 @@ CREDVAULT_CREDENTIAL_VERSION_SET_CURRENT = OperationFacts(
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "CredVault_CredentialNotFound", "CredVault_VersionNotFound", "Internal_Conflict"),
 )
 
+CREDVAULT_EXTERNAL_SECRET_LIST = OperationFacts(
+    operation_id="credvault.external-secret.list",
+    sdk_method=("credvault", "external_secret", "list"),
+    method="GET",
+    service_base_path="/api/credvault",
+    path_template="/external-secrets",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="query", wire_name="search", required=False, type_id="contracts.core.SearchTerm"),
+        ParameterFacts(location="query", wire_name="tag", required=False, type_id="contracts.core.TagSelector"),
+        ParameterFacts(location="query", wire_name="sort", required=False, type_id="contracts.core.CollectionSort"),
+        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="offset", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="provider", required=False, type_id="contracts.core.ProviderFilter"),
+        ParameterFacts(location="query", wire_name="storeRef", required=False, type_id="contracts.declarative.ResourceTrn"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError"),
+)
+
+CREDVAULT_EXTERNAL_SECRET_READ = OperationFacts(
+    operation_id="credvault.external-secret.read",
+    sdk_method=("credvault", "external_secret", "read"),
+    method="GET",
+    service_base_path="/api/credvault",
+    path_template="/external-secrets/{trn}",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "CredVault_ExternalSecretNotFound"),
+)
+
+CREDVAULT_EXTERNAL_SECRET_REVEAL = OperationFacts(
+    operation_id="credvault.external-secret.reveal",
+    sdk_method=("credvault", "external_secret", "reveal"),
+    method="GET",
+    service_base_path="/api/credvault",
+    path_template="/external-secrets/{trn}/reveal",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "CredVault_ExternalSecretNotFound", "CredVault_DecryptionFailed", "CredVault_SecretStoreLoginFailed", "CredVault_SecretStoreDenied", "CredVault_SecretStoreMissing", "CredVault_SecretStoreInvalidResponse", "CredVault_SecretStoreRateLimited", "CredVault_SecretStoreUnavailable", "CredVault_SecretStoreTimeout", "Product_CapabilityUnavailable"),
+)
+
+CREDVAULT_EXTERNAL_SECRET_TEST = OperationFacts(
+    operation_id="credvault.external-secret.test",
+    sdk_method=("credvault", "external_secret", "test"),
+    method="POST",
+    service_base_path="/api/credvault",
+    path_template="/external-secrets/{trn}/test",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "CredVault_ExternalSecretNotFound", "CredVault_DecryptionFailed", "CredVault_SecretStoreLoginFailed", "CredVault_SecretStoreDenied", "CredVault_SecretStoreMissing", "CredVault_SecretStoreInvalidResponse", "CredVault_SecretStoreRateLimited", "CredVault_SecretStoreUnavailable", "CredVault_SecretStoreTimeout", "Product_CapabilityUnavailable"),
+)
+
 CREDVAULT_KMS_INGRESS_SEAL = OperationFacts(
     operation_id="credvault.kms.ingress_seal",
     sdk_method=("credvault", "kms", "ingress_seal"),
@@ -484,6 +570,91 @@ CREDVAULT_OAUTH2_CLIENT_READ = OperationFacts(
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "CredVault_OAuth2ClientNotFound"),
 )
 
+CREDVAULT_SECRET_STORE_LIST = OperationFacts(
+    operation_id="credvault.secret-store.list",
+    sdk_method=("credvault", "secret_store", "list"),
+    method="GET",
+    service_base_path="/api/credvault",
+    path_template="/secret-stores",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="query", wire_name="search", required=False, type_id="contracts.core.SearchTerm"),
+        ParameterFacts(location="query", wire_name="tag", required=False, type_id="contracts.core.TagSelector"),
+        ParameterFacts(location="query", wire_name="sort", required=False, type_id="contracts.core.CollectionSort"),
+        ParameterFacts(location="query", wire_name="limit", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="offset", required=False, type_id="contracts.core.UInt32"),
+        ParameterFacts(location="query", wire_name="provider", required=False, type_id="contracts.core.ProviderFilter"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError"),
+)
+
+CREDVAULT_SECRET_STORE_LOGIN_REPLACE = OperationFacts(
+    operation_id="credvault.secret-store.login_replace",
+    sdk_method=("credvault", "secret_store", "login_replace"),
+    method="POST",
+    service_base_path="/api/credvault",
+    path_template="/secret-stores/{trn}/login/replace",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "CredVault_SecretStoreNotFound", "Internal_PreconditionFailed", "CredVault_EncryptionFailed", "Product_CapabilityUnavailable"),
+)
+
+CREDVAULT_SECRET_STORE_READ = OperationFacts(
+    operation_id="credvault.secret-store.read",
+    sdk_method=("credvault", "secret_store", "read"),
+    method="GET",
+    service_base_path="/api/credvault",
+    path_template="/secret-stores/{trn}",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "CredVault_SecretStoreNotFound"),
+)
+
+CREDVAULT_SECRET_STORE_TEST = OperationFacts(
+    operation_id="credvault.secret-store.test",
+    sdk_method=("credvault", "secret_store", "test"),
+    method="POST",
+    service_base_path="/api/credvault",
+    path_template="/secret-stores/{trn}/test",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_SerializationError", "CredVault_SecretStoreNotFound", "CredVault_DecryptionFailed", "CredVault_SecretStoreLoginFailed", "CredVault_SecretStoreDenied", "CredVault_SecretStoreMissing", "CredVault_SecretStoreInvalidResponse", "CredVault_SecretStoreRateLimited", "CredVault_SecretStoreUnavailable", "CredVault_SecretStoreTimeout", "Product_CapabilityUnavailable"),
+)
+
 OPERATIONS = (
     CREDVAULT_CREDENTIAL_LIST,
     CREDVAULT_CREDENTIAL_READ,
@@ -492,6 +663,10 @@ OPERATIONS = (
     CREDVAULT_CREDENTIAL_VERSION_LIST,
     CREDVAULT_CREDENTIAL_VERSION_READ,
     CREDVAULT_CREDENTIAL_VERSION_SET_CURRENT,
+    CREDVAULT_EXTERNAL_SECRET_LIST,
+    CREDVAULT_EXTERNAL_SECRET_READ,
+    CREDVAULT_EXTERNAL_SECRET_REVEAL,
+    CREDVAULT_EXTERNAL_SECRET_TEST,
     CREDVAULT_KMS_INGRESS_SEAL,
     CREDVAULT_OAUTH2_AUTHORIZATION_AUTHORIZE,
     CREDVAULT_OAUTH2_AUTHORIZATION_CALLBACK_RECEIVE,
@@ -508,6 +683,10 @@ OPERATIONS = (
     CREDVAULT_OAUTH2_CLIENT_CLIENT_SECRET_REVEAL,
     CREDVAULT_OAUTH2_CLIENT_LIST,
     CREDVAULT_OAUTH2_CLIENT_READ,
+    CREDVAULT_SECRET_STORE_LIST,
+    CREDVAULT_SECRET_STORE_LOGIN_REPLACE,
+    CREDVAULT_SECRET_STORE_READ,
+    CREDVAULT_SECRET_STORE_TEST,
 )
 
 __all__ = ("OPERATIONS",)

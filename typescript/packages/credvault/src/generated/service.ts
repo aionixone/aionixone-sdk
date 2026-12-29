@@ -3,22 +3,26 @@
 import { encodePathParam, resolveBodyResourceTrn, withQuery } from '@aionixone/client-core';
 import type { CallEngine, CallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { CredvaultCredentialListQuery, CredvaultCredentialListResponse, CredvaultCredentialReadResponse, CredvaultCredentialRevealResponse, CredvaultCredentialVersionDeleteResponse, CredvaultCredentialVersionListQuery, CredvaultCredentialVersionListResponse, CredvaultCredentialVersionReadResponse, CredvaultCredentialVersionSetCurrentResponse, CredvaultKmsIngressSealResponse, CredvaultOauth2AuthorizationAuthorizeResponse, CredvaultOauth2AuthorizationCallbackReceiveQuery, CredvaultOauth2AuthorizationCallbackReceiveResponse, CredvaultOauth2AuthorizationDeviceFlowPollResponse, CredvaultOauth2AuthorizationDeviceFlowStartResponse, CredvaultOauth2AuthorizationListQuery, CredvaultOauth2AuthorizationListResponse, CredvaultOauth2AuthorizationMaterialResolveResponse, CredvaultOauth2AuthorizationReadResponse, CredvaultOauth2AuthorizationRefreshResponse, CredvaultOauth2AuthorizationRevokeResponse, CredvaultOauth2AuthorizationSubjectReplaceResponse, CredvaultOauth2ClientCallbackEndpointReadResponse, CredvaultOauth2ClientClientSecretReplaceResponse, CredvaultOauth2ClientClientSecretRevealResponse, CredvaultOauth2ClientListQuery, CredvaultOauth2ClientListResponse, CredvaultOauth2ClientReadResponse } from './types.js';
-import type { AuthorizeRequest, DeviceCodeRequest, DeviceTokenRequest, ReplaceOAuth2ClientSecretRequest, SealIngressRequest } from "@aionixone/client-types/credvault";
+import type { CredvaultCredentialListQuery, CredvaultCredentialListResponse, CredvaultCredentialReadResponse, CredvaultCredentialRevealResponse, CredvaultCredentialVersionDeleteResponse, CredvaultCredentialVersionListQuery, CredvaultCredentialVersionListResponse, CredvaultCredentialVersionReadResponse, CredvaultCredentialVersionSetCurrentResponse, CredvaultExternalSecretListQuery, CredvaultExternalSecretListResponse, CredvaultExternalSecretReadResponse, CredvaultExternalSecretRevealResponse, CredvaultExternalSecretTestResponse, CredvaultKmsIngressSealResponse, CredvaultOauth2AuthorizationAuthorizeResponse, CredvaultOauth2AuthorizationCallbackReceiveQuery, CredvaultOauth2AuthorizationCallbackReceiveResponse, CredvaultOauth2AuthorizationDeviceFlowPollResponse, CredvaultOauth2AuthorizationDeviceFlowStartResponse, CredvaultOauth2AuthorizationListQuery, CredvaultOauth2AuthorizationListResponse, CredvaultOauth2AuthorizationMaterialResolveResponse, CredvaultOauth2AuthorizationReadResponse, CredvaultOauth2AuthorizationRefreshResponse, CredvaultOauth2AuthorizationRevokeResponse, CredvaultOauth2AuthorizationSubjectReplaceResponse, CredvaultOauth2ClientCallbackEndpointReadResponse, CredvaultOauth2ClientClientSecretReplaceResponse, CredvaultOauth2ClientClientSecretRevealResponse, CredvaultOauth2ClientListQuery, CredvaultOauth2ClientListResponse, CredvaultOauth2ClientReadResponse, CredvaultSecretStoreListQuery, CredvaultSecretStoreListResponse, CredvaultSecretStoreLoginReplaceResponse, CredvaultSecretStoreReadResponse, CredvaultSecretStoreTestResponse } from './types.js';
+import type { AuthorizeRequest, DeviceCodeRequest, DeviceTokenRequest, ReplaceOAuth2ClientSecretRequest, ReplaceSecretStoreLoginRequest, SealIngressRequest } from "@aionixone/client-types/credvault";
 
 /** The `credvault` service. */
 export class CredvaultService {
   readonly credential: CredvaultCredentialResource;
+  readonly externalSecret: CredvaultExternalSecretResource;
   readonly kms: CredvaultKmsResource;
   readonly oauth2Authorization: CredvaultOauth2AuthorizationResource;
   readonly oauth2Client: CredvaultOauth2ClientResource;
+  readonly secretStore: CredvaultSecretStoreResource;
 
   /** Not part of the public API: `AionixOne` constructs every service. */
   constructor(engine: CallEngine) {
     this.credential = new CredvaultCredentialResource(engine);
+    this.externalSecret = new CredvaultExternalSecretResource(engine);
     this.kms = new CredvaultKmsResource(engine);
     this.oauth2Authorization = new CredvaultOauth2AuthorizationResource(engine);
     this.oauth2Client = new CredvaultOauth2ClientResource(engine);
+    this.secretStore = new CredvaultSecretStoreResource(engine);
   }
 }
 
@@ -188,6 +192,104 @@ export class CredvaultCredentialResource {
   }
 }
 
+/** The `externalSecret` operations of the `credvault` service. */
+export class CredvaultExternalSecretResource {
+  readonly #engine: CallEngine;
+
+  /** Not part of the public API. */
+  constructor(engine: CallEngine) {
+    this.#engine = engine;
+  }
+
+  /**
+   * List external secrets
+   *
+   * List the external secrets in your tenant, optionally only those of one secret store
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
+   *
+   * @param query The query, by wire names.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  list(query?: CredvaultExternalSecretListQuery, options?: CallOptions): Promise<CredvaultExternalSecretListResponse> {
+    return this.#engine.call<CredvaultExternalSecretListResponse>(OPERATIONS.credvault_external_secret_list, { path: withQuery(`/external-secrets`, query) }, options);
+  }
+
+  /**
+   * Every item of `credvault.external-secret.list`, page after page, starting from `query`.
+   * Each page is one call with its own time budget and retries.
+   *
+   * @param query The query of the first page; `limit` is the size of every page.
+   * @param options Call options of every page.
+   */
+  async *listIter(query?: CredvaultExternalSecretListQuery, options?: CallOptions): AsyncGenerator<CredvaultExternalSecretListResponse['items'][number], void, undefined> {
+    let offset = query?.offset ?? 0;
+    for (;;) {
+      const response = await this.list({ ...query, offset }, options);
+      const page = response;
+      yield* page.items;
+      if (!page.hasMore) return;
+      offset += page.items.length;
+    }
+  }
+
+  /**
+   * Read external secret
+   *
+   * Read one ExternalSecret
+   *
+   * Read one external secret reference without fetching its value
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_ExternalSecretNotFound`.
+   *
+   * @param trn The ExternalSecret's TRN, such as trn:credvault:tenant:test0001:external-secret/orders/payment-secret
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  read(trn: string, options?: CallOptions): Promise<CredvaultExternalSecretReadResponse> {
+    return this.#engine.call<CredvaultExternalSecretReadResponse>(OPERATIONS.credvault_external_secret_read, { path: `/external-secrets/${encodePathParam(trn)}`, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Reveal an external secret
+   *
+   * Read the current value of an external secret
+   *
+   * Return the current secret as plaintext. Protect the output.
+   *
+   * Replay: not idempotent; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_ExternalSecretNotFound`, `CredVault_DecryptionFailed`, `CredVault_SecretStoreLoginFailed`, `CredVault_SecretStoreDenied`, `CredVault_SecretStoreMissing`, `CredVault_SecretStoreInvalidResponse`, `CredVault_SecretStoreRateLimited`, `CredVault_SecretStoreUnavailable`, `CredVault_SecretStoreTimeout`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The ExternalSecret's TRN, such as trn:credvault:tenant:test0001:external-secret/orders/payment-secret
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  reveal(trn: string, options?: CallOptions): Promise<CredvaultExternalSecretRevealResponse> {
+    return this.#engine.call<CredvaultExternalSecretRevealResponse>(OPERATIONS.credvault_external_secret_reveal, { path: `/external-secrets/${encodePathParam(trn)}/reveal`, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Test an external secret
+   *
+   * Test access to an external secret without returning values
+   *
+   * Read the current value and return only availability and top-level field names.
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_ExternalSecretNotFound`, `CredVault_DecryptionFailed`, `CredVault_SecretStoreLoginFailed`, `CredVault_SecretStoreDenied`, `CredVault_SecretStoreMissing`, `CredVault_SecretStoreInvalidResponse`, `CredVault_SecretStoreRateLimited`, `CredVault_SecretStoreUnavailable`, `CredVault_SecretStoreTimeout`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The ExternalSecret's TRN, such as trn:credvault:tenant:test0001:external-secret/orders/payment-secret
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  test(trn: string, options?: CallOptions): Promise<CredvaultExternalSecretTestResponse> {
+    return this.#engine.call<CredvaultExternalSecretTestResponse>(OPERATIONS.credvault_external_secret_test, { path: `/external-secrets/${encodePathParam(trn)}/test`, primaryResourceTrn: trn }, options);
+  }
+}
+
 /** The `kms` operations of the `credvault` service. */
 export class CredvaultKmsResource {
   readonly #engine: CallEngine;
@@ -200,7 +302,7 @@ export class CredvaultKmsResource {
   /**
    * Seal a secret value
    *
-   * Seal a secret value for one credential or OAuth2Client, so it can travel in a deployment
+   * Seal a secret value for a credential, OAuth2Client or secret store, so it can travel in a deployment
    *
    * Seal a secret value for one credential or OAuth2Client, so a deployment can carry it without exposing it
    *
@@ -535,5 +637,102 @@ export class CredvaultOauth2ClientResource {
    */
   read(trn: string, options?: CallOptions): Promise<CredvaultOauth2ClientReadResponse> {
     return this.#engine.call<CredvaultOauth2ClientReadResponse>(OPERATIONS.credvault_oauth2_client_read, { path: `/oauth2/clients/${encodePathParam(trn)}`, primaryResourceTrn: trn }, options);
+  }
+}
+
+/** The `secretStore` operations of the `credvault` service. */
+export class CredvaultSecretStoreResource {
+  readonly #engine: CallEngine;
+
+  /** Not part of the public API. */
+  constructor(engine: CallEngine) {
+    this.#engine = engine;
+  }
+
+  /**
+   * List secret stores
+   *
+   * List the secret stores in your tenant
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
+   *
+   * @param query The query, by wire names.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  list(query?: CredvaultSecretStoreListQuery, options?: CallOptions): Promise<CredvaultSecretStoreListResponse> {
+    return this.#engine.call<CredvaultSecretStoreListResponse>(OPERATIONS.credvault_secret_store_list, { path: withQuery(`/secret-stores`, query) }, options);
+  }
+
+  /**
+   * Every item of `credvault.secret-store.list`, page after page, starting from `query`.
+   * Each page is one call with its own time budget and retries.
+   *
+   * @param query The query of the first page; `limit` is the size of every page.
+   * @param options Call options of every page.
+   */
+  async *listIter(query?: CredvaultSecretStoreListQuery, options?: CallOptions): AsyncGenerator<CredvaultSecretStoreListResponse['items'][number], void, undefined> {
+    let offset = query?.offset ?? 0;
+    for (;;) {
+      const response = await this.list({ ...query, offset }, options);
+      const page = response;
+      yield* page.items;
+      if (!page.hasMore) return;
+      offset += page.items.length;
+    }
+  }
+
+  /**
+   * Replace a secret store login
+   *
+   * Replace the login of a secret store
+   *
+   * Send the occurrence from a current read and the complete replacement login. The response contains only public settings and status.
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_SecretStoreNotFound`, `Internal_PreconditionFailed`, `CredVault_EncryptionFailed`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The SecretStore's TRN, such as trn:credvault:tenant:test0001:secret-store/orders/finance
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  loginReplace(trn: string, body: ReplaceSecretStoreLoginRequest, options?: CallOptions): Promise<CredvaultSecretStoreLoginReplaceResponse> {
+    return this.#engine.call<CredvaultSecretStoreLoginReplaceResponse>(OPERATIONS.credvault_secret_store_login_replace, { path: `/secret-stores/${encodePathParam(trn)}/login/replace`, body, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Read secret store
+   *
+   * Read one SecretStore
+   *
+   * Read the public settings of one secret store and whether its login is configured
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_SecretStoreNotFound`.
+   *
+   * @param trn The SecretStore's TRN, such as trn:credvault:tenant:test0001:secret-store/orders/finance
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  read(trn: string, options?: CallOptions): Promise<CredvaultSecretStoreReadResponse> {
+    return this.#engine.call<CredvaultSecretStoreReadResponse>(OPERATIONS.credvault_secret_store_read, { path: `/secret-stores/${encodePathParam(trn)}`, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Test a secret store login
+   *
+   * Verify the configured identity without reading a secret.
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_SecretStoreNotFound`, `CredVault_DecryptionFailed`, `CredVault_SecretStoreLoginFailed`, `CredVault_SecretStoreDenied`, `CredVault_SecretStoreMissing`, `CredVault_SecretStoreInvalidResponse`, `CredVault_SecretStoreRateLimited`, `CredVault_SecretStoreUnavailable`, `CredVault_SecretStoreTimeout`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The SecretStore's TRN, such as trn:credvault:tenant:test0001:secret-store/orders/finance
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  test(trn: string, options?: CallOptions): Promise<CredvaultSecretStoreTestResponse> {
+    return this.#engine.call<CredvaultSecretStoreTestResponse>(OPERATIONS.credvault_secret_store_test, { path: `/secret-stores/${encodePathParam(trn)}/test`, primaryResourceTrn: trn }, options);
   }
 }

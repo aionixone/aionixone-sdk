@@ -537,7 +537,7 @@
     },
     "contracts.credvault.SealedIngressMaterial": {
       "title": "CredVaultSealedIngressMaterial",
-      "description": "A secret value sealed for one credential or OAuth2Client. Only CredVault\ncan open it, and only for that resource, so it is safe to carry in a\ndeployment.",
+      "description": "A write-only envelope. Only CredVault can open it for the bound resource and purpose.",
       "type": "object",
       "properties": {
         "ciphertext": {

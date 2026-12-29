@@ -92,6 +92,7 @@ export type { IamUserMutationResponse } from "@aionixone/client-types/iam";
 export type { IamUserView } from "@aionixone/client-types/iam";
 export type { IdentityProviderCallbackEndpointResponse } from "@aionixone/client-types/iam";
 export type { IdentityProviderDirectoryEndpointResponse } from "@aionixone/client-types/iam";
+export type { IdentityProviderDirectoryRefusal } from "@aionixone/client-types/iam";
 export type { IdentityProviderDirectorySync } from "@aionixone/client-types/iam";
 export type { IdentityProviderProvisioning } from "@aionixone/client-types/iam";
 export type { IdentityProviderSecretMutationResponse } from "@aionixone/client-types/iam";

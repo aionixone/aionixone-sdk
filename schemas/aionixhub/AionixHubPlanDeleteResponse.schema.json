@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubPlanDeleteResponse.schema.json",
+  "title": "contracts.aionixhub.AionixHubPlanDeleteResponse",
+  "description": "The pending plan removed from this package.",
+  "type": "object",
+  "properties": {
+    "planId": {
+      "type": "string"
+    },
+    "packageRemoved": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "planId",
+    "packageRemoved"
+  ]
+}

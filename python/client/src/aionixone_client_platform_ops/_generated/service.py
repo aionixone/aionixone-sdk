@@ -10,7 +10,7 @@ if _typing.TYPE_CHECKING:
 
     from aionixone_client_core.engine import CallEngine
     from aionixone_client_core.models import BinaryResponse
-    from aionixone_client_types import audit as _types_audit, core as _types_core, observability as _types_observability, product as _types_product
+    from aionixone_client_types import audit as _types_audit, core as _types_core, credvault as _types_credvault, observability as _types_observability, platform_ops as _types_platform_ops, product as _types_product
 
 from . import catalog as _catalog
 
@@ -18,11 +18,12 @@ from . import catalog as _catalog
 class PlatformOpsService:
     """The `platform-ops` service."""
 
-    __slots__ = ("audit", "audit_evidence", "audit_export", "audit_integrity", "health", "observability", "product_capability")
+    __slots__ = ("audit", "audit_evidence", "audit_export", "audit_forwarding", "audit_integrity", "health", "observability", "product_capability")
 
     audit: PlatformOpsAuditResource
     audit_evidence: PlatformOpsAuditEvidenceResource
     audit_export: PlatformOpsAuditExportResource
+    audit_forwarding: PlatformOpsAuditForwardingResource
     audit_integrity: PlatformOpsAuditIntegrityResource
     health: PlatformOpsHealthResource
     observability: PlatformOpsObservabilityResource
@@ -33,6 +34,7 @@ class PlatformOpsService:
         self.audit = PlatformOpsAuditResource(engine)
         self.audit_evidence = PlatformOpsAuditEvidenceResource(engine)
         self.audit_export = PlatformOpsAuditExportResource(engine)
+        self.audit_forwarding = PlatformOpsAuditForwardingResource(engine)
         self.audit_integrity = PlatformOpsAuditIntegrityResource(engine)
         self.health = PlatformOpsHealthResource(engine)
         self.observability = PlatformOpsObservabilityResource(engine)
@@ -311,6 +313,155 @@ class PlatformOpsAuditExportResource:
             path={"export_job_id": export_job_id},
             query={},
             body=None,
+            timeout=timeout,
+        ))
+
+
+class PlatformOpsAuditForwardingResource:
+    """The `audit_forwarding` operations of the `platform-ops` service."""
+
+    __slots__ = ("_engine",)
+
+    def __init__(self, engine: CallEngine) -> None:
+        """Not part of the public API."""
+        self._engine = engine
+
+    def apply(
+        self,
+        body: _types_platform_ops.AuditForwardingApplyRequest,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> None:
+        """Configure audit forwarding
+
+        Enable, change, pause or resume audit forwarding, or replace the receiver token
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("None", self._engine.call(
+            _catalog.PLATFORM_OPS_AUDIT_FORWARDING_APPLY,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
+    def delete(
+        self,
+        *,
+        timeout: float | None = None,
+    ) -> None:
+        """Delete audit forwarding
+
+        Stop audit forwarding and remove the receiver, its token and the delivery position
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Product_CapabilityUnavailable`.
+
+        Args:
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("None", self._engine.call(
+            _catalog.PLATFORM_OPS_AUDIT_FORWARDING_DELETE,
+            path={},
+            query={},
+            body=None,
+            timeout=timeout,
+        ))
+
+    def read(
+        self,
+        *,
+        timeout: float | None = None,
+    ) -> _types_audit.AuditForwardingStatus:
+        """Read audit forwarding
+
+        Read approved audit receivers, the current destination and delivery progress
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Product_CapabilityUnavailable`.
+
+        Args:
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_audit.AuditForwardingStatus", self._engine.call(
+            _catalog.PLATFORM_OPS_AUDIT_FORWARDING_READ,
+            path={},
+            query={},
+            body=None,
+            timeout=timeout,
+        ))
+
+    def seal(
+        self,
+        body: _types_credvault.AuditForwardingSealRequest,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_credvault.SealedIngressMaterial:
+        """Seal an audit receiver token
+
+        Seal a dedicated Bearer token for an approved audit receiver
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_credvault.SealedIngressMaterial", self._engine.call(
+            _catalog.PLATFORM_OPS_AUDIT_FORWARDING_SEAL,
+            path={},
+            query={},
+            body=body,
+            timeout=timeout,
+        ))
+
+    def test(
+        self,
+        body: _types_platform_ops.AuditForwardingTestRequest,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_platform_ops.AuditForwardingTestResponse:
+        """Test audit forwarding
+
+        Send a synthetic event to an approved audit receiver without changing delivery progress
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+
+        Args:
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_platform_ops.AuditForwardingTestResponse", self._engine.call(
+            _catalog.PLATFORM_OPS_AUDIT_FORWARDING_TEST,
+            path={},
+            query={},
+            body=body,
             timeout=timeout,
         ))
 

@@ -788,9 +788,10 @@ OperationReference = TypedDict("OperationReference", {
 
 OperationUsing = TypedDict("OperationUsing", {
     "connectionRef": NotRequired["str"],
-    "credentialRef": NotRequired["None | str"],
+    "credentialRef": NotRequired["str"],
+    "externalSecretRef": NotRequired["str"],
     "fileStorage": NotRequired["FileStorageTarget | None"],
-    "oauth2AuthorizationRef": NotRequired["None | str"],
+    "oauth2AuthorizationRef": NotRequired["str"],
 })
 
 type PathPrefix = str

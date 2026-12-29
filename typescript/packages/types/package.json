@@ -1,6 +1,6 @@
 {
   "name": "@aionixone/client-types",
-  "version": "0.3.0-beta.13",
+  "version": "0.3.0-beta.14",
   "license": "Apache-2.0",
   "type": "module",
   "main": "dist/index.js",
@@ -97,6 +97,10 @@
     "./platform_identity": {
       "types": "./dist/platform_identity/index.d.ts",
       "import": "./dist/platform_identity/index.js"
+    },
+    "./platform_ops": {
+      "types": "./dist/platform_ops/index.d.ts",
+      "import": "./dist/platform_ops/index.js"
     },
     "./principal": {
       "types": "./dist/principal/index.d.ts",

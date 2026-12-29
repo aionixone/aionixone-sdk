@@ -210,12 +210,14 @@
       ]
     },
     "contracts.audit.AuditResultKind": {
-      "description": "How the audited operation ended: it succeeded, was denied, or failed.",
+      "description": "Outcome of the recorded fact. Admission and completion are separate facts.",
       "type": "string",
       "enum": [
         "success",
         "denied",
-        "failed"
+        "failed",
+        "cancelled",
+        "failed_unconfirmed"
       ]
     },
     "contracts.operation.OperationDomainId": {

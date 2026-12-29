@@ -3,8 +3,8 @@
 import { encodePathParam, withQuery } from '@aionixone/client-core';
 import type { BinaryRequestBody, CallEngine, CallOptions, KeyedCallOptions } from '@aionixone/client-core';
 import { OPERATIONS } from './catalog.js';
-import type { AionixhubPackageCreateResponse, AionixhubPackageListQuery, AionixhubPackageListResponse, AionixhubPackageMaterialPrepareResponse, AionixhubPackageOperationCancelResponse, AionixhubPackageOperationEventListQuery, AionixhubPackageOperationEventListResponse, AionixhubPackageOperationReadResponse, AionixhubPackageOperationStartResponse, AionixhubPackageOperationStreamQuery, AionixhubPackageOperationStreamResponse, AionixhubPackagePlanDeletionCreateResponse, AionixhubPackagePlanDeploymentCreateResponse, AionixhubPackagePlanListQuery, AionixhubPackagePlanListResponse, AionixhubPackagePlanReadResponse, AionixhubPackageReadResponse, AionixhubPackageUpdateResponse, AionixhubReleaseListQuery, AionixhubReleaseListResponse, AionixhubReleaseReadResponse, AionixhubResourceApplyResponse, AionixhubResourceDeleteResponse, AionixhubResourceMaterialCompleteResponse, AionixhubResourceMaterialPrepareResponse, AionixhubResourceMaterialUploadResponse, AionixhubResourceObserveResponse, AionixhubResourceOperationCancelResponse, AionixhubResourceOperationEventListQuery, AionixhubResourceOperationEventListResponse, AionixhubResourceOperationListQuery, AionixhubResourceOperationListResponse, AionixhubResourceOperationReadResponse, AionixhubResourceOperationStreamQuery, AionixhubResourceOperationStreamResponse, AionixhubResourcePackageManagementReadResponse } from './types.js';
-import type { AionixHubDeletePlanRequest, AionixHubDeploymentPlanRequest, AionixHubPackageOperationStartRequest, AionixHubPackagePrepareMaterialRequest, AionixHubPackageWriteRequest, AionixHubResourceApplyRequest, AionixHubResourceDeleteRequest } from "@aionixone/client-types/aionixhub";
+import type { AionixhubPackageListQuery, AionixhubPackageListResponse, AionixhubPackageMaterialPrepareResponse, AionixhubPackageOperationCancelResponse, AionixhubPackageOperationEventListQuery, AionixhubPackageOperationEventListResponse, AionixhubPackageOperationReadResponse, AionixhubPackageOperationStartResponse, AionixhubPackageOperationStreamQuery, AionixhubPackageOperationStreamResponse, AionixhubPackagePlanDeleteResponse, AionixhubPackagePlanDeletionCreateResponse, AionixhubPackagePlanDeploymentCreateResponse, AionixhubPackagePlanListQuery, AionixhubPackagePlanListResponse, AionixhubPackagePlanPreviewResponse, AionixhubPackagePlanReadResponse, AionixhubPackageReadResponse, AionixhubReleaseListQuery, AionixhubReleaseListResponse, AionixhubReleaseReadResponse, AionixhubResourceApplyResponse, AionixhubResourceDeleteResponse, AionixhubResourceMaterialCompleteResponse, AionixhubResourceMaterialPrepareResponse, AionixhubResourceMaterialUploadResponse, AionixhubResourceObserveResponse, AionixhubResourceOperationCancelResponse, AionixhubResourceOperationEventListQuery, AionixhubResourceOperationEventListResponse, AionixhubResourceOperationListQuery, AionixhubResourceOperationListResponse, AionixhubResourceOperationReadResponse, AionixhubResourceOperationStreamQuery, AionixhubResourceOperationStreamResponse, AionixhubResourcePackageManagementReadResponse } from './types.js';
+import type { AionixHubPackageOperationStartRequest, AionixHubPackagePrepareMaterialRequest, AionixHubPlanPreviewRequest, AionixHubPlanSaveRequest, AionixHubResourceApplyRequest, AionixHubResourceDeleteRequest } from "@aionixone/client-types/aionixhub";
 
 /** The `aionixhub` service. */
 export class AionixhubService {
@@ -27,25 +27,6 @@ export class AionixhubPackageResource {
   /** Not part of the public API. */
   constructor(engine: CallEngine) {
     this.#engine = engine;
-  }
-
-  /**
-   * Create a package
-   *
-   * Create a package from a manifest, so that deployments can be planned from it
-   *
-   * Save a package manifest so that deployments can be planned from it
-   *
-   * Replay: not declared; an attempt with an unknown result is not retried.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_InvalidDescriptor`, `AionixHub_PackageAlreadyExists`, `Internal_Conflict`.
-   *
-   * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
-   * @param body The request body.
-   * @param options Call options.
-   * @throws {AionixCallError} when the call fails, summarized over its attempts.
-   */
-  create(trn: string, body: AionixHubPackageWriteRequest, options?: CallOptions): Promise<AionixhubPackageCreateResponse> {
-    return this.#engine.call<AionixhubPackageCreateResponse>(OPERATIONS.aionixhub_package_create, { path: `/hub/packages/${encodePathParam(trn)}`, body, primaryResourceTrn: trn }, options);
   }
 
   /**
@@ -201,40 +182,59 @@ export class AionixhubPackageResource {
   }
 
   /**
-   * Plan the removal of the package's resources
+   * Delete a pending deployment plan
+   *
+   * Delete the exact pending plan of a package
+   *
+   * Remove this unstarted plan by ID. Published releases and accepted executions are unaffected.
+   *
+   * Replay: not declared; an attempt with an unknown result is not retried.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanSaveConflict`, `Internal_Conflict`.
+   *
+   * @param trn The package's TRN
+   * @param planId The deployment's plan ID, such as bdae09cf-3521-4a88-9b0f-d27afb847cc9
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  planDelete(trn: string, planId: string, options?: CallOptions): Promise<AionixhubPackagePlanDeleteResponse> {
+    return this.#engine.call<AionixhubPackagePlanDeleteResponse>(OPERATIONS.aionixhub_package_plan_delete, { path: `/hub/packages/${encodePathParam(trn)}/plans/${encodePathParam(planId)}`, primaryResourceTrn: trn }, options);
+  }
+
+  /**
+   * Save a package removal plan
    *
    * Plan the removal of a package: the ordered deletion of every resource it manages. When the removal succeeds, the package is deleted too
    *
    * Save, as a new deployment, the ordered deletion of every resource the package manages; when it succeeds, the package is deleted too
    *
-   * Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+   * Replay: not idempotent; an attempt answered with `AionixHub_PlanSaveConflict`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanSaveConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
    *
    * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
-  planDeletionCreate(trn: string, body: AionixHubDeletePlanRequest, options?: KeyedCallOptions): Promise<AionixhubPackagePlanDeletionCreateResponse> {
+  planDeletionCreate(trn: string, body: AionixHubPlanSaveRequest, options?: KeyedCallOptions): Promise<AionixhubPackagePlanDeletionCreateResponse> {
     return this.#engine.call<AionixhubPackagePlanDeletionCreateResponse>(OPERATIONS.aionixhub_package_plan_deletion_create, { path: `/hub/packages/${encodePathParam(trn)}/delete-plan`, body, primaryResourceTrn: trn }, options);
   }
 
   /**
-   * Plan a deployment of the package
+   * Save a package deployment plan
    *
-   * Plan a deployment of the package as last saved: compare each resource of its manifest with what exists and save the ordered steps. No resource changes until the deployment starts
+   * Save a Ready deployment preview if its digest and pending condition still match
    *
-   * Compare each resource of the package's manifest with what exists, and save the ordered steps as a new deployment; no resource changes yet
+   * Save a Ready deployment preview with its digest and pending condition.
    *
-   * Replay: not idempotent; an attempt answered with `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_InvalidDescriptor`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+   * Replay: not idempotent; an attempt answered with `AionixHub_PlanPreviewExpired`, `AionixHub_PlanSaveConflict`, `AionixHub_PackageNotFound`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_InvalidDescriptor`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyReused`, `Internal_IdempotencyKeyRequired` did not run.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `AionixHub_PlanSaveConflict`, `AionixHub_PlanPreviewExpired`, `AionixHub_ReleaseVersionConflict`, `Internal_IdempotencyKeyRequired`, `Internal_IdempotencyKeyReused`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
    *
    * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
    * @param body The request body.
    * @param options Call options.
    * @throws {AionixCallError} when the call fails, summarized over its attempts.
    */
-  planDeploymentCreate(trn: string, body: AionixHubDeploymentPlanRequest, options?: KeyedCallOptions): Promise<AionixhubPackagePlanDeploymentCreateResponse> {
+  planDeploymentCreate(trn: string, body: AionixHubPlanSaveRequest, options?: KeyedCallOptions): Promise<AionixhubPackagePlanDeploymentCreateResponse> {
     return this.#engine.call<AionixhubPackagePlanDeploymentCreateResponse>(OPERATIONS.aionixhub_package_plan_deployment_create, { path: `/hub/packages/${encodePathParam(trn)}/deployment-plan`, body, primaryResourceTrn: trn }, options);
   }
 
@@ -277,6 +277,25 @@ export class AionixhubPackageResource {
   }
 
   /**
+   * Preview a package deployment or removal
+   *
+   * Preview a package deployment or removal without persisting a plan
+   *
+   * Compare the proposed package with its resources without saving a plan or changing the package.
+   *
+   * Replay: has no effect; retried after an attempt with an unknown result.
+   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_PackageNotFound`, `AionixHub_InvalidDescriptor`, `AionixHub_PlanNotFound`, `AionixHub_PlanNotPending`, `Internal_ConfigurationError`, `Internal_Conflict`, `Product_CapabilityUnavailable`.
+   *
+   * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
+   * @param body The request body.
+   * @param options Call options.
+   * @throws {AionixCallError} when the call fails, summarized over its attempts.
+   */
+  planPreview(trn: string, body: AionixHubPlanPreviewRequest, options?: CallOptions): Promise<AionixhubPackagePlanPreviewResponse> {
+    return this.#engine.call<AionixhubPackagePlanPreviewResponse>(OPERATIONS.aionixhub_package_plan_preview, { path: `/hub/packages/${encodePathParam(trn)}/plan-preview`, body, primaryResourceTrn: trn }, options);
+  }
+
+  /**
    * Read one deployment of a package
    *
    * Read one deployment of a package: its ordered steps and how it stands
@@ -298,7 +317,7 @@ export class AionixhubPackageResource {
   /**
    * Read a package
    *
-   * Read one package and its manifest
+   * Read a package and its current release metadata
    *
    * Read one saved package and its manifest
    *
@@ -311,25 +330,6 @@ export class AionixhubPackageResource {
    */
   read(trn: string, options?: CallOptions): Promise<AionixhubPackageReadResponse> {
     return this.#engine.call<AionixhubPackageReadResponse>(OPERATIONS.aionixhub_package_read, { path: `/hub/packages/${encodePathParam(trn)}`, primaryResourceTrn: trn }, options);
-  }
-
-  /**
-   * Update a package
-   *
-   * Replace a package's manifest; deployments planned after it use the new one
-   *
-   * Replace a saved package manifest; the next planned deployment uses it
-   *
-   * Replay: not idempotent; an attempt answered with `AionixHub_InvalidDescriptor`, `AionixHub_PackageNotFound` did not run.
-   * Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `AionixHub_InvalidDescriptor`, `AionixHub_PackageNotFound`, `Internal_Conflict`.
-   *
-   * @param trn The package's TRN, such as trn:aionixhub:tenant:test0001:package/orders/checkout
-   * @param body The request body.
-   * @param options Call options.
-   * @throws {AionixCallError} when the call fails, summarized over its attempts.
-   */
-  update(trn: string, body: AionixHubPackageWriteRequest, options?: CallOptions): Promise<AionixhubPackageUpdateResponse> {
-    return this.#engine.call<AionixhubPackageUpdateResponse>(OPERATIONS.aionixhub_package_update, { path: `/hub/packages/${encodePathParam(trn)}`, body, primaryResourceTrn: trn }, options);
   }
 }
 

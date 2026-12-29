@@ -3,26 +3,6 @@
 
 from aionixone_client_core.models import EventStreamEnd, OperationFacts, ParameterFacts
 
-AIONIXHUB_PACKAGE_CREATE = OperationFacts(
-    operation_id="aionixhub.package.create",
-    sdk_method=("aionixhub", "package", "create"),
-    method="POST",
-    service_base_path="/api/aionixhub",
-    path_template="/hub/packages/{trn}",
-    request_body_encoding="json",
-    response_body_encoding="standard_envelope",
-    success_http_status=200,
-    safe_replay=False,
-    rejections=(),
-    idempotency_key="none",
-    admits_execution_name=False,
-    replay_window_seconds=None,
-    parameters=(
-        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
-    ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_InvalidDescriptor", "AionixHub_PackageAlreadyExists", "Internal_Conflict"),
-)
-
 AIONIXHUB_PACKAGE_LIST = OperationFacts(
     operation_id="aionixhub.package.list",
     sdk_method=("aionixhub", "package", "list"),
@@ -177,6 +157,27 @@ AIONIXHUB_PACKAGE_OPERATION_STREAM = OperationFacts(
     stream_end=EventStreamEnd(pointer="/type", values=("complete", "resnapshotRequired")),
 )
 
+AIONIXHUB_PACKAGE_PLAN_DELETE = OperationFacts(
+    operation_id="aionixhub.package.plan_delete",
+    sdk_method=("aionixhub", "package", "plan_delete"),
+    method="DELETE",
+    service_base_path="/api/aionixhub",
+    path_template="/hub/packages/{trn}/plans/{plan_id}",
+    request_body_encoding="none",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=False,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+        ParameterFacts(location="path", wire_name="plan_id", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_PlanSaveConflict", "Internal_Conflict"),
+)
+
 AIONIXHUB_PACKAGE_PLAN_DELETION_CREATE = OperationFacts(
     operation_id="aionixhub.package.plan_deletion_create",
     sdk_method=("aionixhub", "package", "plan_deletion_create"),
@@ -187,14 +188,14 @@ AIONIXHUB_PACKAGE_PLAN_DELETION_CREATE = OperationFacts(
     response_body_encoding="standard_envelope",
     success_http_status=200,
     safe_replay=False,
-    rejections=("AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_IdempotencyKeyReused", "Internal_IdempotencyKeyRequired"),
+    rejections=("AionixHub_PlanSaveConflict", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_IdempotencyKeyReused", "Internal_IdempotencyKeyRequired"),
     idempotency_key="per_call",
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_PlanSaveConflict", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_PACKAGE_PLAN_DEPLOYMENT_CREATE = OperationFacts(
@@ -207,14 +208,14 @@ AIONIXHUB_PACKAGE_PLAN_DEPLOYMENT_CREATE = OperationFacts(
     response_body_encoding="standard_envelope",
     success_http_status=200,
     safe_replay=False,
-    rejections=("AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_InvalidDescriptor", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyReused", "Internal_IdempotencyKeyRequired"),
+    rejections=("AionixHub_PlanPreviewExpired", "AionixHub_PlanSaveConflict", "AionixHub_PackageNotFound", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_InvalidDescriptor", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyReused", "Internal_IdempotencyKeyRequired"),
     idempotency_key="per_call",
     admits_execution_name=False,
     replay_window_seconds=None,
     parameters=(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_InvalidDescriptor", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_InvalidDescriptor", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "AionixHub_PlanSaveConflict", "AionixHub_PlanPreviewExpired", "AionixHub_ReleaseVersionConflict", "Internal_IdempotencyKeyRequired", "Internal_IdempotencyKeyReused", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_PACKAGE_PLAN_LIST = OperationFacts(
@@ -239,6 +240,26 @@ AIONIXHUB_PACKAGE_PLAN_LIST = OperationFacts(
         ParameterFacts(location="query", wire_name="offset", required=False, type_id="contracts.core.UInt32"),
     ),
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState"),
+)
+
+AIONIXHUB_PACKAGE_PLAN_PREVIEW = OperationFacts(
+    operation_id="aionixhub.package.plan_preview",
+    sdk_method=("aionixhub", "package", "plan_preview"),
+    method="POST",
+    service_base_path="/api/aionixhub",
+    path_template="/hub/packages/{trn}/plan-preview",
+    request_body_encoding="json",
+    response_body_encoding="standard_envelope",
+    success_http_status=200,
+    safe_replay=True,
+    rejections=(),
+    idempotency_key="none",
+    admits_execution_name=False,
+    replay_window_seconds=None,
+    parameters=(
+        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
+    ),
+    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_PackageNotFound", "AionixHub_InvalidDescriptor", "AionixHub_PlanNotFound", "AionixHub_PlanNotPending", "Internal_ConfigurationError", "Internal_Conflict", "Product_CapabilityUnavailable"),
 )
 
 AIONIXHUB_PACKAGE_PLAN_READ = OperationFacts(
@@ -280,26 +301,6 @@ AIONIXHUB_PACKAGE_READ = OperationFacts(
         ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
     ),
     error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "AionixHub_PackageNotFound"),
-)
-
-AIONIXHUB_PACKAGE_UPDATE = OperationFacts(
-    operation_id="aionixhub.package.update",
-    sdk_method=("aionixhub", "package", "update"),
-    method="PUT",
-    service_base_path="/api/aionixhub",
-    path_template="/hub/packages/{trn}",
-    request_body_encoding="json",
-    response_body_encoding="standard_envelope",
-    success_http_status=200,
-    safe_replay=False,
-    rejections=("AionixHub_InvalidDescriptor", "AionixHub_PackageNotFound"),
-    idempotency_key="none",
-    admits_execution_name=False,
-    replay_window_seconds=None,
-    parameters=(
-        ParameterFacts(location="path", wire_name="trn", required=True, type_id="contracts.core.String"),
-    ),
-    error_codes=("Internal_Unauthorized", "Internal_PermissionDenied", "Internal_ValidationFailed", "Internal_ServiceUnavailable", "Internal_SystemError", "Internal_DatabaseError", "Internal_DatabaseConnectionError", "Internal_InvalidState", "Internal_PayloadTooLarge", "Internal_UnsupportedMediaType", "AionixHub_InvalidDescriptor", "AionixHub_PackageNotFound", "Internal_Conflict"),
 )
 
 AIONIXHUB_RELEASE_LIST = OperationFacts(
@@ -608,7 +609,6 @@ AIONIXHUB_RESOURCE_PACKAGE_MANAGEMENT_READ = OperationFacts(
 )
 
 OPERATIONS = (
-    AIONIXHUB_PACKAGE_CREATE,
     AIONIXHUB_PACKAGE_LIST,
     AIONIXHUB_PACKAGE_MATERIAL_PREPARE,
     AIONIXHUB_PACKAGE_OPERATION_CANCEL,
@@ -616,12 +616,13 @@ OPERATIONS = (
     AIONIXHUB_PACKAGE_OPERATION_READ,
     AIONIXHUB_PACKAGE_OPERATION_START,
     AIONIXHUB_PACKAGE_OPERATION_STREAM,
+    AIONIXHUB_PACKAGE_PLAN_DELETE,
     AIONIXHUB_PACKAGE_PLAN_DELETION_CREATE,
     AIONIXHUB_PACKAGE_PLAN_DEPLOYMENT_CREATE,
     AIONIXHUB_PACKAGE_PLAN_LIST,
+    AIONIXHUB_PACKAGE_PLAN_PREVIEW,
     AIONIXHUB_PACKAGE_PLAN_READ,
     AIONIXHUB_PACKAGE_READ,
-    AIONIXHUB_PACKAGE_UPDATE,
     AIONIXHUB_RELEASE_LIST,
     AIONIXHUB_RELEASE_READ,
     AIONIXHUB_RESOURCE_APPLY,

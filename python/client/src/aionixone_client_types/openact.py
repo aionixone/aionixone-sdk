@@ -337,8 +337,9 @@ type Priority = Literal["high"] | Literal["normal"] | Literal["low"]
 type Recipients = str | list[str]
 
 RefreshMcpToolsRequest = TypedDict("RefreshMcpToolsRequest", {
-    "credentialRef": NotRequired["None | str"],
-    "oauth2AuthorizationRef": NotRequired["None | str"],
+    "credentialRef": NotRequired["str"],
+    "externalSecretRef": NotRequired["str"],
+    "oauth2AuthorizationRef": NotRequired["str"],
 })
 
 RemotePathDetails = TypedDict("RemotePathDetails", {
@@ -462,8 +463,9 @@ SubmitMcpToolRequest = TypedDict("SubmitMcpToolRequest", {
 })
 
 TestConnectionRequest = TypedDict("TestConnectionRequest", {
-    "credentialRef": NotRequired["None | str"],
-    "oauth2AuthorizationRef": NotRequired["None | str"],
+    "credentialRef": NotRequired["str"],
+    "externalSecretRef": NotRequired["str"],
+    "oauth2AuthorizationRef": NotRequired["str"],
 })
 
 TestConnectionResponse = TypedDict("TestConnectionResponse", {

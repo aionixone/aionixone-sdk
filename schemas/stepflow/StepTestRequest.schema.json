@@ -593,6 +593,12 @@
             "null"
           ]
         },
+        "externalSecretRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "fileStorage": {
           "anyOf": [
             {

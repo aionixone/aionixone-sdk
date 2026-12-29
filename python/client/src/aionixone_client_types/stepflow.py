@@ -2213,6 +2213,7 @@ TaskParentInvocation = TypedDict("TaskParentInvocation", {
 TaskUsing = TypedDict("TaskUsing", {
     "connectionRef": NotRequired["None | str"],
     "credentialRef": NotRequired["None | str"],
+    "externalSecretRef": NotRequired["None | str"],
     "fileStorage": NotRequired["TaskFileStorage | None"],
     "oauth2AuthorizationRef": NotRequired["None | str"],
 })

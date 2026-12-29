@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from .aionixfn import LayerReference, RuntimeId
     from .authz import RuntimeServiceAccountTrn
     from .core import ExpectedOccurrence, HttpParameterBindings, LanguageModelToolChoice, OperationId, OperationReference, OperationUsing, ProfiledWorkloadExecutionPolicy, ServiceError, Timestamp, WorkloadExecutionPolicy
-    from .credvault import OAuth2AccountBinding, OAuth2IdentitySource, OAuth2OidcIdentitySource, ProviderSubject
+    from .credvault import OAuth2AccountBinding, OAuth2IdentitySource, OAuth2OidcIdentitySource, ProviderSubject, VaultConfig
     from .igniter import CronSourceConfig, ImapSourceConfig, PollingSourceConfig, WebhookEventMapping, WebhookProtocol, WebhookSubscription, WebhookTriggerSource, WebhookVerification
     from .objectstore import BucketFileSizeLimit, BucketRetentionPolicy
     from .openact import HttpActionConfig, HttpConnectionConfig, PostgresActionConfig, PostgresConnectionConfig, SftpActionConfig, SftpConnectionConfig, SmtpActionConfig, SmtpConnectionConfig
@@ -187,6 +187,11 @@ DispatchTarget = TypedDict("DispatchTarget", {
     "using": NotRequired["OperationUsing | None"],
 })
 
+ExternalSecretSpec = TypedDict("ExternalSecretSpec", {
+    "path": Required["str"],
+    "storeRef": Required["ResourceTrn"],
+})
+
 FunctionSpec = TypedDict("FunctionSpec", {
     "env": NotRequired["dict[str, str]"],
     "execution": NotRequired["ProfiledWorkloadExecutionPolicy | None"],
@@ -314,6 +319,13 @@ ResourceMetadata = TypedDict("ResourceMetadata", {
 type ResourceTrn = str
 
 type SchemaSpec = dict[str, JsonValue] | bool
+
+SecretStoreSpecHashicorpVault = TypedDict("SecretStoreSpecHashicorpVault", {
+    "config": Required["VaultConfig"],
+    "variant": Required["Literal[\"hashicorp-vault\"]"],
+})
+
+type SecretStoreSpec = SecretStoreSpecHashicorpVault
 
 TriggerSpecCron = TypedDict("TriggerSpecCron", {
     "enabled": Required["bool"],

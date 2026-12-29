@@ -6,27 +6,42 @@
   "type": "object",
   "properties": {
     "credentialRef": {
-      "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": "string",
+      "pattern": "^trn:credvault:tenant:[^:]+:credential/[^:*]+$",
       "x-aionix-reference": true
     },
     "oauth2AuthorizationRef": {
-      "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
-      "type": [
-        "string",
-        "null"
-      ],
+      "type": "string",
+      "pattern": "^trn:credvault:tenant:[^:]+:oauth2-authorization/[^:*]+$",
+      "x-aionix-reference": true
+    },
+    "externalSecretRef": {
+      "type": "string",
+      "pattern": "^trn:credvault:tenant:[^:]+:external-secret/[^:*]+$",
       "x-aionix-reference": true
     }
   },
   "additionalProperties": false,
   "not": {
-    "required": [
-      "credentialRef",
-      "oauth2AuthorizationRef"
+    "anyOf": [
+      {
+        "required": [
+          "credentialRef",
+          "oauth2AuthorizationRef"
+        ]
+      },
+      {
+        "required": [
+          "credentialRef",
+          "externalSecretRef"
+        ]
+      },
+      {
+        "required": [
+          "oauth2AuthorizationRef",
+          "externalSecretRef"
+        ]
+      }
     ]
   }
 }

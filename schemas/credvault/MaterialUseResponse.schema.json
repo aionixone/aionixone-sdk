@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/credvault/MaterialUseResponse.schema.json",
+  "title": "contracts.credvault.MaterialUseResponse",
+  "type": "object",
+  "properties": {
+    "sourceTrn": {
+      "type": "string"
+    },
+    "material": {
+      "$ref": "#/$defs/contracts.credvault.ResolvedCredentialMaterial"
+    },
+    "expiresAt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "sourceTrn",
+    "material"
+  ],
+  "$defs": {
+    "contracts.credvault.ResolvedCredentialMaterial": {
+      "title": "CredVaultResolvedCredentialMaterial",
+      "description": "A secret value in plain form, as the calls that reveal secrets return it.",
+      "type": "object",
+      "properties": {
+        "data": {
+          "description": "The secret value as a JSON object. For a credential it is the\n`material` the credential was given, such as `{ \"apiKey\": \"...\" }`;\nfor an OAuth2Authorization it holds the tokens, such as `accessToken`\nand `tokenType`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "data"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

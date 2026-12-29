@@ -175,6 +175,26 @@ export function parsePlatformOpsAuditExportItemTrn(trn: string): buildPlatformOp
   };
 }
 
+export interface buildPlatformOpsAuditForwardingItemTrnInput {
+  tenant: string;
+}
+
+export function buildPlatformOpsAuditForwardingItemTrn(input: buildPlatformOpsAuditForwardingItemTrnInput): string {
+  return "trn:platform-ops:tenant:{tenant}:audit-forwarding"
+    .replace("{tenant}", assertTrnField("tenant", input.tenant))
+;
+}
+
+export function parsePlatformOpsAuditForwardingItemTrn(trn: string): buildPlatformOpsAuditForwardingItemTrnInput | null {
+  const parsed = parseTrnByPattern("trn:platform-ops:tenant:{tenant}:audit-forwarding", trn);
+  if (!parsed) {
+    return null;
+  }
+  return {
+    tenant: parsed.tenant,
+  };
+}
+
 export interface buildPlatformOpsAuditIntegrityItemTrnInput {
   tenant: string;
 }

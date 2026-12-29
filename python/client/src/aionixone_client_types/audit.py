@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
     from .authn import ExactResourceOccurrence
-    from .core import EventId, ForwardCursorPageRequest, OperationId, RequestId, TenantId, TenantResourceComponents, Timestamp, TraceId
+    from .core import EventId, ExpectedOccurrence, ForwardCursorPageRequest, OperationId, RequestId, TenantId, TenantResourceComponents, Timestamp, TraceId
     from .operation import OperationDomainId
     from .principal import CallProvenance, Principal
 
@@ -180,6 +180,39 @@ AuditExportSnapshot = TypedDict("AuditExportSnapshot", {
 
 type AuditFactClass = Literal["resource_changed", "governed_execution", "security_action", "audit_access", "audit_administration"]
 
+AuditForwardingConfiguration = TypedDict("AuditForwardingConfiguration", {
+    "blockedBy": NotRequired["AuditForwardingFailure | None"],
+    "contentProfile": Required["AuditExportContentProfile"],
+    "enabled": Required["bool"],
+    "endpoint": Required["AuditForwardingEndpoint"],
+    "lastGap": NotRequired["AuditForwardingGap | None"],
+    "lastSuccessAt": NotRequired["Timestamp | None"],
+    "nextAttemptAt": NotRequired["Timestamp | None"],
+    "occurrence": Required["ExpectedOccurrence"],
+    "pendingCount": NotRequired["None | int"],
+    "processedSequence": Required["int"],
+    "skippedCount": Required["int"],
+})
+
+type AuditForwardingEndpoint = str
+
+type AuditForwardingFailure = Literal["license_required", "authorization_revoked", "endpoint_not_approved", "dependency_unavailable", "invalid_evidence", "connection_failed", "timed_out", "authentication_rejected", "payload_too_large", "receiver_rejected"]
+
+AuditForwardingGap = TypedDict("AuditForwardingGap", {
+    "endSequence": Required["int"],
+    "startSequence": Required["int"],
+})
+
+AuditForwardingStatus = TypedDict("AuditForwardingStatus", {
+    "allowedContentProfiles": Required["list[AuditExportContentProfile]"],
+    "approvedEndpoints": Required["list[AuditForwardingEndpoint]"],
+    "canApply": Required["bool"],
+    "canDelete": Required["bool"],
+    "canSeal": Required["bool"],
+    "canTest": Required["bool"],
+    "configuration": NotRequired["AuditForwardingConfiguration | None"],
+})
+
 AuditIntegrityBoundsEmpty = TypedDict("AuditIntegrityBoundsEmpty", {
     "latestSequence": Required["int"],
     "state": Required["Literal[\"empty\"]"],
@@ -243,7 +276,7 @@ AuditResourceRefTrustBoundary = TypedDict("AuditResourceRefTrustBoundary", {
 
 type AuditResourceRef = AuditResourceRefExactOccurrence | AuditResourceRefCollection | AuditResourceRefTrustBoundary
 
-type AuditResultKind = Literal["success", "denied", "failed"]
+type AuditResultKind = Literal["success", "denied", "failed", "cancelled", "failed_unconfirmed"]
 
 AuditSourceRef = TypedDict("AuditSourceRef", {
     "domain": Required["OperationDomainId"],

@@ -35,9 +35,10 @@ AgentExecutionBindingLocalWorkspace = TypedDict("AgentExecutionBindingLocalWorks
 type AgentExecutionBinding = AgentExecutionBindingNone | AgentExecutionBindingLocalWorkspace
 
 AgentLanguageModelSpec = TypedDict("AgentLanguageModelSpec", {
-    "credentialRef": NotRequired["None | str"],
+    "credentialRef": NotRequired["str"],
+    "externalSecretRef": NotRequired["str"],
     "maxOutputTokens": NotRequired["None | int"],
-    "oauth2AuthorizationRef": NotRequired["None | str"],
+    "oauth2AuthorizationRef": NotRequired["str"],
     "providerOptions": NotRequired["dict[str, JsonValue]"],
     "requestBinding": NotRequired["HttpParameterBindings"],
     "target": Required["LanguageModelProviderTarget"],
@@ -59,8 +60,9 @@ AgentNewThreadWorkspaceRequirements = TypedDict("AgentNewThreadWorkspaceRequirem
 })
 
 AgentProfileAccessContent = TypedDict("AgentProfileAccessContent", {
-    "credentialRef": NotRequired["None | str"],
-    "oauth2AuthorizationRef": NotRequired["None | str"],
+    "credentialRef": NotRequired["str"],
+    "externalSecretRef": NotRequired["str"],
+    "oauth2AuthorizationRef": NotRequired["str"],
     "tools": NotRequired["list[OperationReference]"],
 })
 

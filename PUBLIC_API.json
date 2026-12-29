@@ -854,17 +854,6 @@
         "family": "service",
         "namespace": "aionixhub"
       },
-      "operation_id": "aionixhub.package.create",
-      "method": "POST",
-      "path_template": "/hub/packages/{trn}",
-      "request_type_id": "contracts.aionixhub.AionixHubPackageWriteRequest",
-      "response_type_id": "contracts.aionixhub.AionixHubPackageWriteResponse"
-    },
-    {
-      "domain": {
-        "family": "service",
-        "namespace": "aionixhub"
-      },
       "operation_id": "aionixhub.package.list",
       "method": "GET",
       "path_template": "/hub/packages",
@@ -942,10 +931,21 @@
         "family": "service",
         "namespace": "aionixhub"
       },
+      "operation_id": "aionixhub.package.plan_delete",
+      "method": "DELETE",
+      "path_template": "/hub/packages/{trn}/plans/{plan_id}",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.aionixhub.AionixHubPlanDeleteResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "aionixhub"
+      },
       "operation_id": "aionixhub.package.plan_deletion_create",
       "method": "POST",
       "path_template": "/hub/packages/{trn}/delete-plan",
-      "request_type_id": "contracts.aionixhub.AionixHubDeletePlanRequest",
+      "request_type_id": "contracts.aionixhub.AionixHubPlanSaveRequest",
       "response_type_id": "contracts.aionixhub.AionixHubPlanResponse"
     },
     {
@@ -956,7 +956,7 @@
       "operation_id": "aionixhub.package.plan_deployment_create",
       "method": "POST",
       "path_template": "/hub/packages/{trn}/deployment-plan",
-      "request_type_id": "contracts.aionixhub.AionixHubDeploymentPlanRequest",
+      "request_type_id": "contracts.aionixhub.AionixHubPlanSaveRequest",
       "response_type_id": "contracts.aionixhub.AionixHubPlanResponse"
     },
     {
@@ -969,6 +969,17 @@
       "path_template": "/hub/packages/{trn}/plans",
       "request_type_id": "contracts.aionixhub.ListAionixHubPlansQuery",
       "response_type_id": "contracts.core.OffsetPage<contracts.aionixhub.AionixHubPlanListItem>"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "aionixhub"
+      },
+      "operation_id": "aionixhub.package.plan_preview",
+      "method": "POST",
+      "path_template": "/hub/packages/{trn}/plan-preview",
+      "request_type_id": "contracts.aionixhub.AionixHubPlanPreviewRequest",
+      "response_type_id": "contracts.aionixhub.AionixHubPlanPreviewResponse"
     },
     {
       "domain": {
@@ -991,17 +1002,6 @@
       "path_template": "/hub/packages/{trn}",
       "request_type_id": "contracts.core.Unit",
       "response_type_id": "contracts.aionixhub.AionixHubPackageResponse"
-    },
-    {
-      "domain": {
-        "family": "service",
-        "namespace": "aionixhub"
-      },
-      "operation_id": "aionixhub.package.update",
-      "method": "PUT",
-      "path_template": "/hub/packages/{trn}",
-      "request_type_id": "contracts.aionixhub.AionixHubPackageWriteRequest",
-      "response_type_id": "contracts.aionixhub.AionixHubPackageWriteResponse"
     },
     {
       "domain": {
@@ -1239,6 +1239,50 @@
         "family": "service",
         "namespace": "credvault"
       },
+      "operation_id": "credvault.external-secret.list",
+      "method": "GET",
+      "path_template": "/external-secrets",
+      "request_type_id": "contracts.credvault.ListExternalSecretsQuery",
+      "response_type_id": "contracts.core.OffsetPage<contracts.credvault.ExternalSecretResponse>"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
+      "operation_id": "credvault.external-secret.read",
+      "method": "GET",
+      "path_template": "/external-secrets/{trn}",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.credvault.ExternalSecretResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
+      "operation_id": "credvault.external-secret.reveal",
+      "method": "GET",
+      "path_template": "/external-secrets/{trn}/reveal",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.credvault.MaterialUseResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
+      "operation_id": "credvault.external-secret.test",
+      "method": "POST",
+      "path_template": "/external-secrets/{trn}/test",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.credvault.TestExternalSecretResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
       "operation_id": "credvault.kms.ingress_seal",
       "method": "POST",
       "path_template": "/kms/ingress-seal",
@@ -1409,6 +1453,50 @@
       "path_template": "/oauth2/clients/{trn}",
       "request_type_id": "contracts.core.Unit",
       "response_type_id": "contracts.credvault.OAuth2ClientResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
+      "operation_id": "credvault.secret-store.list",
+      "method": "GET",
+      "path_template": "/secret-stores",
+      "request_type_id": "contracts.credvault.ListSecretStoresQuery",
+      "response_type_id": "contracts.core.OffsetPage<contracts.credvault.SecretStoreResponse>"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
+      "operation_id": "credvault.secret-store.login_replace",
+      "method": "POST",
+      "path_template": "/secret-stores/{trn}/login/replace",
+      "request_type_id": "contracts.credvault.ReplaceSecretStoreLoginRequest",
+      "response_type_id": "contracts.credvault.SecretStoreResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
+      "operation_id": "credvault.secret-store.read",
+      "method": "GET",
+      "path_template": "/secret-stores/{trn}",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.credvault.SecretStoreResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "credvault"
+      },
+      "operation_id": "credvault.secret-store.test",
+      "method": "POST",
+      "path_template": "/secret-stores/{trn}/test",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.credvault.TestSecretStoreResponse"
     },
     {
       "domain": {
@@ -3593,6 +3681,61 @@
         "family": "service",
         "namespace": "platform-ops"
       },
+      "operation_id": "platform-ops.audit-forwarding.apply",
+      "method": "PUT",
+      "path_template": "/api/audit/forwarding",
+      "request_type_id": "contracts.platform_ops.AuditForwardingApplyRequest",
+      "response_type_id": "contracts.core.Unit"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
+      "operation_id": "platform-ops.audit-forwarding.delete",
+      "method": "DELETE",
+      "path_template": "/api/audit/forwarding",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.core.Unit"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
+      "operation_id": "platform-ops.audit-forwarding.read",
+      "method": "GET",
+      "path_template": "/api/audit/forwarding",
+      "request_type_id": "contracts.core.Unit",
+      "response_type_id": "contracts.audit.AuditForwardingStatus"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
+      "operation_id": "platform-ops.audit-forwarding.seal",
+      "method": "POST",
+      "path_template": "/api/audit/forwarding/seal",
+      "request_type_id": "contracts.credvault.AuditForwardingSealRequest",
+      "response_type_id": "contracts.credvault.SealedIngressMaterial"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
+      "operation_id": "platform-ops.audit-forwarding.test",
+      "method": "POST",
+      "path_template": "/api/audit/forwarding/test",
+      "request_type_id": "contracts.platform_ops.AuditForwardingTestRequest",
+      "response_type_id": "contracts.platform_ops.AuditForwardingTestResponse"
+    },
+    {
+      "domain": {
+        "family": "service",
+        "namespace": "platform-ops"
+      },
       "operation_id": "platform-ops.audit-integrity.bounds_read",
       "method": "GET",
       "path_template": "/api/audit/integrity/bounds",
@@ -4442,9 +4585,7 @@
     "contracts.aionixfn.ReadFunctionSourcePackageResponse",
     "contracts.aionixfn.RuntimeId",
     "contracts.aionixfn.SubmitFunctionRequest",
-    "contracts.aionixhub.AionixHubDeletePlanRequest",
     "contracts.aionixhub.AionixHubDeploymentExecutionResponse",
-    "contracts.aionixhub.AionixHubDeploymentPlanRequest",
     "contracts.aionixhub.AionixHubDeploymentStreamEvent",
     "contracts.aionixhub.AionixHubOperationAction",
     "contracts.aionixhub.AionixHubOperationDetailResponse",
@@ -4454,9 +4595,11 @@
     "contracts.aionixhub.AionixHubPackageOperationStartRequest",
     "contracts.aionixhub.AionixHubPackagePrepareMaterialRequest",
     "contracts.aionixhub.AionixHubPackageResponse",
-    "contracts.aionixhub.AionixHubPackageWriteRequest",
-    "contracts.aionixhub.AionixHubPackageWriteResponse",
+    "contracts.aionixhub.AionixHubPlanDeleteResponse",
+    "contracts.aionixhub.AionixHubPlanPreviewRequest",
+    "contracts.aionixhub.AionixHubPlanPreviewResponse",
     "contracts.aionixhub.AionixHubPlanResponse",
+    "contracts.aionixhub.AionixHubPlanSaveRequest",
     "contracts.aionixhub.AionixHubPreparedMaterial",
     "contracts.aionixhub.AionixHubReleaseResponse",
     "contracts.aionixhub.AionixHubResourceApplyRequest",
@@ -4471,6 +4614,7 @@
     "contracts.audit.AuditExportArtifact",
     "contracts.audit.AuditExportJobResponse",
     "contracts.audit.AuditExportRequest",
+    "contracts.audit.AuditForwardingStatus",
     "contracts.audit.AuditIntegrityBounds",
     "contracts.audit.AuditIntegrityVerifyRequest",
     "contracts.audit.AuditIntegrityVerifyResponse",
@@ -4530,8 +4674,10 @@
     "contracts.core.OffsetPage<contracts.aionixhub.AionixHubPlanListItem>",
     "contracts.core.OffsetPage<contracts.aionixhub.AionixHubReleaseListItem>",
     "contracts.core.OffsetPage<contracts.credvault.CredentialResponse>",
+    "contracts.core.OffsetPage<contracts.credvault.ExternalSecretResponse>",
     "contracts.core.OffsetPage<contracts.credvault.OAuth2AuthorizationResponse>",
     "contracts.core.OffsetPage<contracts.credvault.OAuth2ClientResponse>",
+    "contracts.core.OffsetPage<contracts.credvault.SecretStoreResponse>",
     "contracts.core.OffsetPage<contracts.declarative.VersionSummary>",
     "contracts.core.OffsetPage<contracts.iam.IamClientAuthorizationView>",
     "contracts.core.OffsetPage<contracts.iam.IamServiceAccountAccessKeyMetadata>",
@@ -4570,6 +4716,7 @@
     "contracts.core.ViewDirection",
     "contracts.core.ViewPage<contracts.agent.ThreadItem>",
     "contracts.core.ViewPage<contracts.agent.ThreadTurn>",
+    "contracts.credvault.AuditForwardingSealRequest",
     "contracts.credvault.AuthorizeRequest",
     "contracts.credvault.AuthorizeResponse",
     "contracts.credvault.CredentialResponse",
@@ -4579,6 +4726,8 @@
     "contracts.credvault.DeviceCodeResponse",
     "contracts.credvault.DeviceTokenRequest",
     "contracts.credvault.DeviceTokenStatus",
+    "contracts.credvault.ExternalSecretResponse",
+    "contracts.credvault.MaterialUseResponse",
     "contracts.credvault.OAuth2AuthorizationMaterialResponse",
     "contracts.credvault.OAuth2AuthorizationPhase",
     "contracts.credvault.OAuth2AuthorizationResponse",
@@ -4587,11 +4736,15 @@
     "contracts.credvault.OAuth2ClientResponse",
     "contracts.credvault.RefreshOAuth2AuthorizationResponse",
     "contracts.credvault.ReplaceOAuth2ClientSecretRequest",
+    "contracts.credvault.ReplaceSecretStoreLoginRequest",
     "contracts.credvault.RevealCredentialResponse",
     "contracts.credvault.RevealOAuth2ClientSecretResponse",
     "contracts.credvault.RevokeOAuth2AuthorizationResponse",
     "contracts.credvault.SealIngressRequest",
     "contracts.credvault.SealedIngressMaterial",
+    "contracts.credvault.SecretStoreResponse",
+    "contracts.credvault.TestExternalSecretResponse",
+    "contracts.credvault.TestSecretStoreResponse",
     "contracts.declarative.CurrentVersionResponse",
     "contracts.declarative.DeclarativeObservation",
     "contracts.declarative.ResourceTrn",
@@ -4773,6 +4926,9 @@
     "contracts.platform_identity.RotatePlatformProviderSecretRequest",
     "contracts.platform_identity.StartPlatformOidcRequest",
     "contracts.platform_identity.UnlinkPlatformExternalIdentityRequest",
+    "contracts.platform_ops.AuditForwardingApplyRequest",
+    "contracts.platform_ops.AuditForwardingTestRequest",
+    "contracts.platform_ops.AuditForwardingTestResponse",
     "contracts.product.LicenseActivateRequest",
     "contracts.product.LicenseInstallRequest",
     "contracts.product.LicenseRefreshRequest",

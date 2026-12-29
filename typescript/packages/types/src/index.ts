@@ -21,6 +21,7 @@ export * as openact from "./openact/index.js";
 export * as operation from "./operation/index.js";
 export * as paramstore from "./paramstore/index.js";
 export * as platform_identity from "./platform_identity/index.js";
+export * as platform_ops from "./platform_ops/index.js";
 export * as principal from "./principal/index.js";
 export * as product from "./product/index.js";
 export * as providerhub from "./providerhub/index.js";

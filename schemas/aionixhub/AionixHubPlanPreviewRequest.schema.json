@@ -1,51 +1,250 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubDeploymentPlanRequest.schema.json",
-  "title": "contracts.aionixhub.AionixHubDeploymentPlanRequest",
-  "description": "Plan a deployment of the package as last saved: the server renders the\nmanifest, compares each resource with what exists and saves the ordered\nsteps as a new deployment. No resource changes until it starts.",
-  "type": "object",
-  "properties": {
-    "basedOn": {
-      "description": "Plan again from an earlier deployment of this package, by plan ID:\nits manifest, parameter values and secret parameters. It must be\nsaved and not started, or have failed or been cancelled.",
-      "type": [
-        "string",
-        "null"
+  "$id": "https://www.aionixone.com/schemas/aionixhub/AionixHubPlanPreviewRequest.schema.json",
+  "title": "contracts.aionixhub.AionixHubPlanPreviewRequest",
+  "description": "A read-only comparison. Supply a manifest for a fresh deployment and\nomit it when using a frozen plan's inputs.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.PackageManifest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubDeploymentPlanRequest"
+        },
+        "action": {
+          "type": "string",
+          "const": "apply"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "input"
       ]
     },
-    "parameterValues": {
-      "description": "Values for the manifest's ordinary parameters. Secret parameters are\nnever given here.",
+    {
       "type": "object",
-      "additionalProperties": true
-    },
-    "suppliedInputs": {
-      "description": "The resources, by key, that take a secret parameter's value. The\nvalues themselves are sent only when the deployment starts.",
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "$ref": "#/$defs/contracts.aionixhub.LocalResourceKey"
-      }
-    },
-    "sidebands": {
-      "description": "Content the resources take from the package's files, keyed by resource\nkey, as the client prepared it. Never a secret value.",
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "#/$defs/contracts.aionixhub.PackageResourceSideband"
-      }
-    },
-    "renderedDigest": {
-      "description": "Digest of the resources as the client rendered them from the\nmanifest; the server checks it against its own rendering. Required\nwith `sidebands`.",
-      "anyOf": [
-        {
-          "$ref": "#/$defs/contracts.core.DigestRef"
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/contracts.aionixhub.AionixHubDeletePlanRequest"
         },
-        {
-          "type": "null"
+        "action": {
+          "type": "string",
+          "const": "delete"
         }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "input"
       ]
     }
-  },
-  "additionalProperties": false,
+  ],
   "$defs": {
+    "contracts.aionixhub.PackageManifest": {
+      "description": "A package manifest: the package's name and release version, the values\na deployment asks for, and the resources the package declares.",
+      "type": "object",
+      "properties": {
+        "manifestVersion": {
+          "$ref": "#/$defs/contracts.aionixhub.PackageManifestVersion"
+        },
+        "name": {
+          "description": "The package's name, the same for all its releases.",
+          "$ref": "#/$defs/contracts.aionixhub.PackageName"
+        },
+        "releaseVersion": {
+          "description": "The version of this content; a successful deployment publishes it as\na release.",
+          "$ref": "#/$defs/contracts.aionixhub.ReleaseVersion"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.aionixhub.PackageLicense"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "description": "What the package is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Text keys with text values; a package list can filter on them.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "annotations": {
+          "description": "Text keys with text values.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "parameterSchema": {
+          "description": "JSON Schema of what a deployment must be given, one property per\nparameter. A property with `x-aionix-secret: true` is a secret\nparameter."
+        },
+        "mappings": {
+          "description": "Named values that expressions read as `mappings.<name>`.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "resources": {
+          "description": "The resources the package declares, by key.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.aionixhub.PackageResource"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "manifestVersion",
+        "name",
+        "releaseVersion",
+        "resources"
+      ]
+    },
+    "contracts.aionixhub.PackageManifestVersion": {
+      "description": "The manifest format: `aionixone.package/v1`.",
+      "type": "string",
+      "enum": [
+        "aionixone.package/v1"
+      ]
+    },
+    "contracts.aionixhub.PackageName": {
+      "description": "A package's name, such as `orders/checkout`: segments joined by `/`, each a lowercase letter followed by lowercase letters, digits or `-` (`^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)*$`). At most 255 bytes.",
+      "type": "string"
+    },
+    "contracts.aionixhub.ReleaseVersion": {
+      "description": "A release version, such as `1.2.0`: a letter or digit, then up to 127 letters, digits, `.`, `_`, `+` or `-` (`^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$`).",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageLicense": {
+      "description": "SPDX license expression for the package content, at most 255 bytes:\nidentifiers from the SPDX license list combined with `AND`, `OR` and\n`WITH`, and `LicenseRef-<name>` for other terms. Identifiers match in any\ncase and operators may be all lowercase; the expression is kept in the\nlist's spelling with uppercase operators.",
+      "type": "string"
+    },
+    "contracts.aionixhub.PackageResource": {
+      "description": "One resource a package declares. Any value in its `metadata` and `spec`\nmay be an expression.",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "description": "`v1`.",
+          "$ref": "#/$defs/contracts.declarative.ApiVersion"
+        },
+        "service": {
+          "$ref": "#/$defs/contracts.core.AionixService"
+        },
+        "resourceType": {
+          "description": "The resource's type within its service, such as `workflow`.",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "The resource's metadata; it must hold `name`. Any value may be an expression; `name` is evaluated before `refs` can be read. Once evaluated, the values must be valid resource metadata.",
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": true
+        },
+        "spec": {
+          "description": "The type's fields."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "apiVersion",
+        "service",
+        "resourceType",
+        "metadata",
+        "spec"
+      ]
+    },
+    "contracts.declarative.ApiVersion": {
+      "description": "The version of the declaration format. `v1` is the only one.",
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "contracts.core.AionixService": {
+      "description": "A service of the platform, by the name its TRNs and operation IDs use,\nsuch as `stepflow` in `trn:stepflow:…` and `stepflow.workflow.start`.",
+      "type": "string",
+      "enum": [
+        "agent",
+        "platform-ops",
+        "credvault",
+        "paramstore",
+        "openact",
+        "stepflow",
+        "aionixfn",
+        "igniter",
+        "objectstore",
+        "iam",
+        "aionixhub",
+        "providerhub"
+      ]
+    },
+    "contracts.aionixhub.AionixHubDeploymentPlanRequest": {
+      "description": "Plan a deployment of the package as last saved: the server renders the\nmanifest, compares each resource with what exists and saves the ordered\nsteps as a new deployment. No resource changes until it starts.",
+      "type": "object",
+      "properties": {
+        "basedOn": {
+          "description": "Plan again from an earlier deployment of this package, by plan ID:\nits manifest, parameter values and secret parameters. It must be\nsaved and not started, or have failed or been cancelled.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parameterValues": {
+          "description": "Values for the manifest's ordinary parameters. Secret parameters are\nnever given here.",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "suppliedInputs": {
+          "description": "The resources, by key, that take a secret parameter's value. The\nvalues themselves are sent only when the deployment starts.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/contracts.aionixhub.LocalResourceKey"
+          }
+        },
+        "sidebands": {
+          "description": "Content the resources take from the package's files, keyed by resource\nkey, as the client prepared it. Never a secret value.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/contracts.aionixhub.PackageResourceSideband"
+          }
+        },
+        "renderedDigest": {
+          "description": "Digest of the resources as the client rendered them from the\nmanifest; the server checks it against its own rendering. Required\nwith `sidebands`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.DigestRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "contracts.aionixhub.LocalResourceKey": {
       "description": "The key of a resource in a package manifest, such as `summary`: a lowercase letter, then up to 63 lowercase letters, digits or `_` (`^[a-z][a-z0-9_]{0,63}$`). Plans and errors name the resource by it.",
       "type": "string"
@@ -448,7 +647,7 @@
     },
     "contracts.credvault.SealedIngressMaterial": {
       "title": "CredVaultSealedIngressMaterial",
-      "description": "A secret value sealed for one credential or OAuth2Client. Only CredVault\ncan open it, and only for that resource, so it is safe to carry in a\ndeployment.",
+      "description": "A write-only envelope. Only CredVault can open it for the bound resource and purpose.",
       "type": "object",
       "properties": {
         "ciphertext": {
@@ -472,6 +671,21 @@
       "required": [
         "definition"
       ]
+    },
+    "contracts.aionixhub.AionixHubDeletePlanRequest": {
+      "title": "AionixHubDeletePlanRequest",
+      "description": "Plan the removal of everything the package owns.",
+      "type": "object",
+      "properties": {
+        "basedOn": {
+          "description": "Plan again from an earlier removal of this package, by plan ID. It\nmust be saved and not started, or have failed or been cancelled.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

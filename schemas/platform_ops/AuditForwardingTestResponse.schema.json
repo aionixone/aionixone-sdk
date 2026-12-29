@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_ops/AuditForwardingTestResponse.schema.json",
+  "title": "contracts.platform_ops.AuditForwardingTestResponse",
+  "type": "object",
+  "properties": {
+    "failure": {
+      "description": "Absent when the receiver accepted the synthetic event.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.audit.AuditForwardingFailure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "contracts.audit.AuditForwardingFailure": {
+      "description": "The only delivery failure information returned to the administrator.",
+      "type": "string",
+      "enum": [
+        "license_required",
+        "authorization_revoked",
+        "endpoint_not_approved",
+        "dependency_unavailable",
+        "invalid_evidence",
+        "connection_failed",
+        "timed_out",
+        "authentication_rejected",
+        "payload_too_large",
+        "receiver_rejected"
+      ]
+    }
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/audit/AuditForwardingStatus.schema.json",
+  "title": "contracts.audit.AuditForwardingStatus",
+  "description": "Approved destinations and the saved configuration, if any.",
+  "type": "object",
+  "properties": {
+    "canApply": {
+      "description": "Projected for this caller. The service checks the current request again on every command.",
+      "type": "boolean"
+    },
+    "canDelete": {
+      "type": "boolean"
+    },
+    "canSeal": {
+      "type": "boolean"
+    },
+    "canTest": {
+      "type": "boolean"
+    },
+    "allowedContentProfiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.audit.AuditExportContentProfile"
+      }
+    },
+    "approvedEndpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contracts.audit.AuditForwardingEndpoint"
+      }
+    },
+    "configuration": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.audit.AuditForwardingConfiguration"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "canApply",
+    "canDelete",
+    "canSeal",
+    "canTest",
+    "allowedContentProfiles",
+    "approvedEndpoints"
+  ],
+  "$defs": {
+    "contracts.audit.AuditExportContentProfile": {
+      "description": "Whether an export includes each event's payload.",
+      "oneOf": [
+        {
+          "description": "Each event without its payload.",
+          "type": "string",
+          "const": "metadata_only"
+        },
+        {
+          "description": "Each event with its payload.",
+          "type": "string",
+          "const": "canonical_evidence"
+        }
+      ]
+    },
+    "contracts.audit.AuditForwardingEndpoint": {
+      "description": "An exact HTTPS collector address. Only static, unescaped path segments are\naccepted so URL normalization cannot change the resource being approved.",
+      "type": "string"
+    },
+    "contracts.audit.AuditForwardingConfiguration": {
+      "description": "Only committed configurations have a token. No token or material identifier is returned.",
+      "type": "object",
+      "properties": {
+        "occurrence": {
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "endpoint": {
+          "$ref": "#/$defs/contracts.audit.AuditForwardingEndpoint"
+        },
+        "contentProfile": {
+          "$ref": "#/$defs/contracts.audit.AuditExportContentProfile"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "blockedBy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.audit.AuditForwardingFailure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processedSequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "pendingCount": {
+          "description": "Unknown if the retained range cannot be read.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "lastSuccessAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nextAttemptAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.core.Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "skippedCount": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "lastGap": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.audit.AuditForwardingGap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "occurrence",
+        "endpoint",
+        "contentProfile",
+        "enabled",
+        "processedSequence",
+        "skippedCount"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    },
+    "contracts.audit.AuditForwardingFailure": {
+      "description": "The only delivery failure information returned to the administrator.",
+      "type": "string",
+      "enum": [
+        "license_required",
+        "authorization_revoked",
+        "endpoint_not_approved",
+        "dependency_unavailable",
+        "invalid_evidence",
+        "connection_failed",
+        "timed_out",
+        "authentication_rejected",
+        "payload_too_large",
+        "receiver_rejected"
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.audit.AuditForwardingGap": {
+      "description": "Inclusive sequence range no longer available after retention.",
+      "type": "object",
+      "properties": {
+        "startSequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "endSequence": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "startSequence",
+        "endSequence"
+      ]
+    }
+  }
+}

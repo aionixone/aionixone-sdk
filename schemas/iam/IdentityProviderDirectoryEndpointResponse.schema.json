@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.aionixone.com/schemas/iam/IdentityProviderDirectoryEndpointResponse.schema.json",
   "title": "contracts.iam.IdentityProviderDirectoryEndpointResponse",
-  "description": "What an identity provider's client is given to push here: where, and as\nwhom.",
+  "description": "What an identity provider's client is given to push here: where, and as\nwhom. And what its pushes last came to.",
   "type": "object",
   "properties": {
     "scimBaseUrl": {
@@ -12,6 +12,28 @@
     "access": {
       "description": "What the service account its client signs requests as has to be\nallowed, with a name for that account and for the access policy that\nallows it.",
       "$ref": "#/$defs/contracts.core.AccessRequirementSet"
+    },
+    "lastPushAt": {
+      "description": "When the identity provider last wrote something that was kept.\nAbsent until it has.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastRefusal": {
+      "description": "The last write of the identity provider that was refused. Absent\nwhen none was.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.iam.IdentityProviderDirectoryRefusal"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "additionalProperties": false,
@@ -208,6 +230,35 @@
             "sameAsPrimary"
           ]
         }
+      ]
+    },
+    "contracts.core.Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contracts.iam.IdentityProviderDirectoryRefusal": {
+      "description": "A write of an identity provider's directory sync that was refused.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/contracts.core.Timestamp"
+        },
+        "subject": {
+          "description": "The person or the group the write was about, as the identity\nprovider names them: a `userName`, a `displayName`, or the id it\naddressed where nothing is kept under it. Absent when the write\ncould not be read.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why the write was refused.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "reason"
       ]
     }
   }

@@ -3067,7 +3067,7 @@
       "type": "string"
     },
     "contracts.core.OperationUsing": {
-      "description": "What a call uses besides the operation: the connection it goes through,\nthe Credential or OAuth2 authorization it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
+      "description": "What a call uses besides the operation: the connection it goes through,\nthe CredVault material it authenticates with, and where\nthe files it produces are stored. Which of them a call may name depends on\nthe operation.",
       "type": "object",
       "properties": {
         "connectionRef": {
@@ -3076,19 +3076,18 @@
           "x-aionix-reference": true
         },
         "credentialRef": {
-          "description": "The TRN of the Credential to authenticate with; its current version\nis used. Give this or `oauth2AuthorizationRef`, not both.",
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": "string",
+          "pattern": "^trn:credvault:tenant:[^:]+:credential/[^:*]+$",
           "x-aionix-reference": true
         },
         "oauth2AuthorizationRef": {
-          "description": "The TRN of the OAuth2 authorization to authenticate with. Give this\nor `credentialRef`, not both.",
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": "string",
+          "pattern": "^trn:credvault:tenant:[^:]+:oauth2-authorization/[^:*]+$",
+          "x-aionix-reference": true
+        },
+        "externalSecretRef": {
+          "type": "string",
+          "pattern": "^trn:credvault:tenant:[^:]+:external-secret/[^:*]+$",
           "x-aionix-reference": true
         },
         "fileStorage": {
@@ -3105,11 +3104,28 @@
       },
       "additionalProperties": false,
       "not": {
-        "required": [
-          "credentialRef",
-          "oauth2AuthorizationRef"
+        "anyOf": [
+          {
+            "required": [
+              "credentialRef",
+              "oauth2AuthorizationRef"
+            ]
+          },
+          {
+            "required": [
+              "credentialRef",
+              "externalSecretRef"
+            ]
+          },
+          {
+            "required": [
+              "oauth2AuthorizationRef",
+              "externalSecretRef"
+            ]
+          }
         ]
-      }
+      },
+      "minProperties": 1
     },
     "contracts.core.FileStorageTarget": {
       "description": "Where a call stores the files it produces: a bucket, and a prefix in it.\nEach file is stored as the object `<prefix><ID>`, with an ID made for it;\nits file name is kept with the object, not in its key.",

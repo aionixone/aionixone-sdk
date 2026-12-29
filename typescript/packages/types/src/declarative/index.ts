@@ -4,7 +4,7 @@ import type { AgentLanguageModelSpec, ContextCompactionPolicy } from "../agent/i
 import type { LayerReference, RuntimeId } from "../aionixfn/index.js";
 import type { RuntimeServiceAccountTrn } from "../authz/index.js";
 import type { ExpectedOccurrence, HttpParameterBindings, LanguageModelToolChoice, OperationId, OperationReference, OperationUsing, ProfiledWorkloadExecutionPolicy, ServiceError, Timestamp, WorkloadExecutionPolicy } from "../core/index.js";
-import type { OAuth2AccountBinding, OAuth2IdentitySource, OAuth2OidcIdentitySource, ProviderSubject } from "../credvault/index.js";
+import type { OAuth2AccountBinding, OAuth2IdentitySource, OAuth2OidcIdentitySource, ProviderSubject, VaultConfig } from "../credvault/index.js";
 import type { CronSourceConfig, ImapSourceConfig, PollingSourceConfig, WebhookEventMapping, WebhookProtocol, WebhookSubscription, WebhookTriggerSource, WebhookVerification } from "../igniter/index.js";
 import type { BucketFileSizeLimit, BucketRetentionPolicy } from "../objectstore/index.js";
 import type { HttpActionConfig, HttpConnectionConfig, PostgresActionConfig, PostgresConnectionConfig, SftpActionConfig, SftpConnectionConfig, SmtpActionConfig, SmtpConnectionConfig } from "../openact/index.js";
@@ -27,6 +27,7 @@ export type DeclarativeObservation = { targetTrn: string; current?: ObservedOccu
 export type DeclarativeOutcome = { occurrence: ExpectedOccurrence; resultTrn?: null | string; outcome: "written"; } | { resultTrn?: null | string; outcome: "unchanged"; } | { outcome: "deleted"; } | { reason: NotWrittenReason; outcome: "notWritten"; } | { outcome: "notRun"; } | { outcome: "unknown"; };
 export type DeclarativePrecondition = { condition: "mustBeAbsent"; } | { condition: "mustMatch"; expected: ExpectedOccurrence; };
 export type DispatchTarget = { operationId: OperationId; resourceRef?: string; using?: OperationUsing | null; condition?: null | string; input?: unknown; };
+export type ExternalSecretSpec = { storeRef: ResourceTrn; path: string; };
 export type FunctionSpec = { serviceAccountRef?: RuntimeServiceAccountTrn | null; runtime: RuntimeId; handler: string; layerRefs?: Array<LayerReference>; env?: Record<string, string>; inputSchema?: SchemaSpec | null; execution?: ProfiledWorkloadExecutionPolicy | null; source?: AionixFnSourceSpec | null; };
 export type LayerSpec = { runtime: RuntimeId; package: AionixFnSourceSpec; };
 export type McpEndpointSpec = { tools?: Array<OperationReference>; serviceAccountRef: RuntimeServiceAccountTrn; };
@@ -45,6 +46,7 @@ export type RemovalBlocker = { ownerTrn: ResourceTrn; relationPath: string; };
 export type ResourceMetadata = { name: string; description?: null | string; tags?: Record<string, string>; annotations?: Record<string, string>; providerRef?: ResourceTrn | null; };
 export type ResourceTrn = string;
 export type SchemaSpec = Record<string, unknown> | boolean;
+export type SecretStoreSpec = { variant: "hashicorp-vault"; config: VaultConfig; };
 export type TriggerSpec = ({ enabled: boolean; serviceAccountRef: RuntimeServiceAccountTrn; target: DispatchTarget; }) & ({ variant: "cron"; source: CronSourceConfig; } | { variant: "imap"; source: ImapSourceConfig; } | { variant: "polling"; source: PollingSourceConfig; } | { variant: "webhook"; source: WebhookTriggerSource; });
 export type VersionSummary = { versionTrn: VersionTrn; publishedAt: Timestamp; };
 export type VersionTrn = string;
@@ -114,6 +116,13 @@ export const RESOURCE_COLLECTION_CATALOG = [
   },
   {
     "service": "credvault",
+    "resourceType": "external-secret",
+    "listOperation": "credvault.external-secret.list",
+    "paging": "offset",
+    "pageProperty": null
+  },
+  {
+    "service": "credvault",
     "resourceType": "oauth2-authorization",
     "listOperation": "credvault.oauth2-authorization.list",
     "paging": "offset",
@@ -123,6 +132,13 @@ export const RESOURCE_COLLECTION_CATALOG = [
     "service": "credvault",
     "resourceType": "oauth2-client",
     "listOperation": "credvault.oauth2-client.list",
+    "paging": "offset",
+    "pageProperty": null
+  },
+  {
+    "service": "credvault",
+    "resourceType": "secret-store",
+    "listOperation": "credvault.secret-store.list",
     "paging": "offset",
     "pageProperty": null
   },

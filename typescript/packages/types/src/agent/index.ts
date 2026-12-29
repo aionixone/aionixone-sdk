@@ -7,12 +7,12 @@ import type { Initiator } from "../principal/index.js";
 
 export type AgentActiveTurnCounts = { queued: bigint; running: bigint; waitingForApproval: bigint; waitingForUserInput: bigint; resumable: bigint; };
 export type AgentExecutionBinding = { kind: "none"; } | { workspaceId: string; root: string; cwd: string; additionalWritableRoots?: Array<string>; kind: "local_workspace"; };
-export type AgentLanguageModelSpec = { target: LanguageModelProviderTarget; credentialRef?: null | string; oauth2AuthorizationRef?: null | string; requestBinding?: HttpParameterBindings; maxOutputTokens?: null | number; temperature?: null | number; providerOptions?: Record<string, unknown>; };
+export type AgentLanguageModelSpec = { target: LanguageModelProviderTarget; credentialRef?: string; oauth2AuthorizationRef?: string; externalSecretRef?: string; requestBinding?: HttpParameterBindings; maxOutputTokens?: null | number; temperature?: null | number; providerOptions?: Record<string, unknown>; };
 export type AgentMcpEndpointResource = { apiVersion: "v1"; service: "agent"; resourceType: "mcp-endpoint"; metadata: ResourceMetadata; spec: McpEndpointSpec; };
 export type AgentModelFigures = { languageModel: LanguageModelTarget; turns: bigint; tokenUsage: LanguageModelUsage; estimatedCostUsd?: null | number; unpricedTokens: bigint; };
 export type AgentNewThreadWorkspaceMode = "none" | "optional" | "required";
 export type AgentNewThreadWorkspaceRequirements = { mode: AgentNewThreadWorkspaceMode; };
-export type AgentProfileAccessContent = { credentialRef?: null | string; oauth2AuthorizationRef?: null | string; tools?: Array<OperationReference>; };
+export type AgentProfileAccessContent = { credentialRef?: string; oauth2AuthorizationRef?: string; externalSecretRef?: string; tools?: Array<OperationReference>; };
 export type AgentProfileAccessRequirementsRequest = { content?: AgentProfileAccessContent | null; };
 export type AgentProfileContextBudgetRequest = { target: LanguageModelProviderTarget; maxOutputTokens?: null | number; contextCompaction?: ContextCompactionPolicy; };
 export type AgentProfileContextBudgetResponse = { budget?: ContextBudget | null; issue?: ContextBudgetError | null; };

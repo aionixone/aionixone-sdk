@@ -764,7 +764,15 @@ IdentityProviderCallbackEndpointResponse = TypedDict("IdentityProviderCallbackEn
 
 IdentityProviderDirectoryEndpointResponse = TypedDict("IdentityProviderDirectoryEndpointResponse", {
     "access": Required["AccessRequirementSet"],
+    "lastPushAt": NotRequired["Timestamp | None"],
+    "lastRefusal": NotRequired["IdentityProviderDirectoryRefusal | None"],
     "scimBaseUrl": Required["str"],
+})
+
+IdentityProviderDirectoryRefusal = TypedDict("IdentityProviderDirectoryRefusal", {
+    "at": Required["Timestamp"],
+    "reason": Required["str"],
+    "subject": NotRequired["None | str"],
 })
 
 IdentityProviderDirectorySync = TypedDict("IdentityProviderDirectorySync", {

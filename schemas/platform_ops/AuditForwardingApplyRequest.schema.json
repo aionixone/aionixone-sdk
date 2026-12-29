@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.aionixone.com/schemas/platform_ops/AuditForwardingApplyRequest.schema.json",
+  "title": "contracts.platform_ops.AuditForwardingApplyRequest",
+  "description": "Create and enable a destination, or change the exact version last read.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "endpoint": {
+          "$ref": "#/$defs/contracts.audit.AuditForwardingEndpoint"
+        },
+        "contentProfile": {
+          "$ref": "#/$defs/contracts.audit.AuditExportContentProfile",
+          "default": "metadata_only"
+        },
+        "token": {
+          "$ref": "#/$defs/contracts.credvault.SealedIngressMaterial"
+        },
+        "action": {
+          "type": "string",
+          "const": "create"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "endpoint",
+        "token"
+      ]
+    },
+    {
+      "description": "Changing the destination requires a fresh sealed token.",
+      "type": "object",
+      "properties": {
+        "expected": {
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "endpoint": {
+          "$ref": "#/$defs/contracts.audit.AuditForwardingEndpoint"
+        },
+        "contentProfile": {
+          "$ref": "#/$defs/contracts.audit.AuditExportContentProfile"
+        },
+        "token": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/contracts.credvault.SealedIngressMaterial"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "action": {
+          "type": "string",
+          "const": "update"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "expected",
+        "endpoint",
+        "contentProfile"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "token": {
+          "$ref": "#/$defs/contracts.credvault.SealedIngressMaterial"
+        },
+        "action": {
+          "type": "string",
+          "const": "replace_token"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "expected",
+        "token"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "action": {
+          "type": "string",
+          "const": "pause"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "expected"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "$ref": "#/$defs/contracts.core.ExpectedOccurrence"
+        },
+        "action": {
+          "type": "string",
+          "const": "resume"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "expected"
+      ]
+    }
+  ],
+  "$defs": {
+    "contracts.audit.AuditForwardingEndpoint": {
+      "description": "An exact HTTPS collector address. Only static, unescaped path segments are\naccepted so URL normalization cannot change the resource being approved.",
+      "type": "string"
+    },
+    "contracts.audit.AuditExportContentProfile": {
+      "description": "Whether an export includes each event's payload.",
+      "oneOf": [
+        {
+          "description": "Each event without its payload.",
+          "type": "string",
+          "const": "metadata_only"
+        },
+        {
+          "description": "Each event with its payload.",
+          "type": "string",
+          "const": "canonical_evidence"
+        }
+      ]
+    },
+    "contracts.credvault.SealedIngressMaterial": {
+      "title": "CredVaultSealedIngressMaterial",
+      "description": "A write-only envelope. Only CredVault can open it for the bound resource and purpose.",
+      "type": "object",
+      "properties": {
+        "ciphertext": {
+          "description": "The sealed value.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ciphertext"
+      ]
+    },
+    "contracts.core.ExpectedOccurrence": {
+      "description": "The resource a change is meant for, as you last read it: its UID and\ngeneration. If the resource was replaced or changed since, the change is\nrefused, so it cannot overwrite what you have not seen.",
+      "type": "object",
+      "properties": {
+        "resourceUid": {
+          "$ref": "#/$defs/contracts.core.ResourceUid"
+        },
+        "generation": {
+          "$ref": "#/$defs/contracts.authn.ResourceGeneration"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "resourceUid",
+        "generation"
+      ]
+    },
+    "contracts.core.ResourceUid": {
+      "description": "A resource's UID: an ID the platform gives the resource when it is\ncreated. A resource deleted and created again under the same name gets a\nnew UID, so the UID tells the two apart where the TRN cannot.",
+      "type": "string"
+    },
+    "contracts.authn.ResourceGeneration": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 1
+    }
+  }
+}

@@ -20,19 +20,23 @@ from . import catalog as _catalog
 class CredvaultService:
     """The `credvault` service."""
 
-    __slots__ = ("credential", "kms", "oauth2_authorization", "oauth2_client")
+    __slots__ = ("credential", "external_secret", "kms", "oauth2_authorization", "oauth2_client", "secret_store")
 
     credential: CredvaultCredentialResource
+    external_secret: CredvaultExternalSecretResource
     kms: CredvaultKmsResource
     oauth2_authorization: CredvaultOauth2AuthorizationResource
     oauth2_client: CredvaultOauth2ClientResource
+    secret_store: CredvaultSecretStoreResource
 
     def __init__(self, engine: CallEngine) -> None:
         """Not part of the public API: `AionixOne` constructs every service."""
         self.credential = CredvaultCredentialResource(engine)
+        self.external_secret = CredvaultExternalSecretResource(engine)
         self.kms = CredvaultKmsResource(engine)
         self.oauth2_authorization = CredvaultOauth2AuthorizationResource(engine)
         self.oauth2_client = CredvaultOauth2ClientResource(engine)
+        self.secret_store = CredvaultSecretStoreResource(engine)
 
 
 class CredvaultCredentialResource:
@@ -348,6 +352,188 @@ class CredvaultCredentialResource:
         ))
 
 
+class CredvaultExternalSecretResource:
+    """The `external_secret` operations of the `credvault` service."""
+
+    __slots__ = ("_engine",)
+
+    def __init__(self, engine: CallEngine) -> None:
+        """Not part of the public API."""
+        self._engine = engine
+
+    def list(
+        self,
+        *,
+        search: _types_core.SearchTerm | None = None,
+        tag: _builtins.list[_types_core.TagSelector] | None = None,
+        sort: _types_core.CollectionSort | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        provider: _types_core.ProviderFilter | None = None,
+        store_ref: _types_declarative.ResourceTrn | None = None,
+        timeout: float | None = None,
+    ) -> _types_core.OffsetPage[_types_credvault.ExternalSecretResponse]:
+        """List external secrets
+
+        List the external secrets in your tenant, optionally only those of one secret store
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
+
+        Args:
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the external secret's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            store_ref: Only external secrets that reference this SecretStore.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_core.OffsetPage[_types_credvault.ExternalSecretResponse]", self._engine.call(
+            _catalog.CREDVAULT_EXTERNAL_SECRET_LIST,
+            path={},
+            query={"search": search, "tag": tag, "sort": sort, "limit": limit, "offset": offset, "provider": provider, "storeRef": store_ref},
+            body=None,
+            timeout=timeout,
+        ))
+
+    def list_iter(
+        self,
+        *,
+        search: _types_core.SearchTerm | None = None,
+        tag: _builtins.list[_types_core.TagSelector] | None = None,
+        sort: _types_core.CollectionSort | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        provider: _types_core.ProviderFilter | None = None,
+        store_ref: _types_declarative.ResourceTrn | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[_types_credvault.ExternalSecretResponse]:
+        """Every item of `credvault.external-secret.list`, page after page, starting from the query given; `limit` is the size of every page.
+
+        Each page is one call with its own time budget and retries.
+
+        Args:
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the external secret's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            store_ref: Only external secrets that reference this SecretStore.
+            timeout: The time budget of each page's call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        while True:
+            _page = self.list(search=search, tag=tag, sort=sort, limit=limit, offset=offset, provider=provider, store_ref=store_ref, timeout=timeout)
+            yield from _page["items"]
+            if not _page["hasMore"]:
+                return
+            offset = (offset or 0) + len(_page["items"])
+
+    def read(
+        self,
+        trn: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_credvault.ExternalSecretResponse:
+        """Read external secret
+
+        Read one ExternalSecret
+
+        Read one external secret reference without fetching its value
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_ExternalSecretNotFound`.
+
+        Args:
+            trn: The ExternalSecret's TRN, such as trn:credvault:tenant:test0001:external-secret/orders/payment-secret
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_credvault.ExternalSecretResponse", self._engine.call(
+            _catalog.CREDVAULT_EXTERNAL_SECRET_READ,
+            path={"trn": trn},
+            query={},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def reveal(
+        self,
+        trn: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_credvault.MaterialUseResponse:
+        """Reveal an external secret
+
+        Read the current value of an external secret
+
+        Return the current secret as plaintext. Protect the output.
+
+        Replay: not idempotent; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_ExternalSecretNotFound`, `CredVault_DecryptionFailed`, `CredVault_SecretStoreLoginFailed`, `CredVault_SecretStoreDenied`, `CredVault_SecretStoreMissing`, `CredVault_SecretStoreInvalidResponse`, `CredVault_SecretStoreRateLimited`, `CredVault_SecretStoreUnavailable`, `CredVault_SecretStoreTimeout`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The ExternalSecret's TRN, such as trn:credvault:tenant:test0001:external-secret/orders/payment-secret
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_credvault.MaterialUseResponse", self._engine.call(
+            _catalog.CREDVAULT_EXTERNAL_SECRET_REVEAL,
+            path={"trn": trn},
+            query={},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def test(
+        self,
+        trn: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_credvault.TestExternalSecretResponse:
+        """Test an external secret
+
+        Test access to an external secret without returning values
+
+        Read the current value and return only availability and top-level field names.
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_ExternalSecretNotFound`, `CredVault_DecryptionFailed`, `CredVault_SecretStoreLoginFailed`, `CredVault_SecretStoreDenied`, `CredVault_SecretStoreMissing`, `CredVault_SecretStoreInvalidResponse`, `CredVault_SecretStoreRateLimited`, `CredVault_SecretStoreUnavailable`, `CredVault_SecretStoreTimeout`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The ExternalSecret's TRN, such as trn:credvault:tenant:test0001:external-secret/orders/payment-secret
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_credvault.TestExternalSecretResponse", self._engine.call(
+            _catalog.CREDVAULT_EXTERNAL_SECRET_TEST,
+            path={"trn": trn},
+            query={},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+
 class CredvaultKmsResource:
     """The `kms` operations of the `credvault` service."""
 
@@ -366,7 +552,7 @@ class CredvaultKmsResource:
     ) -> _types_credvault.SealedIngressMaterial:
         """Seal a secret value
 
-        Seal a secret value for one credential or OAuth2Client, so it can travel in a deployment
+        Seal a secret value for a credential, OAuth2Client or secret store, so it can travel in a deployment
 
         Seal a secret value for one credential or OAuth2Client, so a deployment can carry it without exposing it
 
@@ -979,6 +1165,184 @@ class CredvaultOauth2ClientResource:
         """
         return _typing.cast("_types_credvault.OAuth2ClientResponse", self._engine.call(
             _catalog.CREDVAULT_OAUTH2_CLIENT_READ,
+            path={"trn": trn},
+            query={},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+
+class CredvaultSecretStoreResource:
+    """The `secret_store` operations of the `credvault` service."""
+
+    __slots__ = ("_engine",)
+
+    def __init__(self, engine: CallEngine) -> None:
+        """Not part of the public API."""
+        self._engine = engine
+
+    def list(
+        self,
+        *,
+        search: _types_core.SearchTerm | None = None,
+        tag: _builtins.list[_types_core.TagSelector] | None = None,
+        sort: _types_core.CollectionSort | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        provider: _types_core.ProviderFilter | None = None,
+        timeout: float | None = None,
+    ) -> _types_core.OffsetPage[_types_credvault.SecretStoreResponse]:
+        """List secret stores
+
+        List the secret stores in your tenant
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`.
+
+        Args:
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the secret store's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_core.OffsetPage[_types_credvault.SecretStoreResponse]", self._engine.call(
+            _catalog.CREDVAULT_SECRET_STORE_LIST,
+            path={},
+            query={"search": search, "tag": tag, "sort": sort, "limit": limit, "offset": offset, "provider": provider},
+            body=None,
+            timeout=timeout,
+        ))
+
+    def list_iter(
+        self,
+        *,
+        search: _types_core.SearchTerm | None = None,
+        tag: _builtins.list[_types_core.TagSelector] | None = None,
+        sort: _types_core.CollectionSort | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        provider: _types_core.ProviderFilter | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[_types_credvault.SecretStoreResponse]:
+        """Every item of `credvault.secret-store.list`, page after page, starting from the query given; `limit` is the size of every page.
+
+        Each page is one call with its own time budget and retries.
+
+        Args:
+            search: Text to look for in name and description, ignoring case; up to 256 bytes. Only rows where it appears are listed.
+            tag: A tag to look for in the secret store's tags, written `key:value`. Give `tag` more than once to require more; only rows with all of them are listed.
+            sort: The order of the rows; without it, the list's usual order.
+            limit: How many rows to return: 1 to 1000; 50 when omitted.
+            offset: How many rows to skip; 0 when omitted.
+            provider: Lists only resources filed under this Provider: a Provider's TRN, or `none` for those filed under none. `any`, the default, lists them all.
+            timeout: The time budget of each page's call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        while True:
+            _page = self.list(search=search, tag=tag, sort=sort, limit=limit, offset=offset, provider=provider, timeout=timeout)
+            yield from _page["items"]
+            if not _page["hasMore"]:
+                return
+            offset = (offset or 0) + len(_page["items"])
+
+    def login_replace(
+        self,
+        trn: str,
+        body: _types_credvault.ReplaceSecretStoreLoginRequest,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_credvault.SecretStoreResponse:
+        """Replace a secret store login
+
+        Replace the login of a secret store
+
+        Send the occurrence from a current read and the complete replacement login. The response contains only public settings and status.
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `Internal_PayloadTooLarge`, `Internal_UnsupportedMediaType`, `CredVault_SecretStoreNotFound`, `Internal_PreconditionFailed`, `CredVault_EncryptionFailed`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The SecretStore's TRN, such as trn:credvault:tenant:test0001:secret-store/orders/finance
+            body: The request body.
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_credvault.SecretStoreResponse", self._engine.call(
+            _catalog.CREDVAULT_SECRET_STORE_LOGIN_REPLACE,
+            path={"trn": trn},
+            query={},
+            body=body,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def read(
+        self,
+        trn: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_credvault.SecretStoreResponse:
+        """Read secret store
+
+        Read one SecretStore
+
+        Read the public settings of one secret store and whether its login is configured
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_SecretStoreNotFound`.
+
+        Args:
+            trn: The SecretStore's TRN, such as trn:credvault:tenant:test0001:secret-store/orders/finance
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_credvault.SecretStoreResponse", self._engine.call(
+            _catalog.CREDVAULT_SECRET_STORE_READ,
+            path={"trn": trn},
+            query={},
+            body=None,
+            primary_resource_trn=trn,
+            timeout=timeout,
+        ))
+
+    def test(
+        self,
+        trn: str,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> _types_credvault.TestSecretStoreResponse:
+        """Test a secret store login
+
+        Verify the configured identity without reading a secret.
+
+        Replay: not declared; an attempt with an unknown result is not retried.
+        Declared errors: `Internal_Unauthorized`, `Internal_PermissionDenied`, `Internal_ValidationFailed`, `Internal_ServiceUnavailable`, `Internal_SystemError`, `Internal_DatabaseError`, `Internal_DatabaseConnectionError`, `Internal_InvalidState`, `Internal_SerializationError`, `CredVault_SecretStoreNotFound`, `CredVault_DecryptionFailed`, `CredVault_SecretStoreLoginFailed`, `CredVault_SecretStoreDenied`, `CredVault_SecretStoreMissing`, `CredVault_SecretStoreInvalidResponse`, `CredVault_SecretStoreRateLimited`, `CredVault_SecretStoreUnavailable`, `CredVault_SecretStoreTimeout`, `Product_CapabilityUnavailable`.
+
+        Args:
+            trn: The SecretStore's TRN, such as trn:credvault:tenant:test0001:secret-store/orders/finance
+            timeout: The time budget of the whole call in seconds, retries and waits included.
+
+        Raises:
+            AionixCallError: When a call fails, summarized over its attempts.
+        """
+        return _typing.cast("_types_credvault.TestSecretStoreResponse", self._engine.call(
+            _catalog.CREDVAULT_SECRET_STORE_TEST,
             path={"trn": trn},
             query={},
             body=None,

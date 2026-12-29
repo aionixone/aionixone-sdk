@@ -6,10 +6,16 @@ from typing import TYPE_CHECKING, Literal, Never, NotRequired, Required, TypedDi
 
 if TYPE_CHECKING:
     from aionixone_client_core import JsonValue
+    from .audit import AuditForwardingEndpoint
     from .authn import OidcProviderAlgorithms
     from .core import AionixService, ExpectedOccurrence, ProviderChip, Timestamp
-    from .declarative import OAuth2AuthorizationSpec, OAuth2ClientSpec, ResourceMetadata, ResourceTrn, VersionTrn
+    from .declarative import ExternalSecretSpec, OAuth2AuthorizationSpec, OAuth2ClientSpec, ResourceMetadata, ResourceTrn, SecretStoreSpec, VersionTrn
 
+
+AuditForwardingSealRequest = TypedDict("AuditForwardingSealRequest", {
+    "endpoint": Required["AuditForwardingEndpoint"],
+    "token": Required["str"],
+})
 
 AuthorizeRequest = TypedDict("AuthorizeRequest", {
     "redirectUri": NotRequired["None | str"],
@@ -92,6 +98,25 @@ DeviceTokenStatusRejected = TypedDict("DeviceTokenStatusRejected", {
 })
 
 type DeviceTokenStatus = DeviceTokenStatusPending | DeviceTokenStatusAuthorized | DeviceTokenStatusExpired | DeviceTokenStatusDenied | DeviceTokenStatusRejected
+
+ExternalSecretResponse = TypedDict("ExternalSecretResponse", {
+    "apiVersion": Required["Literal[\"v1\"]"],
+    "createdAt": Required["Timestamp"],
+    "metadata": Required["ResourceMetadata"],
+    "occurrence": Required["ExpectedOccurrence"],
+    "provider": NotRequired["ProviderChip | None"],
+    "resourceType": Required["Literal[\"external-secret\"]"],
+    "service": Required["Literal[\"credvault\"]"],
+    "spec": Required["ExternalSecretSpec"],
+    "trn": Required["str"],
+    "updatedAt": Required["Timestamp"],
+})
+
+MaterialUseResponse = TypedDict("MaterialUseResponse", {
+    "expiresAt": NotRequired["Timestamp | None"],
+    "material": Required["ResolvedCredentialMaterial"],
+    "sourceTrn": Required["str"],
+})
 
 type OAuth2AccountBinding = Literal["none"] | Literal["sameAccount"]
 
@@ -253,6 +278,11 @@ ReplaceOAuth2ClientSecretRequest = TypedDict("ReplaceOAuth2ClientSecretRequest",
     "clientSecret": Required["str"],
 })
 
+ReplaceSecretStoreLoginRequest = TypedDict("ReplaceSecretStoreLoginRequest", {
+    "expected": Required["ExpectedOccurrence"],
+    "login": Required["StoreLoginInput"],
+})
+
 ResolvedCredentialMaterial = TypedDict("ResolvedCredentialMaterial", {
     "data": Required["JsonValue"],
 })
@@ -280,9 +310,54 @@ RevokeOAuth2AuthorizationResponse = TypedDict("RevokeOAuth2AuthorizationResponse
 
 SealIngressRequest = TypedDict("SealIngressRequest", {
     "content": Required["JsonValue"],
+    "storeSpec": NotRequired["SecretStoreSpec | None"],
     "targetTrn": Required["ResourceTrn"],
 })
 
 SealedIngressMaterial = TypedDict("SealedIngressMaterial", {
     "ciphertext": Required["str"],
+})
+
+SecretStoreResponse = TypedDict("SecretStoreResponse", {
+    "apiVersion": Required["Literal[\"v1\"]"],
+    "createdAt": Required["Timestamp"],
+    "externalSecretCount": Required["int"],
+    "loginConfigured": Required["bool"],
+    "metadata": Required["ResourceMetadata"],
+    "occurrence": Required["ExpectedOccurrence"],
+    "provider": NotRequired["ProviderChip | None"],
+    "resourceType": Required["Literal[\"secret-store\"]"],
+    "service": Required["Literal[\"credvault\"]"],
+    "spec": Required["SecretStoreSpec"],
+    "trn": Required["str"],
+    "updatedAt": Required["Timestamp"],
+})
+
+StoreLoginInputVariant0 = TypedDict("StoreLoginInputVariant0", {
+    "token": Required["str"],
+})
+
+StoreLoginInputVariant1 = TypedDict("StoreLoginInputVariant1", {
+    "roleId": Required["str"],
+    "secretId": Required["str"],
+})
+
+type StoreLoginInput = StoreLoginInputVariant0 | StoreLoginInputVariant1
+
+TestExternalSecretResponse = TypedDict("TestExternalSecretResponse", {
+    "available": Required["bool"],
+    "fields": Required["list[str]"],
+})
+
+TestSecretStoreResponse = TypedDict("TestSecretStoreResponse", {
+    "available": Required["bool"],
+})
+
+type VaultAuthMethod = Literal["token", "app_role"]
+
+VaultConfig = TypedDict("VaultConfig", {
+    "address": Required["str"],
+    "authMethod": Required["VaultAuthMethod"],
+    "mount": Required["str"],
+    "namespace": NotRequired["None | str"],
 })

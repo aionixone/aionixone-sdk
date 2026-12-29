@@ -2,15 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.aionixone.com/schemas/credvault/SealIngressRequest.schema.json",
   "title": "CredVaultSealIngressRequest",
-  "description": "A secret value to seal for one credential or OAuth2Client, so that it can\ntravel inside a deployment without appearing in plain form.",
+  "description": "Seal input for one declarative resource.",
   "type": "object",
   "properties": {
     "targetTrn": {
-      "description": "The TRN of the credential or OAuth2Client the secret is for, in your\ntenant. The sealed value opens only for that resource.",
+      "description": "The TRN of the resource the secret is for, in your\ntenant. The sealed value opens only for that resource.",
       "$ref": "#/$defs/contracts.declarative.ResourceTrn"
     },
+    "storeSpec": {
+      "description": "The public settings of the target secret store. Required only for a store login.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/contracts.declarative.SecretStoreSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "content": {
-      "description": "The secret value, as a JSON object: a credential's `material`, or\n`{ \"clientSecret\": \"...\" }` for an OAuth2Client.",
+      "description": "Credential material, an OAuth2 client secret or a store login.",
       "writeOnly": true
     }
   },
@@ -24,6 +35,63 @@
       "description": "A resource's TRN, such as\n`trn:paramstore:tenant:test0001:param/orders/currency`. A field that refers\nto another resource holds its TRN.",
       "type": "string",
       "x-aionix-reference": true
+    },
+    "contracts.declarative.SecretStoreSpec": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "variant": {
+              "type": "string",
+              "const": "hashicorp-vault"
+            },
+            "config": {
+              "$ref": "#/$defs/contracts.credvault.VaultConfig"
+            }
+          },
+          "required": [
+            "variant",
+            "config"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "contracts.credvault.VaultConfig": {
+      "description": "One Vault KV v2 mount. The address is an HTTPS origin with no path.",
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "pattern": "^https://[^/?#@\\s]+/?$"
+        },
+        "mount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "authMethod": {
+          "$ref": "#/$defs/contracts.credvault.VaultAuthMethod"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "address",
+        "mount",
+        "authMethod"
+      ]
+    },
+    "contracts.credvault.VaultAuthMethod": {
+      "type": "string",
+      "enum": [
+        "token",
+        "app_role"
+      ]
     }
   }
 }
